@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
-import { usd, dateShort } from "../fmt";
+import { usd, num, dateShort } from "../fmt";
 import { exportCsv } from "../csv";
 import Modal from "../components/Modal";
 import MovimientosHistorial from "../components/MovimientosHistorial";
@@ -264,7 +264,7 @@ export default function Resumen() {
                 icono: IconoSemana,
               },
               variacionGanancia != null && {
-                texto: `Ganancia ${variacionGanancia >= 0 ? "▲" : "▼"} ${(Math.abs(variacionGanancia) * 100).toFixed(1)}% vs. la anterior`,
+                texto: `Ganancia ${variacionGanancia >= 0 ? "▲" : "▼"} ${num(Math.abs(variacionGanancia) * 100, 1)}% vs. la anterior`,
                 tono: variacionGanancia < 0 ? "alerta" : "",
               },
               porCobrar > 0.004 && { texto: `Por cobrar ${usd(porCobrar)}` },
@@ -304,7 +304,7 @@ export default function Resumen() {
           <div className="kpi-hero-sub" style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
             {variacionGanancia != null && (
               <span className={`kpi-trend ${variacionGanancia >= 0 ? "up" : "down"}`}>
-                {variacionGanancia >= 0 ? "↑" : "↓"} {Math.abs(variacionGanancia * 100).toFixed(1)}% vs semana anterior
+                {variacionGanancia >= 0 ? "↑" : "↓"} {num(Math.abs(variacionGanancia * 100), 1)}% vs semana anterior
               </span>
             )}
             {data.kpis.gananciaSemanaWinLose != null && (

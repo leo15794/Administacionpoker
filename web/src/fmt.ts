@@ -1,30 +1,41 @@
-export function usd(n: number | string) {
+// Formato único de montos (30/11/2026, auditoría visual): había 4 formas distintas en pantalla
+// ("-US$ 2.400", "US$ -300,00", "US$ −389,00", "−US$ 756"). Desde acá todos los montos salen como
+// "−US$ 1.234" -- signo menos tipográfico (U+2212) ANTES de la moneda, punto de miles y coma
+// decimal. Un monto que redondea a cero no lleva signo ("US$ 0", nunca "−US$ 0").
+// Cifra.tsx separa la moneda para los números grandes y deja el signo pegado al número
+// ("US$ −1.234"): eso es a propósito (mockup 83), y con esto el signo también es el mismo.
+export const MENOS = "\u2212";
+
+export function money(n: number | string, decimales = 0, moneda = "US$") {
   const v = Number(n);
+  if (!Number.isFinite(v)) return `${moneda} —`;
+  const factor = 10 ** decimales;
+  const abs = Math.round(Math.abs(v) * factor) / factor;
+  const txt = abs.toLocaleString("es-AR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+  return `${v < 0 && abs !== 0 ? MENOS : ""}${moneda} ${txt}`;
+}
+
+export function usd(n: number | string) {
   // Pedido de Leo (13/10/2026): montos sin centavos en toda la app -- se ven más limpios y
   // más fáciles de leer de un vistazo en los dashboards y tablas.
-  return v.toLocaleString("es-AR", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  });
+  return money(n, 0);
 }
 
 // (19/10/2026, pedido de Leo -- aprobado en el mockup) TeamBack Affiliates maneja montos chicos (una
 // comisión de US$ 0,15 o 9,55) que con la regla de "sin centavos" de usd() se veían "US$ 0" y
 // "US$ 10". Solo esa sección usa esta versión con 2 decimales; el resto de la app sigue con usd().
 export function usdCents(n: number | string) {
-  const v = Number(n);
-  return v.toLocaleString("es-AR", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  return money(n, 2);
 }
 
-export function pct(n: number | string) {
-  return `${(Number(n) * 100).toFixed(2)}%`;
+/** Número con coma decimal ("403,4"), sin moneda. */
+export function num(n: number | string, decimales = 0) {
+  return Number(n).toLocaleString("es-AR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+}
+
+/** Fracción (0,125) como porcentaje con coma decimal: "12,50%". */
+export function pct(n: number | string, decimales = 2) {
+  return `${num(Number(n) * 100, decimales)}%`;
 }
 
 export function dateShort(s: string) {

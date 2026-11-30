@@ -11,7 +11,7 @@ import { Fragment, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { api } from "../api";
 // usdCents (19/10/2026): TeamBack maneja montos chicos, se muestran con 2 decimales (ver fmt.ts).
-import { usdCents as usd, pct, dateShort } from "../fmt";
+import { usdCents as usd, pct, num as numFmt, dateShort } from "../fmt";
 import { exportCsv } from "../csv";
 import Modal from "../components/Modal";
 import Loading from "../components/Loading";
@@ -2721,7 +2721,7 @@ function FormConfigJugador({ jugador, onSaved }: { jugador: any; onSaved: () => 
           </div>
           <div className="kpi-sub-grid">
             <div className="kpi-sub-card">
-              <div className="kpi-sub-label">Rakeback ({(preview.rakebackPct * 100).toFixed(1)}%)</div>
+              <div className="kpi-sub-label">Rakeback ({numFmt(preview.rakebackPct * 100, 1)}%)</div>
               <div className="kpi-sub-value">{usd(preview.rakebackGenerado)}</div>
             </div>
             <div className="kpi-sub-card">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { usd, dateShort } from "../fmt";
+import { usd, num, dateShort } from "../fmt";
 import { useConfirmDialog } from "../components/ConfirmProvider";
 import BancadoContratosEmbed from "./BancadoContratos";
 import Loading from "../components/Loading";
@@ -898,7 +898,7 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
             <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
               <span>Capital actual: <strong>{usd(estado?.capitalActual ?? 0)}</strong></span>
               <span>Makeup actual: <strong className={Number(estado?.makeupActual ?? 0) > 0 ? "neg" : "pos"}>{usd(estado?.makeupActual ?? 0)}</strong></span>
-              <span className="muted">% Jugador {(Number(config.pct_jugador) * 100).toFixed(1)}% · % Banca {(Number(config.pct_banca) * 100).toFixed(1)}% · Rakeback Jugador {(Number(config.rakeback_pct) * 100).toFixed(1)}% · Rakeback Banca {(Number(config.rakeback_banca_pct ?? 0) * 100).toFixed(1)}% · % Unión (informativo) {(Number(config.union_share_pct ?? 0) * 100).toFixed(1)}%</span>
+              <span className="muted">% Jugador {num(Number(config.pct_jugador) * 100, 1)}% · % Banca {num(Number(config.pct_banca) * 100, 1)}% · Rakeback Jugador {num(Number(config.rakeback_pct) * 100, 1)}% · Rakeback Banca {num(Number(config.rakeback_banca_pct ?? 0) * 100, 1)}% · % Unión (informativo) {num(Number(config.union_share_pct ?? 0) * 100, 1)}%</span>
             </div>
           </div>
 

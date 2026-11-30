@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import Modal from "./Modal";
 import Loading from "./Loading";
+import { usdCents } from "../fmt";
 
 // Dar de baja un agente que ya no trabaja (19/11/2026, pedido de Leo, mockup 99). Se usa en Agentes, Supervisores
 // (cuenta y agentes a cargo) y Administración. Solo se puede con todo en 0: si tiene saldo, ofrece saldarlo primero.
-const fmt = (n: number) => `${n < -0.004 ? "−" : ""}US$ ${Math.abs(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmt = (n: number) => usdCents(n);
 
 export default function DarDeBajaAgente({
   agentId,
