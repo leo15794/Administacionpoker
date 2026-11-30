@@ -170,19 +170,19 @@ Desaparece del portal de los ${h.elegidos} que lo recibieron${(h.imagenes ?? [])
         </div>
       </div>}
 
-      {error && <div className="error" style={{ marginBottom: 12 }}>{error}</div>}
+      {error && <div className="error mb-3">{error}</div>}
 
-      <div style={{ display: "grid", gridTemplateColumns: layout === "panel" ? "1fr" : "minmax(0, 1.2fr) minmax(0, 1fr)", gap: 14, alignItems: "start" }} className={layout === "panel" ? "" : "notif-grid"}>
+      <div style={{ display: "grid", gridTemplateColumns: layout === "panel" ? "1fr" : "minmax(0, 1.2fr) minmax(0, 1fr)", alignItems: "start" }} className={`${layout === "panel" ? "" : "notif-grid"} gap-4`}>
         <div className="panel">
-          <h3 style={{ margin: "0 0 10px" }}>1. A quién</h3>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+          <h3 className="m-0 mb-3">1. A quién</h3>
+          <div className="flex gap-2 flex-wrap mb-3">
             {FILTROS.map((f) => (
               <button key={f.key} type="button" className={`btn small ${filtro === f.key ? "" : "secondary"}`} onClick={() => setFiltro(f.key)}>{f.label}</button>
             ))}
           </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
+          <div className="flex gap-2 flex-wrap items-center mb-3">
             <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nombre o usuario..." style={{ flex: "1 1 180px", minWidth: 0 }} />
-            <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 13 }}>
+            <label className="flex gap-2 items-center text-sm">
               <input type="checkbox" checked={soloActivos} onChange={(e) => setSoloActivos(e.target.checked)} /> Solo con notificaciones activas
             </label>
           </div>
@@ -192,19 +192,19 @@ Desaparece del portal de los ${h.elegidos} que lo recibieron${(h.imagenes ?? [])
             <div className="muted">No hay nadie con ese filtro.</div>
           ) : (
             <>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <div className="flex justify-between items-center mb-2">
                 <button type="button" className="btn secondary small" onClick={alternarVisibles}>
                   {todosVisiblesTildados ? "Quitar todos los de la lista" : `Seleccionar los ${visibles.length} de la lista`}
                 </button>
-                <span className="muted" style={{ fontSize: 12 }}>{elegidos.size} elegidos</span>
+                <span className="muted text-xs">{elegidos.size} elegidos</span>
               </div>
               <div style={{ maxHeight: layout === "panel" ? 240 : layout === "completa" ? "calc(100vh - 330px)" : 420, overflowY: "auto", border: "1px solid var(--border)", borderRadius: 10 }}>
                 {visibles.map((d) => (
-                  <label key={d.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderBottom: "1px solid var(--border)", cursor: "pointer" }}>
+                  <label className="flex items-center gap-3 py-2 px-3 cursor-pointer" key={d.id} style={{ borderBottom: "1px solid var(--border)" }}>
                     <input type="checkbox" checked={elegidos.has(d.id)} onChange={() => alternar(d.id)} />
-                    <span style={{ flex: 1, minWidth: 0 }}>
+                    <span className="flex-1" style={{ minWidth: 0 }}>
                       <b>{d.nombre}</b>
-                      <span className="muted" style={{ fontSize: 12 }}> · {ROL[d.role] ?? d.role} · {d.email}</span>
+                      <span className="muted text-xs"> · {ROL[d.role] ?? d.role} · {d.email}</span>
                     </span>
                     <span className={`badge ${d.dispositivos > 0 ? "pos" : "neutral"}`}>{d.dispositivos > 0 ? "Activadas" : "Sin activar"}</span>
                   </label>
@@ -215,9 +215,9 @@ Desaparece del portal de los ${h.elegidos} que lo recibieron${(h.imagenes ?? [])
         </div>
 
         <div className="panel">
-          <h3 style={{ margin: "0 0 10px" }}>2. Qué decirles</h3>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
-            <span className="muted" style={{ fontSize: 12 }}>Aviso rápido:</span>
+          <h3 className="m-0 mb-3">2. Qué decirles</h3>
+          <div className="flex gap-2 flex-wrap items-center mb-3">
+            <span className="muted text-xs">Aviso rápido:</span>
             {AVISOS_RAPIDOS.map((a) => (
               <button key={a.key} type="button" className="btn secondary small" onClick={() => { setTitulo(a.titulo()); setMensaje(a.mensaje()); }}>{a.etiqueta}</button>
             ))}
@@ -233,40 +233,40 @@ Desaparece del portal de los ${h.elegidos} que lo recibieron${(h.imagenes ?? [])
           <div className="field">
             <label>Imágenes <span className="muted">({adjuntos.length}/{MAX_IMAGENES}) · opcional</span></label>
             <label
-              className="np-drop"
+              className="np-drop d-block py-4 px-3 text-center"
               onDragOver={(e) => { e.preventDefault(); setArrastrando(true); }}
               onDragLeave={() => setArrastrando(false)}
               onDrop={(e) => { e.preventDefault(); setArrastrando(false); agregarArchivos(e.dataTransfer.files); }}
-              style={{ display: "block", padding: "14px 12px", textAlign: "center", border: `2px dashed ${arrastrando ? "var(--accent)" : "var(--border-strong, var(--border))"}`, borderRadius: 12, cursor: adjuntos.length >= MAX_IMAGENES ? "not-allowed" : "pointer", background: arrastrando ? "var(--accent-soft)" : "transparent" }}
+              style={{ border: `2px dashed ${arrastrando ? "var(--accent)" : "var(--border-strong, var(--border))"}`, borderRadius: 12, cursor: adjuntos.length >= MAX_IMAGENES ? "not-allowed" : "pointer", background: arrastrando ? "var(--accent-soft)" : "transparent" }}
             >
-              <input type="file" accept="image/*" multiple disabled={adjuntos.length >= MAX_IMAGENES} style={{ display: "none" }} onChange={(e) => { if (e.target.files) agregarArchivos(e.target.files); e.target.value = ""; }} />
+              <input className="is-hidden" type="file" accept="image/*" multiple disabled={adjuntos.length >= MAX_IMAGENES} onChange={(e) => { if (e.target.files) agregarArchivos(e.target.files); e.target.value = ""; }} />
               <b>Elegí todas juntas</b> o arrastralas acá
-              <div className="muted" style={{ fontSize: 12 }}>Hasta {MAX_IMAGENES} imágenes. Se achican solas antes de subir.</div>
+              <div className="muted text-xs">Hasta {MAX_IMAGENES} imágenes. Se achican solas antes de subir.</div>
             </label>
             {adjuntos.length > 0 && (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+              <div className="flex flex-wrap gap-2 mt-3">
                 {adjuntos.map((a) => (
                   <div key={a.key} style={{ position: "relative", width: 72 }} title={a.error || a.nombre}>
                     <div style={{ width: 72, height: 72, borderRadius: 10, overflow: "hidden", border: `1px solid ${a.estado === "error" ? "var(--red)" : "var(--border)"}`, background: "var(--panel-2)" }}>
                       <img src={a.preview} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", opacity: a.estado === "subiendo" ? 0.45 : 1 }} />
                     </div>
-                    <button type="button" onClick={() => { URL.revokeObjectURL(a.preview); setAdjuntos((prev) => prev.filter((x) => x.key !== a.key)); }} aria-label="Quitar" style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: "50%", border: "1px solid var(--border)", background: "var(--panel)", color: "var(--text)", fontSize: 11, cursor: "pointer", padding: 0, lineHeight: 1 }}>✕</button>
-                    <div className="muted" style={{ fontSize: 10.5, textAlign: "center", marginTop: 2 }}>{a.estado === "subiendo" ? "Subiendo..." : a.estado === "error" ? "Error" : tamanoLegible(a.size || 0)}</div>
+                    <button className="text-2xs cursor-pointer p-0" type="button" onClick={() => { URL.revokeObjectURL(a.preview); setAdjuntos((prev) => prev.filter((x) => x.key !== a.key)); }} aria-label="Quitar" style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: "50%", border: "1px solid var(--border)", background: "var(--panel)", color: "var(--text)", lineHeight: 1 }}>✕</button>
+                    <div className="muted text-2xs text-center mt-05">{a.estado === "subiendo" ? "Subiendo..." : a.estado === "error" ? "Error" : tamanoLegible(a.size || 0)}</div>
                   </div>
                 ))}
               </div>
             )}
           </div>
-          <div className="saldo-sub" style={{ marginBottom: 6 }}>Así les llega:</div>
-          <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: 12, border: "1px solid var(--border)", borderRadius: 12, background: "var(--panel-2)", marginBottom: 12 }}>
+          <div className="saldo-sub mb-2">Así les llega:</div>
+          <div className="flex gap-3 p-3 mb-3" style={{ alignItems: "flex-start", border: "1px solid var(--border)", borderRadius: 12, background: "var(--panel-2)" }}>
             <img src="/admin-icon-192.png" alt="" width={36} height={36} style={{ borderRadius: 9, flexShrink: 0 }} />
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: 13.5 }}>{titulo || "Título del aviso"}</div>
-              <div className="muted" style={{ fontSize: 12.5 }}>{mensaje || "Acá va el mensaje."}</div>
-              {imagenesListas.length > 0 && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>🖼 {imagenesListas.length} {imagenesListas.length === 1 ? "imagen" : "imágenes"} (la primera se ve grande en Android)</div>}
+              <div className="fw-bold text-md">{titulo || "Título del aviso"}</div>
+              <div className="muted text-sm">{mensaje || "Acá va el mensaje."}</div>
+              {imagenesListas.length > 0 && <div className="muted text-xs mt-1">🖼 {imagenesListas.length} {imagenesListas.length === 1 ? "imagen" : "imágenes"} (la primera se ve grande en Android)</div>}
             </div>
           </div>
-          <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>
+          <div className="muted text-sm mb-3">
             {elegidos.size === 0
               ? "Todavía no elegiste a nadie."
               : `${elegidos.size} elegidos: les llega a ${conAviso}${sinAviso > 0 ? ` y ${sinAviso} no lo van a recibir (sin notificaciones activadas)` : ""}.`}
@@ -276,15 +276,15 @@ Desaparece del portal de los ${h.elegidos} que lo recibieron${(h.imagenes ?? [])
           </button>
 
           {resultado && (
-            <div className="panel" style={{ margin: "14px 0 0", padding: 12, background: "var(--panel-2)" }}>
+            <div className="panel m-0 mt-4 p-3" style={{ background: "var(--panel-2)" }}>
               <b>Enviado.</b> Notificación al celular de {resultado.entregados} de {resultado.elegidos}. Todos lo ven en su portal.
               {resultado.sinActivar.length > 0 && (
-                <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>
+                <div className="muted text-sm mt-2">
                   Sin notificaciones activadas (lo ven al entrar a su portal): {resultado.sinActivar.map((x: any) => x.nombre).join(", ")}.
                 </div>
               )}
               {resultado.fallidos?.length > 0 && (
-                <div className="error" style={{ fontSize: 12.5, marginTop: 6 }}>
+                <div className="error text-sm mt-2">
                   No se les pudo entregar (lo ven al entrar a su portal): {resultado.fallidos.map((x: any) => x.nombre).join(", ")}. Motivo: {resultado.motivo}.
                 </div>
               )}
@@ -293,8 +293,8 @@ Desaparece del portal de los ${h.elegidos} que lo recibieron${(h.imagenes ?? [])
         </div>
       </div>
 
-      <div className="panel" style={{ marginTop: 14 }}>
-        <h3 style={{ margin: "0 0 10px" }}>Avisos enviados</h3>
+      <div className="panel mt-4">
+        <h3 className="m-0 mb-3">Avisos enviados</h3>
         {historial.length === 0 ? (
           <div className="muted">Todavía no enviaste ninguno.</div>
         ) : (
@@ -311,8 +311,8 @@ Desaparece del portal de los ${h.elegidos} que lo recibieron${(h.imagenes ?? [])
                     <td style={{ maxWidth: 320 }}>{h.mensaje}</td>
                     <td style={{ minWidth: 60 }}><AvisoImagenes imagenes={h.imagenes ?? []} compacto /></td>
                     <td>{h.entregados} de {h.elegidos}</td>
-                    <td className="muted" style={{ fontSize: 12 }}>{(h.sin_activar ?? []).map((x: any) => x.nombre).join(", ") || "—"}</td>
-                    <td className="muted" style={{ fontSize: 12 }}>{h.actor ?? "—"}</td>
+                    <td className="muted text-xs">{(h.sin_activar ?? []).map((x: any) => x.nombre).join(", ") || "—"}</td>
+                    <td className="muted text-xs">{h.actor ?? "—"}</td>
                     <td><button type="button" className="btn secondary small" onClick={() => eliminar(h)} title="Lo saca del portal de todos los que lo recibieron">Eliminar</button></td>
                   </tr>
                 ))}

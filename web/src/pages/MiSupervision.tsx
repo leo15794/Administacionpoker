@@ -142,7 +142,7 @@ export default function MiSupervision() {
   }
   const cierrePane = consolidada && (
     <PortalPane activa={tabActual === "cierre"} titulo="Cierre semanal de agentes a cargo">
-      <div className="muted" style={{ fontSize: 12, marginBottom: 12 }}>
+      <div className="muted text-xs mb-3">
         {winLose
           ? "Cada semana, el cierre completo de tus agentes (resultado de mesas + rakeback + rebate) se suma a tu cuenta corriente. Positivo: te debemos. Negativo: tu grupo nos debe. Tocá un agente para ver el desglose por club."
           : "Cada semana, las fichas ganadas en mesas de tus agentes a cargo se suman a Fichas reales, y el rakeback que generan se suma a Cuenta corriente -- el saldo propio de cada agente sigue acumulando igual que siempre, esto es solo el espejo de tu cuenta. Tocá un agente para ver el desglose por club."}
@@ -153,7 +153,7 @@ export default function MiSupervision() {
         <PortalEmpty>Todavía no hay ningún cierre semanal cargado para tus agentes a cargo.</PortalEmpty>
       ) : (
         <>
-          <div className="tb-week-chips" style={{ justifyContent: "flex-start", marginBottom: 10, alignItems: "center" }}>
+          <div className="tb-week-chips mb-3 items-center" style={{ justifyContent: "flex-start" }}>
             {semanasCierre.slice(0, 3).map((s) => {
               const ws = String(s.week_start).slice(0, 10);
               return (
@@ -193,16 +193,16 @@ export default function MiSupervision() {
               </select>
             )}
           </div>
-          <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 12, flexWrap: "wrap" }}>
+          <div className="flex gap-3 items-center mb-3 flex-wrap">
             {cierreSemana?.aplicado ? (
               <span className="pill g">Aplicada el {dateShort(cierreSemana.aplicado.created_at)}</span>
             ) : (
               <span className="pill">Todavía no aplicada</span>
             )}
-            <span style={{ flex: 1 }} />
+            <span className="flex-1" />
             {lineasCierre.length > 0 && (
-              <a
-                style={{ fontSize: 12.5, color: "var(--accent)", cursor: "pointer" }}
+              <a className="text-sm cursor-pointer"
+                style={{ color: "var(--accent)" }}
                 onClick={() => setAgentesAbiertos(todosAbiertos ? new Set() : new Set(lineasCierre.map((l) => l.agent_id)))}
               >
                 {todosAbiertos ? "Contraer todo" : "Expandir todo"}
@@ -214,7 +214,7 @@ export default function MiSupervision() {
           ) : (
             <>
               {winLose && (
-                <div className="stat-row" style={{ marginBottom: 12 }}>
+                <div className="stat-row mb-3">
                   <div className="stat-card">
                     <div className="l">Cierre de la semana</div>
                     <div className="v" style={{ color: colorSigno(Number(cierreSemana.totalCierre)) }}><Cifra texto={montoSigno(Number(cierreSemana.totalCierre))} /></div>
@@ -240,10 +240,10 @@ export default function MiSupervision() {
                 const monto = winLose ? Number(l.total) : resultado;
                 const detalle: any[] = l.detalle ?? [];
                 return (
-                  <div key={l.agent_id} className={`pt-card${monto < 0 ? " ng" : ""}`} style={{ cursor: "pointer" }} onClick={() => toggleAgenteCierre(l.agent_id)}>
+                  <div key={l.agent_id} className={`pt-card${monto < 0 ? " ng" : ""} cursor-pointer`} onClick={() => toggleAgenteCierre(l.agent_id)}>
                     <div className="b">
                       <div className="t1">
-                        <span className="n"><span style={{ color: "var(--text-faint)", marginRight: 6 }}>{abierto ? "▾" : "▸"}</span>{l.agent_name}</span>
+                        <span className="n"><span className="mr-2" style={{ color: "var(--text-faint)" }}>{abierto ? "▾" : "▸"}</span>{l.agent_name}</span>
                         <span className="amt" style={{ color: colorSigno(monto) }}>{montoSigno(monto)}</span>
                       </div>
                       <div className="t2">
@@ -261,27 +261,27 @@ export default function MiSupervision() {
                       </div>
                       {abierto &&
                         (detalle.length === 0 ? (
-                          <div className="saldo-sub" style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
+                          <div className="saldo-sub mt-3 pt-3" style={{ borderTop: "1px solid var(--border)" }}>
                             Sin cierres cargados para este agente en esta semana.
                           </div>
                         ) : (
                           detalle.map((d: any) => (
-                            <div key={d.club_name} style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
-                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <div className="mt-3 pt-3" key={d.club_name} style={{ borderTop: "1px solid var(--border)" }}>
+                              <div className="flex justify-between items-center">
                                 <div style={{ fontWeight: 650 }}>{d.club_name}</div>
                                 <span className="pill">{ACCOUNT_TYPE_LABELS[d.system] ?? d.system}</span>
                               </div>
-                              <div className="saldo-sub" style={{ margin: "2px 0 8px" }}>{d.jugadores ?? "-"} jugadores</div>
-                              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 14px", fontSize: 12.5 }}>
-                                <div><div className="saldo-sub" style={{ margin: 0 }}>Resultado de mesas</div><b style={{ color: colorSigno(Number(d.result)) }}>{montoSigno(Number(d.result))}</b></div>
-                                <div><div className="saldo-sub" style={{ margin: 0 }}>Rake generado</div><b>{usdCents(Number(d.rake_total))}</b></div>
-                                <div><div className="saldo-sub" style={{ margin: 0 }}>% de rakeback</div><b>{Math.round(Number(d.rakeback_pct) * 10000) / 100}%</b></div>
-                                <div><div className="saldo-sub" style={{ margin: 0 }}>Rakeback</div><b>{usdCents(Number(d.rakeback))}</b></div>
+                              <div className="saldo-sub m-0 mt-05 mb-2">{d.jugadores ?? "-"} jugadores</div>
+                              <div className="text-sm" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 14px" }}>
+                                <div><div className="saldo-sub m-0">Resultado de mesas</div><b style={{ color: colorSigno(Number(d.result)) }}>{montoSigno(Number(d.result))}</b></div>
+                                <div><div className="saldo-sub m-0">Rake generado</div><b>{usdCents(Number(d.rake_total))}</b></div>
+                                <div><div className="saldo-sub m-0">% de rakeback</div><b>{Math.round(Number(d.rakeback_pct) * 10000) / 100}%</b></div>
+                                <div><div className="saldo-sub m-0">Rakeback</div><b>{usdCents(Number(d.rakeback))}</b></div>
                                 {Math.abs(Number(d.rebate)) > 0.004 && (
-                                  <div><div className="saldo-sub" style={{ margin: 0 }}>Rebate</div><b style={{ color: colorSigno(Number(d.rebate)) }}>{montoSigno(Number(d.rebate))}</b></div>
+                                  <div><div className="saldo-sub m-0">Rebate</div><b style={{ color: colorSigno(Number(d.rebate)) }}>{montoSigno(Number(d.rebate))}</b></div>
                                 )}
                               </div>
-                              <div className="saldo-sub" style={{ marginTop: 8 }}>
+                              <div className="saldo-sub mt-2">
                                 {winLose ? (
                                   <>Se suma a tu cuenta corriente: <b style={{ color: colorSigno(Number(d.total)) }}>{montoSigno(Number(d.total))}</b></>
                                 ) : (
@@ -295,7 +295,7 @@ export default function MiSupervision() {
                   </div>
                 );
               })}
-              <div className="sumrow" style={{ fontWeight: 700 }}>
+              <div className="sumrow fw-bold">
                 <span>Total de la semana</span>
                 <b>
                   {winLose
@@ -319,13 +319,13 @@ export default function MiSupervision() {
   const movimientosPane = (
     <PortalPane activa={tabActual === "movimientos"} titulo={consolidada ? "Movimientos" : "Pagos y movimientos del grupo"}>
       {consolidada && (
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", margin: "0 0 12px" }}>
+        <div className="flex justify-between items-center gap-3 flex-wrap m-0 mb-3">
           <span className="seg">
             <button className={vistaActual === "cuenta" ? "on" : ""} onClick={() => setVistaMov("cuenta")}>Tu cuenta<span className="n">{movimientosCuenta.length}</span></button>
             <button className={vistaActual === "agentes" ? "on" : ""} onClick={() => setVistaMov("agentes")}>Cuentas de tus agentes<span className="n">{movimientos.length}</span></button>
           </span>
           {vistaActual === "cuenta" && (
-            <span className="saldo-sub" style={{ margin: 0 }}>
+            <span className="saldo-sub m-0">
               Saldo actual: {winLose ? null : <>fichas reales <b>{numCuenta(fichasReales)}</b> · </>}cuenta corriente <b style={{ color: colorSigno(cuentaCorriente) }}>{numCuenta(cuentaCorriente)}</b>
             </span>
           )}
@@ -334,7 +334,7 @@ export default function MiSupervision() {
 
       {vistaActual === "cuenta" ? (
         <>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+          <div className="muted text-xs mb-3">
             {winLose
               ? "Lo que se pagó, cobró o ajustó en tu cuenta corriente, con cómo quedó después de cada movimiento. Los revertidos no se muestran."
               : "Lo que se cargó, descargó, ajustó, pagó o cobró en tu cuenta consolidada, con cómo quedaron tus fichas reales y tu cuenta corriente después de cada movimiento. Los revertidos no se muestran."}
@@ -366,7 +366,7 @@ export default function MiSupervision() {
         </>
       ) : (
         <>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+          <div className="muted text-xs mb-2">
             Todo lo que pasó con las cuentas de tu grupo: pagos que les enviamos, cargas y descargas de fichas, transferencias entre clubes y
             ajustes -- para que puedan ver de un vistazo cuándo les mandamos plata o hicimos algún cambio.{consolidada ? " Los cierres semanales se ven en su pestaña." : ""}
           </div>
@@ -386,7 +386,7 @@ export default function MiSupervision() {
 
   const referidosPane = hayReferidos && (
     <PortalPane activa={tabActual === "referidos"} titulo="Comisiones por referido">
-      <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+      <div className="muted text-xs mb-2">
         % fijo sobre el rake semanal de cada agente, acreditado automáticamente en cada cierre suyo — saldo separado de su propia liquidación.
       </div>
       {(data.referidos ?? []).map((r: any) => (
@@ -413,7 +413,7 @@ export default function MiSupervision() {
 
   const solicitudesPane = (
     <PortalPane activa={tabActual === "solicitudes"} titulo="Tus solicitudes de retiro">
-      <div className="muted" style={{ fontSize: 12, marginBottom: 12 }}>
+      <div className="muted text-xs mb-3">
         Lo que vas pidiendo con "+ Solicitar retiro / pago". Queda "Pendiente de envío" hasta que te mandemos los USDT -- en ese momento
         pasa a "Enviado" con el link de pago para que puedas ver el trackeo de la transacción.
       </div>
@@ -423,7 +423,7 @@ export default function MiSupervision() {
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 14 }}>
+      <div className="topbar mb-4">
         <div>
           <h2>Hola, {sup.name}</h2>
           <div className="muted">Resumen de tu grupo de agentes a cargo.{pendientes > 0 ? ` Tenés ${pendientes} solicitud${pendientes === 1 ? "" : "es"} pendiente${pendientes === 1 ? "" : "s"} de envío.` : ""}</div>
@@ -524,7 +524,7 @@ function SolicitarRetiroForm({ onDone }: { onDone: () => void }) {
         <label>Nota para el admin (opcional)</label>
         <textarea rows={2} value={nota} onChange={(e) => setNota(e.target.value)} />
       </div>
-      <div className="muted" style={{ fontSize: 12, marginBottom: 14 }}>
+      <div className="muted text-xs mb-4">
         Le llega la notificación al admin apenas enviás esto. Vas a ver en esta pantalla cuándo lo
         revisan y, cuando te manden los USDT, el link de pago para trackearlo.
       </div>
