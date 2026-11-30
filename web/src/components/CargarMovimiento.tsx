@@ -425,14 +425,14 @@ export default function CargarMovimiento({
 
   const resumen = (
     <>
-      <div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700 }}>Vas a registrar</div>
+      <div className="muted text-2xs fw-bold" style={{ textTransform: "uppercase", letterSpacing: "0.06em" }}>Vas a registrar</div>
       {!type ? (
-        <div className="muted" style={{ marginTop: 10, fontSize: 13 }}>Elegí qué vas a cargar y se va armando el resumen acá.</div>
+        <div className="muted mt-3 text-sm">Elegí qué vas a cargar y se va armando el resumen acá.</div>
       ) : (
         <>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, margin: "6px 0 10px" }}>
+          <div className="flex justify-between gap-2 m-0 mt-2 mb-3" style={{ alignItems: "baseline" }}>
             <span className={`pill ${tipoDef?.cls === "r" ? "a" : tipoDef?.cls === "g" ? "g" : "gold"}`}>{tipoDef?.label}</span>
-            <span style={{ fontSize: 26, fontWeight: 800, letterSpacing: "-0.02em", color: colorTitular, fontVariantNumeric: "tabular-nums" }}>
+            <span className="text-3xl" style={{ fontWeight: 800, letterSpacing: "-0.02em", color: colorTitular, fontVariantNumeric: "tabular-nums" }}>
               {importeResuelto ? `${signoTitular}${usdCents(Math.abs(montoNum))}` : "—"}
             </span>
           </div>
@@ -459,11 +459,11 @@ export default function CargarMovimiento({
           )}
         </>
       )}
-      <button type="submit" form="cargar-form" className="btn" style={{ width: "100%", marginTop: 12 }} disabled={loading || !pasoSiguienteAImporte}>
+      <button type="submit" form="cargar-form" className="btn mt-3" style={{ width: "100%" }} disabled={loading || !pasoSiguienteAImporte}>
         {loading ? "Registrando..." : esAdelanto ? "Dar de alta el adelanto" : "Registrar movimiento"}
       </button>
       {type && (
-        <button type="button" className="btn secondary" style={{ width: "100%", marginTop: 8 }} onClick={nuevaCarga}>
+        <button type="button" className="btn secondary mt-2" style={{ width: "100%" }} onClick={nuevaCarga}>
           Limpiar
         </button>
       )}
@@ -475,9 +475,9 @@ export default function CargarMovimiento({
       <div className="panel">
         <form id="cargar-form" onSubmit={onSubmit}>
           {msg && (
-            <div ref={msgRef} className={msg.ok ? "success" : "error"} style={{ marginBottom: 16 }}>
+            <div ref={msgRef} className={`${msg.ok ? "success" : "error"} mb-4`}>
               <div className="cargar-ok">
-                <span style={{ flex: 1 }}>{msg.text}</span>
+                <span className="flex-1">{msg.text}</span>
                 {msg.ok && ultimoId && (
                   <button type="button" className="btn secondary small" disabled={deshaciendo} onClick={deshacer}>
                     {deshaciendo ? "..." : "Deshacer"}
@@ -558,7 +558,7 @@ export default function CargarMovimiento({
               )}
               {!agentId && frecuentes.length > 0 && (
                 <div className="chips-row">
-                  <span className="muted" style={{ fontSize: 11.5 }}>Frecuentes:</span>
+                  <span className="muted text-xs">Frecuentes:</span>
                   {frecuentes.map((a: any) => (
                     <button type="button" key={a.id} className="chipx" onClick={() => elegirAgente(a.id)}>{a.name}</button>
                   ))}
@@ -592,7 +592,7 @@ export default function CargarMovimiento({
                     );
                   })}
               </div>
-              {esAdelantoFichas && <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>El adelanto de fichas siempre necesita club de origen (de dónde salen).</div>}
+              {esAdelantoFichas && <div className="muted text-xs mt-2">El adelanto de fichas siempre necesita club de origen (de dónde salen).</div>}
             </div>
           )}
 
@@ -616,7 +616,7 @@ export default function CargarMovimiento({
                 <span>US$</span>
                 <input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" step="0.01" inputMode="decimal" placeholder="0,00" autoFocus />
               </div>
-              {type === "AJUSTE" && <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Un ajuste puede ser negativo (ej. corregir un exceso cargado de más).</div>}
+              {type === "AJUSTE" && <div className="muted text-xs mt-2">Un ajuste puede ser negativo (ej. corregir un exceso cargado de más).</div>}
             </div>
           )}
 
@@ -628,7 +628,7 @@ export default function CargarMovimiento({
                 <button type="button" className={medioAdelanto === "FICHAS" ? "on" : ""} onClick={() => setMedioAdelanto("FICHAS")}>Fichas</button>
                 <button type="button" className={medioAdelanto === "USDT" ? "on" : ""} onClick={() => setMedioAdelanto("USDT")}>USDT</button>
               </div>
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+              <div className="muted text-xs mt-2">
                 {medioAdelanto === "" ? "No mueve nada todavía." : medioAdelanto === "FICHAS" ? "Mueve el stock ya mismo." : "Sale de la wallet ya mismo."}
               </div>
             </div>
@@ -637,19 +637,19 @@ export default function CargarMovimiento({
           {pasoSiguienteAImporte && !esAdelanto && esFichas && (
             <div className="cstep">
               <h4><b>{nFicha}</b>Valor de la ficha (USD)</h4>
-              <div style={{ display: "flex", gap: 6, maxWidth: 360 }}>
-                <input value={valorFicha} onChange={(e) => setValorFicha(e.target.value)} type="number" step="0.01" style={{ flex: 1 }} />
+              <div className="flex gap-2" style={{ maxWidth: 360 }}>
+                <input className="flex-1" value={valorFicha} onChange={(e) => setValorFicha(e.target.value)} type="number" step="0.01" />
                 {esTiny && (
                   <button type="button" className="btn secondary small" disabled={cotizando} onClick={traerCotizacionEnVivo} title="Traer la cotización USDT/TWD en vivo de MAX (max.maicoin.com)">
                     {cotizando ? "..." : "🔄 En vivo"}
                   </button>
                 )}
               </div>
-              <span className="muted" style={{ fontSize: 12 }}>
+              <span className="muted text-xs">
                 = {(montoNum * (Number(valorFicha) || 0)).toLocaleString("es-AR", { maximumFractionDigits: 2 })} fichas
               </span>
               {cotizacionMsg && (
-                <div className={cotizacionMsg.ok ? "success" : "error"} style={{ marginTop: 6, fontSize: 12, padding: "6px 9px" }}>
+                <div className={`${cotizacionMsg.ok ? "success" : "error"} mt-2 text-xs p-2`}>
                   {cotizacionMsg.text}
                 </div>
               )}
@@ -659,7 +659,7 @@ export default function CargarMovimiento({
           {pasoSiguienteAImporte && !esAdelanto && type !== "AJUSTE" && (
             <div className="cstep">
               <h4><b>{nMedio}</b>Medio de pago</h4>
-              <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
+              <div className="flex gap-4 items-center flex-wrap">
                 <div className="seg" style={{ maxWidth: "100%", overflowX: "auto" }}>
                   {MEDIOS.map((m) => (
                     <button type="button" key={m.value} className={paymentMethod === m.value ? "on" : ""} onClick={() => setPaymentMethod(m.value)}>
@@ -667,12 +667,12 @@ export default function CargarMovimiento({
                     </button>
                   ))}
                 </div>
-                <span className="muted" style={{ fontSize: 12 }}>{textoWallet}</span>
+                <span className="muted text-xs">{textoWallet}</span>
               </div>
             </div>
           )}
           {pasoSiguienteAImporte && type === "AJUSTE" && (
-            <div className="muted" style={{ fontSize: 12, marginBottom: 14 }}>
+            <div className="muted text-xs mb-4">
               Un ajuste es puramente contable -- nunca mueve la wallet, sin importar el motivo.
             </div>
           )}
@@ -704,12 +704,12 @@ export default function CargarMovimiento({
           )}
 
           {pasoSiguienteAImporte && type === "ADELANTO_RAKEBACK" && (
-            <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+            <div className="muted text-xs mb-3">
               Esto da de alta un adelanto de rakeback nuevo e independiente (por agente, no por club) — se descuenta después en la liquidación real. Para ajustar, corregir o eliminar uno que ya existe, o ver el historial completo, andá a la pestaña "Adelantos".
             </div>
           )}
           {pasoSiguienteAImporte && esAdelantoFichas && (
-            <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+            <div className="muted text-xs mb-3">
               Esto carga fichas de adelanto: suman al stock del agente ya mismo, pero NO a su saldo a favor — nos las debe. Va a aparecer como "Fichas pendientes" en la pestaña "Adelantos" y en el resumen del agente hasta que se cobre (cruzándolo en Liquidaciones, o desde "Ajustar → Consumo" ahí).
             </div>
           )}
@@ -727,7 +727,7 @@ export default function CargarMovimiento({
               <div>Saldo {usdCents(fichasAntes)} → <b>{usdCents(fichasDespues)}</b></div>
             )}
           </div>
-          <button type="submit" form="cargar-form" className="btn" style={{ padding: "11px 16px" }} disabled={loading || !pasoSiguienteAImporte}>
+          <button type="submit" form="cargar-form" className="btn py-3 px-4" disabled={loading || !pasoSiguienteAImporte}>
             {loading ? "..." : importeResuelto ? `Registrar ${signoTitular}US$ ${Math.abs(montoNum).toLocaleString("es-AR")}` : "Registrar"}
           </button>
         </div>

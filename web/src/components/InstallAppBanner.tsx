@@ -60,7 +60,7 @@ export default function InstallAppBanner({ variante = "admin" }: { variante?: "a
       </div>
       {showIosHelp && (
         <Modal title="Para instalar en iPhone" onClose={() => setShowIosHelp(false)}>
-          <ol style={{ paddingLeft: 18, lineHeight: 1.9, fontSize: 14, margin: 0 }}>
+          <ol className="pl-5 text-md m-0" style={{ lineHeight: 1.9 }}>
             <li>Abrí esta página en <strong>Safari</strong></li>
             <li>Tocá el botón <strong>Compartir</strong> (el ícono con la flecha hacia arriba, en la barra de abajo)</li>
             <li>Elegí <strong>"Agregar a inicio"</strong></li>

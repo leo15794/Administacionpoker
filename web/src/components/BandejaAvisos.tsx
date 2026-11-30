@@ -98,56 +98,56 @@ export default function BandejaAvisos({ fuente, abrirAlCargar = false }: { fuent
       <button
         type="button"
         onClick={() => abrir()}
-        className="bandeja-fila"
-        style={{ display: "flex", width: "100%", alignItems: "center", gap: 12, padding: "12px 14px", margin: "0 0 14px", border: "1px solid var(--border)", borderRadius: 16, background: "var(--panel)", color: "inherit", font: "inherit", textAlign: "left", cursor: "pointer" }}
+        className="bandeja-fila flex items-center gap-3 py-3 px-4 m-0 mb-4 cursor-pointer"
+        style={{ width: "100%", border: "1px solid var(--border)", borderRadius: 16, background: "var(--panel)", color: "inherit", font: "inherit", textAlign: "left" }}
       >
         {ultimo.imagen_url ? (
           <img src={ultimo.imagen_url} alt="" style={{ width: 40, height: 40, borderRadius: 10, objectFit: "cover", flexShrink: 0, background: "var(--panel-2)" }} />
         ) : imgs.length > 0 ? (
-          <span style={{ display: "flex", flexShrink: 0 }}>
+          <span className="flex" style={{ flexShrink: 0 }}>
             {imgs.slice(0, 2).map((im, i) => (
               <ImagenAuth key={im.id} id={im.id} alt="" style={{ width: 40, height: 40, borderRadius: 10, objectFit: "cover", border: "2px solid var(--panel)", marginLeft: i === 0 ? 0 : -12, background: "var(--panel-2)" }} />
             ))}
             {imgs.length > 2 && (
-              <span style={{ width: 40, height: 40, borderRadius: 10, background: "var(--panel-2)", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 12, marginLeft: -12, border: "2px solid var(--panel)" }}>+{imgs.length - 2}</span>
+              <span className="fw-bold text-xs" style={{ width: 40, height: 40, borderRadius: 10, background: "var(--panel-2)", display: "grid", placeItems: "center", marginLeft: -12, border: "2px solid var(--panel)" }}>+{imgs.length - 2}</span>
             )}
           </span>
         ) : (
-          <span style={{ fontSize: 26 }}>📬</span>
+          <span className="text-3xl">📬</span>
         )}
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <b style={{ display: "block", fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {hayNuevo && <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#34c759", marginRight: 6 }} />}
+        <span className="flex-1" style={{ minWidth: 0 }}>
+          <b className="d-block text-md" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            {hayNuevo && <span className="mr-2" style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#34c759" }} />}
             {ultimo.titulo}
           </b>
-          <span className="muted" style={{ fontSize: 12, display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          <span className="muted text-xs d-block" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {hace(ultimo.created_at)}
             {cantidadImagenes(ultimo) > 0 ? ` · ${cantidadImagenes(ultimo)} ${cantidadImagenes(ultimo) === 1 ? "imagen" : "imágenes"}` : ""}
           </span>
         </span>
-        <span aria-label="Ver" style={{ background: "var(--accent)", color: "#fff", fontWeight: 700, fontSize: 16, width: 30, height: 30, display: "grid", placeItems: "center", borderRadius: 999, flexShrink: 0 }}>›</span>
+        <span className="fw-bold text-lg" aria-label="Ver" style={{ background: "var(--accent)", color: "#fff", width: 30, height: 30, display: "grid", placeItems: "center", borderRadius: 999, flexShrink: 0 }}>›</span>
       </button>
 
       {abierta && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 300, background: "var(--bg, var(--panel))", display: "flex", flexDirection: "column" }} role="dialog" aria-label="Avisos">
-          <header style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderBottom: "1px solid var(--border)" }}>
-            <h3 style={{ margin: 0, flex: 1, fontSize: 17 }}>{actual.titulo}</h3>
-            <button type="button" onClick={() => setAbierta(false)} aria-label="Cerrar" style={{ width: 36, height: 36, borderRadius: 10, border: "1px solid var(--border)", background: "var(--panel-2)", color: "inherit", cursor: "pointer", fontSize: 15 }}>✕</button>
+        <div className="flex flex-col" style={{ position: "fixed", inset: 0, zIndex: 300, background: "var(--bg, var(--panel))" }} role="dialog" aria-label="Avisos">
+          <header className="flex items-center gap-3 p-4" style={{ borderBottom: "1px solid var(--border)" }}>
+            <h3 className="m-0 flex-1 text-xl">{actual.titulo}</h3>
+            <button className="cursor-pointer text-lg" type="button" onClick={() => setAbierta(false)} aria-label="Cerrar" style={{ width: 36, height: 36, borderRadius: 10, border: "1px solid var(--border)", background: "var(--panel-2)", color: "inherit" }}>✕</button>
           </header>
-          <div style={{ flex: 1, overflow: "auto", padding: "14px 16px 30px" }}>
-            <div className="muted" style={{ fontSize: 12 }}>{dateTime(actual.created_at)}</div>
-            <p style={{ margin: "6px 0 4px", whiteSpace: "pre-wrap" }}>{actual.mensaje}</p>
-            {actual.imagen_url && <img src={actual.imagen_url} alt="" style={{ display: "block", maxWidth: "100%", borderRadius: 12, marginTop: 10 }} />}
+          <div className="flex-1 pt-4 pr-4 pb-8 pl-4" style={{ overflow: "auto" }}>
+            <div className="muted text-xs">{dateTime(actual.created_at)}</div>
+            <p className="m-0 mt-2 mb-1" style={{ whiteSpace: "pre-wrap" }}>{actual.mensaje}</p>
+            {actual.imagen_url && <img className="d-block mt-3" src={actual.imagen_url} alt="" style={{ maxWidth: "100%", borderRadius: 12 }} />}
             <GrillaDescarga imagenes={actual.imagenes ?? []} />
             {avisos.length > 1 && (
               <>
-                <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-dim)", margin: "22px 0 4px" }}>Avisos anteriores</div>
+                <div className="text-2xs fw-bold m-0 mt-6 mb-1" style={{ textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-dim)" }}>Avisos anteriores</div>
                 {avisos
                   .filter((a) => a.id !== actual.id)
                   .map((a) => (
-                    <button key={a.id} type="button" onClick={() => setSeleccionado(a.id)} style={{ display: "flex", width: "100%", justifyContent: "space-between", gap: 10, alignItems: "center", padding: "10px 12px", marginTop: 8, border: "1px solid var(--border)", borderRadius: 12, background: "transparent", color: "inherit", font: "inherit", textAlign: "left", cursor: "pointer" }}>
-                      <b style={{ fontSize: 13.5, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.titulo}</b>
-                      <span className="muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{cantidadImagenes(a) > 0 ? `🖼 ${cantidadImagenes(a)} · ` : ""}{new Date(a.created_at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })}</span>
+                    <button className="flex justify-between gap-3 items-center p-3 mt-2 cursor-pointer" key={a.id} type="button" onClick={() => setSeleccionado(a.id)} style={{ width: "100%", border: "1px solid var(--border)", borderRadius: 12, background: "transparent", color: "inherit", font: "inherit", textAlign: "left" }}>
+                      <b className="text-md" style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.titulo}</b>
+                      <span className="muted text-xs" style={{ whiteSpace: "nowrap" }}>{cantidadImagenes(a) > 0 ? `🖼 ${cantidadImagenes(a)} · ` : ""}{new Date(a.created_at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })}</span>
                     </button>
                   ))}
               </>

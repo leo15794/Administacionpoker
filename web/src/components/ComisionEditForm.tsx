@@ -56,21 +56,21 @@ export default function ComisionEditForm({
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ marginBottom: 12 }}>{descripcion}</div>
+      <div className="muted mb-3">{descripcion}</div>
       <div className="form-grid">
         <div className="field">
           <label>% comisión (0 = sin comisión)</label>
           <input value={pct} onChange={(e) => setPct(e.target.value)} inputMode="decimal" placeholder="Ej. 2" />
-          {importe > 0 && pctOk && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>= {fmt(nueva)}</div>}
+          {importe > 0 && pctOk && <div className="muted text-xs mt-1">= {fmt(nueva)}</div>}
         </div>
         <div className="field">
           <label>¿Quién la paga?</label>
           <PcSeg opciones={[{ value: "NOSOTROS", label: "Nosotros" }, { value: "ELLOS", label: "Nos la pagan" }]} value={quien} onChange={setQuien} />
         </div>
       </div>
-      <div className="warnbox" style={{ marginBottom: 10 }}>{nota}</div>
+      <div className="warnbox mb-3">{nota}</div>
       {msg && <div className="error">{msg}</div>}
-      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+      <div className="flex gap-2" style={{ justifyContent: "flex-end" }}>
         <button type="button" className="btn secondary" onClick={onCancel}>Cancelar</button>
         <button className="btn" disabled={guardando}>{guardando ? "Guardando..." : "Guardar cambios"}</button>
       </div>

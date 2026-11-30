@@ -222,8 +222,8 @@ export default function CalculadoraCierre({
   const campo = (l: Linea, k: keyof Linea, etiqueta: string, sufijo?: string, fijo = false) => {
     const mal = aNumero(String(l[k] ?? "")) === null;
     return (
-      <div className="field" style={{ margin: 0 }}>
-        <label style={{ fontSize: 11.5 }}>{etiqueta}{fijo ? " 🔒" : ""}</label>
+      <div className="field m-0">
+        <label className="text-xs">{etiqueta}{fijo ? " 🔒" : ""}</label>
         <input
           value={String(l[k] ?? "")}
           onChange={(e) => cambiar(l.id, k, e.target.value)}
@@ -241,16 +241,16 @@ export default function CalculadoraCierre({
 
   return (
     <PortalPane activa={activa} titulo="Calculadora de cierre">
-      <div className="muted" style={{ fontSize: 12.5, marginBottom: 12, lineHeight: 1.5 }}>
+      <div className="muted text-sm mb-3" style={{ lineHeight: 1.5 }}>
         Armá un cierre cargando, por cada línea, el resultado y el rake de la semana y los porcentajes. Usa la <b>misma cuenta que el cierre real</b>
         {" "}(rakeback = rake × %, rebate = (resultado + rake) × %, cierre = resultado + rakeback + rebate + rodeo + ajuste).{" "}
         <b>Es solo informativa:</b> no se guarda en el sistema, no cambia tu cuenta y no la ve nadie más. Podés cambiar los números cuantas veces quieras.
       </div>
 
       {permitirTraer && (
-        <div className="panel" style={{ margin: "0 0 12px", padding: "12px 14px", background: "var(--panel-2)" }}>
-          <div style={{ fontWeight: 650, marginBottom: 2 }}>Traer un agente de su cierre real</div>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+        <div className="panel m-0 mb-3 py-3 px-4" style={{ background: "var(--panel-2)" }}>
+          <div className="mb-05" style={{ fontWeight: 650 }}>Traer un agente de su cierre real</div>
+          <div className="muted text-xs mb-2">
             Elegí la semana y el agente: se carga su cierre (resultado, rake, rodeo y rebate) y lo único que definís vos es el % de rakeback.
           </div>
           {!semanas ? (
@@ -258,7 +258,7 @@ export default function CalculadoraCierre({
           ) : semanas.length === 0 ? (
             <div className="muted">Todavía no hay cierres cargados para tus agentes.</div>
           ) : (
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <div className="flex gap-2 flex-wrap items-center">
               <select value={semana} onChange={(e) => setSemana(e.target.value)}>
                 {semanas.map((s) => {
                   const ws = String(s.week_start).slice(0, 10);
@@ -272,10 +272,10 @@ export default function CalculadoraCierre({
               <button type="button" className="btn" onClick={traer} disabled={cargandoCierre || agentesConCierre.length === 0}>
                 {cargandoCierre ? "Cargando..." : "Traer"}
               </button>
-              {!cargandoCierre && cierre && agentesConCierre.length === 0 && <span className="muted" style={{ fontSize: 12 }}>Esa semana no tiene cierres de tus agentes.</span>}
+              {!cargandoCierre && cierre && agentesConCierre.length === 0 && <span className="muted text-xs">Esa semana no tiene cierres de tus agentes.</span>}
             </div>
           )}
-          {traerMsg && <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>{traerMsg}</div>}
+          {traerMsg && <div className="muted text-xs mt-2">{traerMsg}</div>}
         </div>
       )}
 
@@ -283,9 +283,9 @@ export default function CalculadoraCierre({
         const c = calculo?.lineas[i];
         const fijo = !!l.origen && !l.editable;
         return (
-          <div key={l.id} className="pt-card" style={{ marginBottom: 10 }}>
+          <div key={l.id} className="pt-card mb-3">
             <div className="b">
-              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
+              <div className="flex gap-2 items-center flex-wrap mb-3">
                 <input
                   value={l.nombre}
                   onChange={(e) => cambiar(l.id, "nombre", e.target.value)}
@@ -306,11 +306,11 @@ export default function CalculadoraCierre({
                 <button type="button" className="btn secondary small" onClick={() => quitar(l.id)} title="Quitar esta línea">Quitar</button>
               </div>
               {l.origen && (
-                <div className="saldo-sub" style={{ margin: "0 0 8px" }}>
+                <div className="saldo-sub m-0 mb-2">
                   Del cierre real{l.origen.jugadores != null ? ` · ${l.origen.jugadores} jugador${l.origen.jugadores === 1 ? "" : "es"}` : ""} · rakeback real {l.origen.rakebackRealPct}% ({usdCents(l.origen.rakebackRealMonto)})
                 </div>
               )}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
+              <div className="gap-2" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))" }}>
                 {campo(l, "resultado", "Resultado (US$)", "ganó + / perdió −", fijo)}
                 {campo(l, "rake", "Rake total (US$)", undefined, fijo)}
                 {campo(l, "rakebackPct", "% Rakeback", "ej. 70")}
@@ -319,9 +319,9 @@ export default function CalculadoraCierre({
                 {campo(l, "ajuste", "Ajuste (US$)", "+ / −")}
               </div>
               {(aNumero(l.rodeo) ?? 0) !== 0 && (
-                <div style={{ display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap", marginTop: 10, padding: "8px 10px", background: "var(--panel-2)", borderRadius: 8 }}>
-                  <div className="field" style={{ margin: 0 }}>
-                    <label style={{ fontSize: 11.5 }}>¿Le pagás el rodeo a tu jugador?</label>
+                <div className="flex gap-3 flex-wrap mt-3 py-2 px-3" style={{ alignItems: "flex-end", background: "var(--panel-2)", borderRadius: 8 }}>
+                  <div className="field m-0">
+                    <label className="text-xs">¿Le pagás el rodeo a tu jugador?</label>
                     <select value={l.pagaRodeo === false ? "no" : "si"} onChange={(e) => cambiar(l.id, "pagaRodeo", e.target.value === "si")}>
                       <option value="si">Sí</option>
                       <option value="no">No</option>
@@ -330,18 +330,18 @@ export default function CalculadoraCierre({
                   {l.pagaRodeo !== false && (
                     <div style={{ width: 130 }}>{campo(l, "rodeoPct", "% del rodeo", "100")}</div>
                   )}
-                  <div className="saldo-sub" style={{ margin: 0, paddingBottom: 6 }}>
+                  <div className="saldo-sub m-0 pb-2">
                     {l.pagaRodeo === false ? "El rodeo no se suma al cierre." : `Rodeo que se suma al cierre: ${usdCents(rodeoPagado(l) ?? 0)}`}
                   </div>
                 </div>
               )}
-              <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-                <div className="saldo-sub" style={{ margin: 0, display: "flex", gap: 14, flexWrap: "wrap" }}>
+              <div className="mt-3 pt-3 flex justify-between gap-3 flex-wrap" style={{ borderTop: "1px solid var(--border)", alignItems: "baseline" }}>
+                <div className="saldo-sub m-0 flex gap-4 flex-wrap">
                   <span>Rakeback <b>{c ? montoSigno(c.rakeback) : "—"}</b></span>
                   <span>Rebate <b>{c ? montoSigno(c.rebate) : "—"}</b></span>
                   {l.sistema === "PREPAGO" && c && <span>Fichas <b>{montoSigno(c.aFichas)}</b> · Cta. corriente <b>{montoSigno(c.aCuentaCorriente)}</b></span>}
                 </div>
-                <div style={{ fontSize: 20, fontWeight: 750, color: c ? colorSigno(c.cierreFinal) : "var(--text-dim)" }}>
+                <div className="text-2xl" style={{ fontWeight: 750, color: c ? colorSigno(c.cierreFinal) : "var(--text-dim)" }}>
                   {c ? montoSigno(c.cierreFinal) : "—"}
                 </div>
               </div>
@@ -350,7 +350,7 @@ export default function CalculadoraCierre({
         );
       })}
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "4px 0 14px" }}>
+      <div className="flex gap-2 flex-wrap m-0 mt-1 mb-4">
         <button type="button" className="btn secondary" onClick={() => setLineas((prev) => [...prev, lineaVacia(sistemaInicial)])}>+ Agregar línea</button>
         <button
           type="button"
@@ -363,19 +363,19 @@ export default function CalculadoraCierre({
         </button>
       </div>
 
-      {error && <div className="error" style={{ marginBottom: 10 }}>{error}</div>}
+      {error && <div className="error mb-3">{error}</div>}
 
-      <div className="panel" style={{ margin: 0, padding: "14px 16px", background: "var(--panel-2)" }}>
-        <div className="saldo-sub" style={{ margin: 0 }}>Cierre total ({lineas.length} línea{lineas.length === 1 ? "" : "s"})</div>
-        <div className="saldo-big" style={{ fontSize: 28, color: t ? colorSigno(t.cierreFinal) : "var(--text-dim)" }}><Cifra texto={t ? montoSigno(t.cierreFinal) : "—"} /></div>
-        <div className="saldo-sub" style={{ marginTop: 6 }}>
+      <div className="panel m-0 p-4" style={{ background: "var(--panel-2)" }}>
+        <div className="saldo-sub m-0">Cierre total ({lineas.length} línea{lineas.length === 1 ? "" : "s"})</div>
+        <div className="saldo-big text-3xl" style={{ color: t ? colorSigno(t.cierreFinal) : "var(--text-dim)" }}><Cifra texto={t ? montoSigno(t.cierreFinal) : "—"} /></div>
+        <div className="saldo-sub mt-2">
           {perspectiva === "supervisor"
             ? "Positivo: se le debe a los agentes. Negativo: te deben a vos."
             : "Positivo: te debemos. Negativo: nos debés."}
           {t ? <> · Rakeback {montoSigno(t.rakeback)} · Rebate {montoSigno(t.rebate)}</> : null}
         </div>
         {t && hayPrepago && (
-          <div className="saldo-sub" style={{ marginTop: 4 }}>
+          <div className="saldo-sub mt-1">
             En Prepago, el resultado de mesas va a Fichas reales ({montoSigno(t.aFichas)}) y lo demás a Cuenta corriente ({montoSigno(t.aCuentaCorriente)}).
           </div>
         )}

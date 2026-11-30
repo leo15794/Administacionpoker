@@ -96,44 +96,38 @@ export default function SaldoHistorico({ agentes, clubes }: { agentes: any[]; cl
   const serie = data ? (granularidad === "dia" ? data.porDia : data.porSemana) : [];
 
   return (
-    <div className="panel" style={{ marginTop: 24 }}>
-      <h3 style={{ marginTop: 0 }}>Evolución del saldo</h3>
-      <div className="muted" style={{ fontSize: 13, marginBottom: 14 }}>
+    <div className="panel mt-6">
+      <h3 className="mt-0">Evolución del saldo</h3>
+      <div className="muted text-sm mb-4">
         Elegí uno o varios agentes (se suman entre sí), un club puntual o todos, y el rango de
         fechas que quieras -- no está atado a la semana de cierre. Muestra cómo se fue armando el
         saldo, día a día o semana a semana, hasta la fecha que elijas.
       </div>
 
-      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 14 }}>
+      <div className="flex gap-4 flex-wrap mb-4">
         <div style={{ flex: "1 1 260px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-            <label style={{ fontWeight: 600, fontSize: 13 }}>Agentes ({seleccionados.size} elegidos)</label>
-            <div style={{ display: "flex", gap: 6 }}>
+          <div className="flex justify-between items-center mb-2">
+            <label className="fw-semibold text-sm">Agentes ({seleccionados.size} elegidos)</label>
+            <div className="flex gap-2">
               <button type="button" className="btn secondary small" onClick={seleccionarTodos}>Todos</button>
               <button type="button" className="btn secondary small" onClick={destildarTodos}>Ninguno</button>
             </div>
           </div>
-          <input
+          <input className="mb-2"
             type="text"
             placeholder="Buscar agente..."
             value={busquedaAgente}
             onChange={(e) => setBusquedaAgente(e.target.value)}
-            style={{ marginBottom: 6 }}
+           
           />
-          <div
-            style={{
-              maxHeight: 180,
-              overflowY: "auto",
-              border: "1px solid var(--border, #333)",
-              borderRadius: 8,
-              padding: 8,
-            }}
+          <div className="p-2"
+            style={{ maxHeight: 180, overflowY: "auto", border: "1px solid var(--border, #333)", borderRadius: 8 }}
           >
             {agentesFiltrados.length === 0 && (
-              <div className="muted" style={{ fontSize: 13, padding: "4px 0" }}>Sin resultados para "{busquedaAgente}".</div>
+              <div className="muted text-sm py-1 px-0">Sin resultados para "{busquedaAgente}".</div>
             )}
             {agentesFiltrados.map((a) => (
-              <label key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0", fontSize: 13, cursor: "pointer" }}>
+              <label className="flex items-center gap-2 py-1 px-0 text-sm cursor-pointer" key={a.id}>
                 <input type="checkbox" checked={seleccionados.has(a.id)} onChange={() => toggleAgente(a.id)} />
                 {a.name}
               </label>
@@ -165,18 +159,18 @@ export default function SaldoHistorico({ agentes, clubes }: { agentes: any[]; cl
         </div>
       </div>
 
-      {error && <div className="error" style={{ marginBottom: 12 }}>{error}</div>}
+      {error && <div className="error mb-3">{error}</div>}
 
       {data && (
         <>
-          <div className="muted" style={{ fontSize: 13, marginBottom: 8 }}>
+          <div className="muted text-sm mb-2">
             Desglose al final del rango elegido -- las tres cajas son distintas en el sistema, por
             eso van separadas: el saldo del ledger es lo que ya ves en "Saldos por agente y club";
             el rakeback pendiente es lo que ya ganaron y todavía no se les pagó (se lo debemos);
             el adelanto de rakeback es lo que ya les dimos por adelantado (nos lo deben, por eso
             resta).
           </div>
-          <div className="kpi-sub-grid" style={{ marginBottom: 16 }}>
+          <div className="kpi-sub-grid mb-4">
             <div className="kpi-sub-card">
               <div className="kpi-sub-label">Saldo del ledger</div>
               <div className="kpi-sub-value">{usd(data.saldoFinal)}</div>
@@ -196,22 +190,22 @@ export default function SaldoHistorico({ agentes, clubes }: { agentes: any[]; cl
               </div>
             </div>
           </div>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 16 }}>
+          <div className="muted text-xs mb-4">
             Al inicio del rango: saldo del ledger {usd(data.saldoInicial)}, saldo total {usd(data.saldoTotalInicial)} -- {data.movimientos.length} movimiento(s) en el rango.
           </div>
 
-          <div className="topbar" style={{ marginBottom: 10 }}>
-            <h4 style={{ margin: 0 }}>Saldo al cierre de cada período</h4>
-            <div style={{ display: "flex", gap: 6 }}>
+          <div className="topbar mb-3">
+            <h4 className="m-0">Saldo al cierre de cada período</h4>
+            <div className="flex gap-2">
               <button className={`btn small ${granularidad === "dia" ? "" : "secondary"}`} onClick={() => setGranularidad("dia")}>Día</button>
               <button className={`btn small ${granularidad === "semana" ? "" : "secondary"}`} onClick={() => setGranularidad("semana")}>Semana</button>
             </div>
           </div>
 
           {serie.length === 0 ? (
-            <div className="muted" style={{ marginBottom: 16 }}>No hay movimientos en este rango para lo elegido.</div>
+            <div className="muted mb-4">No hay movimientos en este rango para lo elegido.</div>
           ) : (
-            <div className="table-scroll" style={{ marginBottom: 16 }}>
+            <div className="table-scroll mb-4">
               <table>
                 <thead>
                   <tr>
@@ -246,7 +240,7 @@ export default function SaldoHistorico({ agentes, clubes }: { agentes: any[]; cl
           </button>
 
           {mostrarDetalle && (
-            <div className="table-scroll" style={{ marginTop: 12 }}>
+            <div className="table-scroll mt-3">
               <table>
                 <thead>
                   <tr>
@@ -264,7 +258,7 @@ export default function SaldoHistorico({ agentes, clubes }: { agentes: any[]; cl
                       <td className="muted">{dateShort(m.fecha)}</td>
                       <td>
                         <span className="badge neutral">{TIPO_LABEL[m.tipo] ?? m.tipo}</span>
-                        {m.status === "REVERTIDO" && <span className="badge neg" style={{ marginLeft: 6 }}>Revertido</span>}
+                        {m.status === "REVERTIDO" && <span className="badge neg ml-2">Revertido</span>}
                       </td>
                       <td>{m.agentName}</td>
                       <td>{m.clubName}{m.clubDestinoName ? ` → ${m.clubDestinoName}` : ""}</td>

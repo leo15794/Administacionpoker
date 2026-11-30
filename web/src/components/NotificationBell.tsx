@@ -97,7 +97,7 @@ export default function NotificationBell() {
           <div className="notif-dropdown-header">Notificaciones</div>
           {cargando && <Loading compact style={{ padding: 14 }} />}
           {!cargando && alertas.length === 0 && (
-            <div className="muted" style={{ padding: 14 }}>Sin novedades por ahora.</div>
+            <div className="muted p-4">Sin novedades por ahora.</div>
           )}
           {!cargando &&
             alertas.map((a) => (

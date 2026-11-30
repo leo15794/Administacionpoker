@@ -50,7 +50,7 @@ export default function PortalNotificacionesBanner() {
   if (estado === "cargando" || estado === "oculto" || estado === "activo") return null;
 
   return (
-    <div className="tb-install-banner" style={{ margin: "0 0 14px" }}>
+    <div className="tb-install-banner m-0 mb-4">
       <div className="tb-install-icon">🔔</div>
       <div className="tb-install-text">
         <div className="t1">Recibí avisos en tu celular</div>
@@ -58,7 +58,7 @@ export default function PortalNotificacionesBanner() {
           {estado === "instalar-primero"
             ? "En iPhone primero instalá la app en tu pantalla de inicio (Compartir → Agregar a inicio) y abrila desde ahí para poder activar los avisos."
             : "Te avisamos cuando tengamos novedades de tus cierres y pagos."}
-          {error && <span className="error" style={{ display: "block", marginTop: 4 }}>{error}</span>}
+          {error && <span className="error d-block mt-1">{error}</span>}
         </div>
       </div>
       {estado === "ofrecer" && (

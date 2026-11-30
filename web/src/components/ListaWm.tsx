@@ -96,7 +96,7 @@ export function WmSaldoCard({ etiqueta, monto, sub, signo, color, children }: { 
       <div>
         <div className="wm-lbl">{etiqueta}</div>
         <div className={`wm-big ${signo ?? ""}`} style={color ? { color } : undefined}>{typeof monto === "string" ? <Cifra texto={monto} /> : monto}</div>
-        {sub && <div className="muted" style={{ fontSize: 13 }}>{sub}</div>}
+        {sub && <div className="muted text-sm">{sub}</div>}
       </div>
       {children}
     </div>
