@@ -78,9 +78,15 @@ export default function GlobalSearch() {
 
   return (
     <div className="global-search" ref={boxRef}>
-      <div className="global-search-input">
-        <span className="global-search-icon">⌕</span>
+      <div className="global-search-input-wrap">
+        <svg className="global-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
         <input
+          className="global-search-input"
+          type="search"
+          aria-label="Buscar agente o jugador"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);

@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, Fragment } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
-import { usd, dateShort } from "../fmt";
+import { usd, num, dateShort } from "../fmt";
 import { exportCsv } from "../csv";
 import { useConfirmDialog } from "../components/ConfirmProvider";
 import ActionsMenu from "../components/ActionsMenu";
@@ -2349,7 +2349,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
         return (
           <Modal title={`Subagentes · ${fila.agentName} (${fila.clubName})`} onClose={() => setSubagenteModalFila(null)}>
             <div className="muted" style={{ marginBottom: 10, fontSize: 12.5 }}>
-              Asignale a un jugador puntual su propio % de rakeback (distinto al {(fila.rakebackPct * 100).toFixed(1)}% del
+              Asignale a un jugador puntual su propio % de rakeback (distinto al {num(fila.rakebackPct * 100, 1)}% del
               agente) — el nombre de subagente es opcional: poné solo el % si es un override personal de ese jugador, o
               sumale un nombre si además querés armarle una liquidación aparte (para eso sí hace falta el nombre). Queda
               guardado para este y los próximos cierres, y se usa en el PDF de "Resumen por agente".
@@ -2383,11 +2383,11 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
                     <>
                       {j.subagenteName ? (
                         <span className="badge" style={{ fontSize: 11 }}>
-                          Subagente "{j.subagenteName}" · {(Number(j.subagenteRakebackPct) * 100).toFixed(1)}%
+                          Subagente "{j.subagenteName}" · {num(Number(j.subagenteRakebackPct) * 100, 1)}%
                         </span>
                       ) : j.subagenteRakebackPct != null ? (
                         <span className="badge" style={{ fontSize: 11 }}>
-                          % propio: {(Number(j.subagenteRakebackPct) * 100).toFixed(1)}%
+                          % propio: {num(Number(j.subagenteRakebackPct) * 100, 1)}%
                         </span>
                       ) : (
                         <span className="muted" style={{ fontSize: 11 }}>Sin subagente</span>

@@ -3,8 +3,9 @@
 // tildado), filas en tarjetas que se completan solas con lo pendiente al tildarlas, selector
 // segmentado y el resumen "antes → después". Cada formulario arma su lógica y usa estas piezas.
 import type { ReactNode } from "react";
+import { usdCents } from "../fmt";
 
-export const fmtPc = (n: number) => `${n < -0.004 ? "−" : ""}US$ ${Math.abs(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const fmtPc = (n: number) => usdCents(n);
 export const numPc = (v: string) => Number(String(v).replace(",", "."));
 
 /** Importe a mano (nada tildado): input grande + botones rápidos. */

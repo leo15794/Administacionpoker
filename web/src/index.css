@@ -655,6 +655,14 @@ body { overflow-x: hidden; }
   .tb-install-btn { width: 100%; padding: 10px 12px; }
 }
 
+/* Banner de instalar compacto (30/11/2026): una sola fila de ~48px en vez de la tarjeta de ~200px. Solo
+   InstallAppBanner (panel y portales); el banner propio de TeamBack sigue igual. */
+.tb-install-banner.install-compacto { margin: 0 0 12px; padding: 8px 8px 8px 10px; gap: 10px; flex-wrap: nowrap; box-shadow: none; }
+.install-compacto img { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
+.install-compacto .tb-install-text .t1 { margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.install-compacto .tb-install-btn { width: auto; padding: 7px 12px; }
+.install-compacto .tb-install-dismiss { position: static; padding: 8px; font-size: 14px; flex-shrink: 0; }
+
 /* Panel de avisos a la derecha (21/10/2026): tarjeta flotante que se puede agrandar a pantalla completa. */
 .np-open { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 0 14px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-weight: 650; font-size: var(--fs-sm); cursor: pointer; flex-shrink: 0; }
 .np-open:hover { background: var(--panel-2); }
@@ -672,7 +680,7 @@ body { overflow-x: hidden; }
 @media (max-width: 768px) { .np.dock, .np.full { inset: 8px; width: auto; } .np-open span { display: none; } }
 .notif-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 @media (max-width: 960px) { .notif-grid { grid-template-columns: 1fr !important; } }
-.tb-install-banner.install-admin { display: none; margin: 0 0 14px; }
+.tb-install-banner.install-admin { display: none; }
 @media (max-width: 768px) { .tb-install-banner.install-admin { display: flex; } }
 
 h2 { margin: 0 0 5px; font-size: var(--fs-2xl); font-weight: 700; letter-spacing: -0.015em; }
@@ -2142,7 +2150,17 @@ button.nav-link {
   gap: 16px;
   margin-bottom: 22px;
 }
-.main-topbar .global-search { margin: 0; flex: 1; }
+.main-topbar .global-search { margin: 0; flex: 1; min-width: 0; }
+.global-search-input { -webkit-appearance: none; appearance: none; }
+.global-search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
+/* (30/11/2026) En celular la fila buscador + Avisos + campana medía ~400px en una pantalla de
+   390 y empujaba toda la página hacia el costado: el buscador ahora se achica (min-width: 0) y
+   los botones quedan del mismo alto que el input. */
+@media (max-width: 768px) {
+  .main-topbar { gap: 8px; align-items: center; margin-bottom: 16px; }
+  .main-topbar .np-open { width: 42px; height: 42px; padding: 0; justify-content: center; }
+  .main-topbar .notif-bell-button { width: 42px; height: 42px; }
+}
 
 .notif-bell { position: relative; flex-shrink: 0; }
 .notif-bell-button {

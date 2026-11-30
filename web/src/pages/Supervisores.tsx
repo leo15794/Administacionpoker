@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { api } from "../api";
-import { usd, dateShort } from "../fmt";
+import { usd, usdCents, dateShort } from "../fmt";
 import Modal from "../components/Modal";
 import Loading from "../components/Loading";
 import ActionsMenu from "../components/ActionsMenu";
@@ -336,7 +336,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
   const montoSignoSup = (n: number, centavos = false) => {
     const v = centavos ? Math.round(Math.abs(n) * 100) / 100 : Math.abs(n);
     const txt = centavos
-      ? `US$ ${v.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      ? usdCents(v)
       : usd(v);
     return `${n < -0.004 ? "−" : ""}${txt}`;
   };
@@ -1475,7 +1475,7 @@ function EditarMovimientoForm({
   const hayCambios = cambiaPlata || cambiaComision || Object.values(ch).some(Boolean);
   const nombreClub = (id: string) => clubes.find((c) => c.id === id)?.name ?? "—";
   const nombreAgente = (id: string) => (id ? subordinados.find((a) => a.id === id)?.name ?? mov.agent_name ?? id : "ninguno");
-  const fmtUsd = (n: number) => `${n < -0.004 ? "−" : ""}US$ ${Math.abs(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmtUsd = (n: number) => usdCents(n);
   const conSigno = (n: number) => `${n > 0.004 ? "+" : ""}${fmtUsd(n)}`;
   const clase = (on: boolean) => (on ? "em-ch" : undefined);
   const antes = (on: boolean, txt: string) => (on ? <div className="em-was">antes: <s>{txt || "vacío"}</s></div> : null);
@@ -2049,7 +2049,7 @@ function DescuentoForm({
   const montoValido = Number.isFinite(monto) && monto > 0;
   const cc = Number(supervisor.cuenta_corriente);
   const ccNuevo = montoValido ? Math.round((cc - monto) * 100) / 100 : cc;
-  const fmt = (n: number) => `${n < -0.004 ? "−" : ""}US$ ${Math.abs(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => usdCents(n);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -2141,7 +2141,7 @@ function ImportarSaldosForm({
 
   if (!filas || !elegidos) return <Loading />;
 
-  const fmt = (n: number) => `${n < -0.004 ? "−" : ""}US$ ${Math.abs(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => usdCents(n);
   const sel = filas.filter((f) => elegidos[f.agentId] && f.estado === "NUEVO");
   const totalFichas = Math.round(sel.reduce((s, f) => s + Number(f.fichas), 0) * 100) / 100;
   const totalCc = Math.round(sel.reduce((s, f) => s + Number(f.cuentaCorriente), 0) * 100) / 100;
@@ -2275,7 +2275,7 @@ function MovimientoForm({
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const fichasClub = (id: string) => Number((fichasPorClub ?? []).find((c) => c.clubId === id)?.fichas ?? 0);
-  const fmtUsd = (n: number) => `${n < -0.004 ? "−" : ""}US$ ${Math.abs(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmtUsd = (n: number) => usdCents(n);
   const montoNum = Number(String(amount).replace(",", "."));
   const montoOk = Number.isFinite(montoNum) && montoNum !== 0;
 

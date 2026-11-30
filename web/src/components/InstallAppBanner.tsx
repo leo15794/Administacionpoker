@@ -48,14 +48,15 @@ export default function InstallAppBanner({ variante = "admin" }: { variante?: "a
 
   return (
     <>
-      <div className={`tb-install-banner ${variante === "admin" ? "install-admin" : ""}`} style={variante === "portal" ? { margin: "0 0 14px" } : undefined}>
-        <button className="tb-install-dismiss" onClick={cerrar} aria-label="Cerrar">✕</button>
-        <img src="/admin-icon-192.png" alt="" width={40} height={40} style={{ borderRadius: 11, flexShrink: 0 }} />
+      {/* (30/11/2026, auditoría visual) Versión compacta de una sola fila: antes ocupaba ~200px arriba de todo en el celular
+          y empujaba el primer número de la pantalla fuera de la vista. */}
+      <div className={`tb-install-banner install-compacto ${variante === "admin" ? "install-admin" : ""}`}>
+        <img src="/admin-icon-192.png" alt="" width={28} height={28} />
         <div className="tb-install-text">
-          <div className="t1">Instalá Poker Gestión en tu celular</div>
-          <div className="t2">Entrás desde un ícono en tu pantalla de inicio, sin abrir el navegador.</div>
+          <div className="t1">Instalá la app en tu celular</div>
         </div>
         <button className="tb-install-btn" onClick={instalar}>Instalar</button>
+        <button className="tb-install-dismiss" onClick={cerrar} aria-label="Cerrar aviso de instalación">✕</button>
       </div>
       {showIosHelp && (
         <Modal title="Para instalar en iPhone" onClose={() => setShowIosHelp(false)}>

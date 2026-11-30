@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { PcSeg } from "./PagoPiezas";
+import { usdCents } from "../fmt";
 
 // Editar o quitar la comisión de un pago/cobro (27/11/2026, mockup 100) -- la usan Proveedores y Socios. Cambia el % o quién la
 // paga; quien llama decide a qué endpoint va (pago de Supervisores o de Proveedores). 0 o vacío = sin comisión.
-const fmt = (n: number) => `US$ ${n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmt = (n: number) => usdCents(n);
 
 export function comisionDesdeConcepto(entry: any): { pct: number; importe: number; quien: "NOSOTROS" | "ELLOS" } {
   const c = String(entry?.concept ?? "");
