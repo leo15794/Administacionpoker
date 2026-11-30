@@ -78,7 +78,8 @@ export default function CuentasSocios() {
   async function deshacerRetiro(r: any, socio: string) {
     const partes = [`¿Deshacer el retiro de ${socio} del ${dateShort(r.fecha)} por ${usd(r.monto)}?`, "", `"${r.concepto}"`, ""];
     if (r.compensado) partes.push(`También se borra la compensación de ${usd(r.compensado)} que le bajó la deuda.`);
-    if (r.wallet) partes.push(`Se revierte la salida de ${usd(r.monto)} en Wallet.`);
+    if (r.wallet && r.walletRevertido) partes.push(`La salida de Wallet ya estaba revertida: no se toca la Wallet.`);
+    else if (r.wallet) partes.push(`Se revierte la salida de ${usd(r.monto)} en Wallet.`);
     partes.push("Se borra el movimiento: no se puede volver atrás.");
     if (!(await confirmDialog(partes.join("\n")))) return;
     setBorrando(r.id);
@@ -252,7 +253,7 @@ export default function CuentasSocios() {
                       <span className="f">{dateShort(r.fecha)}</span>
                       <span className={`badge ${r.retiroSocio ? "cs-badge-retiro" : "neutral"}`}>{r.retiroSocio ? "Retiro socio" : "Retiro"}</span>
                       <span className="c">{r.concepto}</span>
-                      {r.wallet && <span className="badge neutral">Wallet</span>}
+                      {r.wallet && <span className="badge neutral" title={r.walletRevertido ? "La salida de Wallet ya se revirtió" : undefined}>{r.walletRevertido ? "Wallet revertido" : "Wallet"}</span>}
                       {r.compensado > 0 && <span className="badge neutral" title={`Le bajó ${usd(r.compensado)} de la deuda`}>Compensado</span>}
                       <span className="m">{usd(r.monto)}</span>
                       <button type="button" className="btn secondary small" disabled={borrando === r.id} onClick={() => deshacerRetiro(r, g.nombre)}>
