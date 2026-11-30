@@ -79,7 +79,7 @@ export default function Wallet() {
     return (
       <div className="error">
         No se pudo cargar Wallet: {error}
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-3">
           <button className="btn secondary small" onClick={() => refresh()}>Reintentar</button>
         </div>
       </div>
@@ -138,7 +138,7 @@ export default function Wallet() {
               ))}
             </tbody>
           </table>
-          <h4 style={{ margin: "16px 0 8px" }}>Últimos movimientos de la caja</h4>
+          <h4 className="m-0 mt-4 mb-2">Últimos movimientos de la caja</h4>
           <table>
             <thead><tr><th>Fecha y hora</th><th>Dirección</th><th className="num">Monto</th><th>Custodio</th><th>Detalle</th><th></th></tr></thead>
             <tbody>
@@ -149,7 +149,7 @@ export default function Wallet() {
                   <td className="num"><span className={`badge ${m.direction === "INGRESO" ? "pos" : "neg"}`}>{usd(m.amount)}</span></td>
                   <td>{m.custodian || "—"}</td>
                   <td>
-                    {estaRevertido(m) && <span className="badge neg" style={{ marginRight: 6 }}>Revertido</span>}
+                    {estaRevertido(m) && <span className="badge neg mr-2">Revertido</span>}
                     {m.source === "ajuste" ? m.observation : m.agent_name}
                   </td>
                   <td>
@@ -231,7 +231,7 @@ function AjusteForm({ onDone, ledger, direccionInicial = "INGRESO" }: { onDone: 
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Se registra en la cuenta {ledger === "ZELLE" ? "Zelle" : "USDT"}. Usá esto para plata que entra o sale sin ser un cobro o pago de un agente (carga propia, retiro, diferencia de arqueo). Queda registrado acá mismo, en el historial de Wallet.
       </div>
       <div className="form-grid">
@@ -298,7 +298,7 @@ function PaseForm({ desdeInicial, saldos, onDone }: { desdeInicial: Cuenta; sald
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Pasa plata de una cuenta a la otra. No es ingreso ni gasto: el total no cambia, salvo la diferencia del cambio.
       </div>
       <div className="wz-sentido">
@@ -326,7 +326,7 @@ function PaseForm({ desdeInicial, saldos, onDone }: { desdeInicial: Cuenta; sald
         <div className="field">
           <label>Entra a {nombre(hacia)}</label>
           <input value={entraTocado ? entra : sale} onChange={(e) => { setEntraTocado(true); setEntra(e.target.value); }} type="number" step="0.01" min="0" />
-          <div className="muted" style={{ fontSize: 11.5, marginTop: 4 }}>Si es distinto, la diferencia queda anotada</div>
+          <div className="muted text-xs mt-1">Si es distinto, la diferencia queda anotada</div>
         </div>
         <div className="field">
           <label>Fecha y hora</label>

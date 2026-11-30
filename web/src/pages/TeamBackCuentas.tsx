@@ -44,7 +44,7 @@ export default function CuentasJugadoresTab() {
   const cuentasTotal = { todas: datos.cuentas.length, deben: datos.cuentas.filter((c: any) => estadoDe(c) === "deben").length, apagar: datos.cuentas.filter((c: any) => estadoDe(c) === "apagar").length, aldia: datos.cuentas.filter((c: any) => estadoDe(c) === "aldia").length };
   return (
     <div className="wm">
-      <div className="muted" style={{ marginBottom: 12, fontSize: 13 }}>
+      <div className="muted mb-3 text-sm">
         Cada jugador tiene su cuenta corriente: las liquidaciones suman a su favor y lo que se le entrega a cuenta (fichas) queda como deuda. La deuda se descuenta sola de sus liquidaciones, de la más vieja a la más nueva, apenas se calculan.
       </div>
       <WmSaldoCard
@@ -96,10 +96,10 @@ export default function CuentasJugadoresTab() {
             <span className="n" style={{ color: c.deuda > 0 ? "var(--red)" : undefined }}>{c.deuda > 0 ? usd(c.deuda) : <span className="muted">—</span>}</span>
             <span className="n"><b style={{ color: c.neto < 0 ? "var(--red)" : undefined }}>{signo(c.neto)}</b></span>
             <span><Estado c={c} /></span>
-            <span style={{ textAlign: "right" }}><button className="btn secondary small" onClick={() => setSel(c.id)}>Ver cuenta</button></span>
+            <span className="text-right"><button className="btn secondary small" onClick={() => setSel(c.id)}>Ver cuenta</button></span>
           </div>
         ))}
-        {visibles.length === 0 && <div className="muted" style={{ padding: "16px 8px" }}>{datos.cuentas.length === 0 ? "Todavía no hay liquidaciones calculadas." : "Ninguna cuenta coincide con estos filtros."}</div>}
+        {visibles.length === 0 && <div className="muted py-4 px-2">{datos.cuentas.length === 0 ? "Todavía no hay liquidaciones calculadas." : "Ninguna cuenta coincide con estos filtros."}</div>}
         <div className="wm-pie">
           <div className="wm-tot">
             <span>Saldo neto de lo filtrado <b className={visibles.reduce((a: number, c: any) => a + c.neto, 0) >= 0 ? "in" : "out"}>{signo(visibles.reduce((a: number, c: any) => a + c.neto, 0))}</b></span>
@@ -139,54 +139,54 @@ function DetalleCuenta({ playerId, onVolver }: { playerId: string; onVolver: () 
   const r = cuenta.resumen;
   return (
     <div>
-      <button className="btn secondary small" onClick={onVolver} style={{ marginBottom: 12 }}>← Todas las cuentas</button>
-      {error && <div className="error" style={{ marginBottom: 10 }}>{error}</div>}
-      <div className="panel" style={{ padding: 16 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+      <button className="btn secondary small mb-3" onClick={onVolver}>← Todas las cuentas</button>
+      {error && <div className="error mb-3">{error}</div>}
+      <div className="panel p-4">
+        <div className="flex justify-between gap-3 flex-wrap">
           <div>
             <div className="deals-eyebrow">Cuenta del jugador</div>
-            <div style={{ fontSize: 22, fontWeight: 750 }}>{cuenta.jugador.name}</div>
-            <div className="muted" style={{ fontSize: 12 }}>ID Suprema {cuenta.jugador.suprema_player_id}</div>
+            <div className="text-2xl" style={{ fontWeight: 750 }}>{cuenta.jugador.name}</div>
+            <div className="muted text-xs">ID Suprema {cuenta.jugador.suprema_player_id}</div>
           </div>
-          <div style={{ textAlign: "right" }}>
-            <div className="muted" style={{ fontSize: 12 }}>Saldo neto · {r.neto < -0.004 ? "nos debe" : r.neto > 0.004 ? "le debemos" : "al día"}</div>
-            <div className="saldo-big" style={{ fontSize: 30, color: r.neto < 0 ? "var(--red)" : undefined }}><Cifra texto={signo(r.neto)} /></div>
+          <div className="text-right">
+            <div className="muted text-xs">Saldo neto · {r.neto < -0.004 ? "nos debe" : r.neto > 0.004 ? "le debemos" : "al día"}</div>
+            <div className="saldo-big text-3xl" style={{ color: r.neto < 0 ? "var(--red)" : undefined }}><Cifra texto={signo(r.neto)} /></div>
           </div>
         </div>
-        <div className="stat-row" style={{ margin: "14px 0" }}>
+        <div className="stat-row my-4 mx-0">
           <div className="stat-card"><div className="l">A pagar (liquidaciones)</div><div className="v"><Cifra texto={usd(r.pendiente)} /></div></div>
           <div className="stat-card"><div className="l">Deuda actual</div><div className="v" style={{ color: r.deuda > 0 ? "var(--red)" : undefined }}><Cifra texto={usd(r.deuda)} /></div></div>
           <div className="stat-card"><div className="l">Compensado</div><div className="v"><Cifra texto={usd(r.compensado)} /></div></div>
           <div className="stat-card"><div className="l">Ya pagado</div><div className="v"><Cifra texto={usd(r.pagado)} /></div></div>
         </div>
         {r.compensado_de_mas > 0.004 && (
-          <div className="error" style={{ marginBottom: 10 }}>
+          <div className="error mb-3">
             Se anuló una deuda que ya se había descontado y pagado: al jugador se le retuvieron {usd(r.compensado_de_mas)} de más. Cargale un Ajuste negativo (a su favor) por ese importe para devolvérselos.
           </div>
         )}
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="flex gap-2 flex-wrap">
           <button className="btn" onClick={() => setForm("CARGO")}>+ Cargo de fichas</button>
           <button className="btn secondary" onClick={() => setForm("COBRO")} disabled={r.deuda <= 0}>+ Cobro</button>
           <button className="btn secondary" onClick={() => setForm("AJUSTE")}>+ Ajuste</button>
         </div>
-        <div className="muted" style={{ fontSize: 12, marginTop: 10 }}>
+        <div className="muted text-xs mt-3">
           No hace falta compensar a mano: la deuda se descuenta sola de las liquidaciones pendientes y de las que se calculen de ahora en más. Lo que quede a favor del jugador se paga desde Liquidaciones.
         </div>
       </div>
 
       <div className="panel" style={{ overflowX: "auto" }}>
-        <h3 style={{ margin: "0 0 8px" }}>Movimientos</h3>
+        <h3 className="m-0 mb-2">Movimientos</h3>
         <table>
-          <thead><tr><th>Fecha</th><th>Concepto</th><th>Estado</th><th style={{ textAlign: "right" }}>Importe</th><th style={{ textAlign: "right" }}>Saldo</th><th></th></tr></thead>
+          <thead><tr><th>Fecha</th><th>Concepto</th><th>Estado</th><th className="text-right">Importe</th><th className="text-right">Saldo</th><th></th></tr></thead>
           <tbody>
             {cuenta.movimientos.map((m: any) => (
               <tr key={m.clave} style={m.revertido ? { opacity: 0.45, textDecoration: "line-through" } : undefined}>
                 <td>{diaMes(m.fecha)}</td>
                 <td>{m.concepto}</td>
-                <td className="muted" style={{ fontSize: 12 }}>{m.revertido ? "Anulado" : m.estado ?? ""}</td>
-                <td style={{ textAlign: "right", color: m.importe < 0 ? "var(--red)" : "var(--green)" }}>{m.importe > 0 ? "+" : "−"}{usd(Math.abs(m.importe))}</td>
-                <td style={{ textAlign: "right" }}><b style={{ color: m.saldo < 0 ? "var(--red)" : undefined }}>{signo(m.saldo)}</b></td>
-                <td style={{ textAlign: "right" }}>{m.movimientoId && !m.revertido && <button className="btn secondary small" onClick={() => anular(m)}>Anular</button>}</td>
+                <td className="muted text-xs">{m.revertido ? "Anulado" : m.estado ?? ""}</td>
+                <td className="text-right" style={{ color: m.importe < 0 ? "var(--red)" : "var(--green)" }}>{m.importe > 0 ? "+" : "−"}{usd(Math.abs(m.importe))}</td>
+                <td className="text-right"><b style={{ color: m.saldo < 0 ? "var(--red)" : undefined }}>{signo(m.saldo)}</b></td>
+                <td className="text-right">{m.movimientoId && !m.revertido && <button className="btn secondary small" onClick={() => anular(m)}>Anular</button>}</td>
               </tr>
             ))}
             {cuenta.movimientos.length === 0 && <tr><td colSpan={6} className="muted">Sin movimientos.</td></tr>}
@@ -236,7 +236,7 @@ function FormMovimiento({ tipo, jugador, deuda, playerId, onClose, onSaved }: { 
   if (resultado) {
     return (
       <Modal title={titulo} onClose={onSaved}>
-        <div style={{ lineHeight: 1.6 }}>
+        <div className="lh-relaxed">
           <b>Listo.</b>{" "}
           {resultado.compensado > 0
             ? <>Se compensaron <b>{usd(resultado.compensado)}</b> contra las liquidaciones pendientes de {jugador}. Deuda que queda: <b>{usd(resultado.deuda)}</b>.</>
@@ -244,13 +244,13 @@ function FormMovimiento({ tipo, jugador, deuda, playerId, onClose, onSaved }: { 
               ? <>Queda una deuda de <b>{usd(resultado.deuda)}</b>; se va a descontar de sus próximas liquidaciones.</>
               : <>La cuenta de {jugador} quedó sin deuda.</>}
         </div>
-        <div style={{ marginTop: 14 }}><button className="btn" onClick={onSaved}>Cerrar</button></div>
+        <div className="mt-4"><button className="btn" onClick={onSaved}>Cerrar</button></div>
       </Modal>
     );
   }
   return (
     <Modal title={`${titulo} · ${jugador}`} onClose={onClose}>
-      <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>
+      <div className="muted text-sm mb-3">
         {tipo === "CARGO" && "Fichas (o plata) que le entregaste a cuenta. Queda como deuda y se descuenta solo de sus liquidaciones, de la más vieja a la más nueva. 1 ficha = US$ 1."}
         {tipo === "COBRO" && `El jugador te pagó parte de su deuda por afuera de las liquidaciones. Deuda actual: ${usd(deuda)}.`}
         {tipo === "AJUSTE" && "Corrección manual de la deuda."}
@@ -267,7 +267,7 @@ function FormMovimiento({ tipo, jugador, deuda, playerId, onClose, onSaved }: { 
       <div className="field"><label>Importe (US$ / fichas)</label><input inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} placeholder="Ej. 100" autoFocus /></div>
       <div className="field"><label>Concepto</label><input value={concepto} onChange={(e) => setConcepto(e.target.value)} placeholder={tipo === "CARGO" ? "Ej. 100 fichas entregadas" : "Opcional"} maxLength={200} /></div>
       <div className="field"><label>Fecha</label><input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></div>
-      {error && <div className="error" style={{ marginBottom: 8 }}>{error}</div>}
+      {error && <div className="error mb-2">{error}</div>}
       <button className="btn" onClick={guardar} disabled={guardando}>{guardando ? "Guardando..." : "Guardar"}</button>
     </Modal>
   );
