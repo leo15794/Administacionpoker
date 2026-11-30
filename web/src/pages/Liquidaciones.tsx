@@ -427,7 +427,7 @@ export default function Liquidaciones() {
     if (estado === "PAGADA") return <span className="badge pos">✓ Pagada</span>;
     if (estado === "CERRADA") return <span className="badge neutral" title="Armada y guardada, pero todavía no se pagó">Cerrada</span>;
     if (estado === "PENDIENTE") return <span className="badge neg">Pendiente de pago</span>;
-    return <span className="muted" style={{ fontSize: 12 }}>Sin liquidar</span>;
+    return <span className="muted text-xs">Sin liquidar</span>;
   }
 
   function refrescarHistorial() {
@@ -1750,7 +1750,7 @@ export default function Liquidaciones() {
 
       {/* Sección en desuso (21/10/2026, pedido de Leo): ahora todo se maneja desde Supervisores y Agentes (cierre semanal de la cuenta, descuentos, pagos y
           cobros, PDF). Se sacó del menú y queda accesible solo por URL, como historial y por si hay que volver a usarla. */}
-      <div className="warnbox" style={{ marginBottom: 18 }}>
+      <div className="warnbox mb-5">
         <b>Esta sección ya no se usa.</b> El cierre semanal, los descuentos, los pagos y cobros y los PDF se hacen desde <b>Supervisores</b> y <b>Agentes</b>.
         Acá queda el historial de lo ya liquidado. <b>Pagar o cobrar desde esta pantalla puede duplicar</b> lo que ya hiciste en la cuenta del supervisor o del agente.
       </div>
@@ -1762,9 +1762,9 @@ export default function Liquidaciones() {
           </button>
         ) : (
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
+            <div className="flex justify-between gap-3 flex-wrap mb-4" style={{ alignItems: "flex-end" }}>
               <div>
-                <label className="muted" style={{ display: "block", fontSize: 12, marginBottom: 4 }}>
+                <label className="muted d-block text-xs mb-1">
                   Nombre del pago {seleccionados.length > 1 && "(varios agentes combinados)"}
                 </label>
                 <input
@@ -1780,23 +1780,23 @@ export default function Liquidaciones() {
               </button>
             </div>
 
-            <label className="muted" style={{ display: "block", fontSize: 12, marginBottom: 6 }}>1 · Sistema a liquidar</label>
-            <span className="seg" style={{ marginBottom: 14 }}>
+            <label className="muted d-block text-xs mb-2">1 · Sistema a liquidar</label>
+            <span className="seg mb-4">
               <button type="button" className={sistemaLiquidar === "WIN_LOSE" ? "on" : ""} onClick={() => elegirSistemaLiquidar("WIN_LOSE")}>Win/Lose</button>
               <button type="button" className={sistemaLiquidar === "PREPAGO" ? "on" : ""} onClick={() => elegirSistemaLiquidar("PREPAGO")}>Prepago</button>
             </span>
 
             {!sistemaLiquidar && (
-              <div className="muted" style={{ marginBottom: 10 }}>Elegí primero qué sistema vas a liquidar.</div>
+              <div className="muted mb-3">Elegí primero qué sistema vas a liquidar.</div>
             )}
 
             {sistemaLiquidar && (
               <>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", margin: "6px 0 8px" }}>
-                  <label className="muted" style={{ fontSize: 12 }}>2 · Grupo guardado <span style={{ color: "var(--text-faint)" }}>— el estado es el de la semana elegida</span></label>
+                <div className="flex justify-between items-center gap-3 flex-wrap my-2 mx-0">
+                  <label className="muted text-xs">2 · Grupo guardado <span style={{ color: "var(--text-faint)" }}>— el estado es el de la semana elegida</span></label>
                 </div>
                 {semanasGlobales.length > 0 && (
-                  <div className="tb-week-chips" style={{ justifyContent: "flex-start", marginBottom: 10 }}>
+                  <div className="tb-week-chips mb-3" style={{ justifyContent: "flex-start" }}>
                     {semanasGlobales.map((s: any) => (
                       <button key={s.week_start} type="button" className={`chip${semanaEstado === s.week_start ? " chip-active" : ""}`} onClick={() => setSemanaEstado(s.week_start)}>
                         {dateShort(s.week_start)} - {dateShort(s.week_end)}
@@ -1805,24 +1805,24 @@ export default function Liquidaciones() {
                   </div>
                 )}
                 {grupos.length > 0 && (
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 10, marginBottom: 10 }}>
+                  <div className="gap-3 mb-3" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))" }}>
                     {grupos.map((g) => (
                       <div
                         key={g.id}
-                        className="dealc"
+                        className="dealc m-0 cursor-pointer"
                         onClick={() => cargarGrupo(g.id)}
-                        style={{ margin: 0, cursor: "pointer", ...(grupoSeleccionado === g.id ? { borderColor: "var(--accent)", boxShadow: "0 0 0 1px var(--accent) inset" } : {}) }}
+                        style={{ ...(grupoSeleccionado === g.id ? { borderColor: "var(--accent)", boxShadow: "0 0 0 1px var(--accent) inset" } : {}) }}
                       >
                         <div className="t">
                           <span className="n">{g.name}</span>
                           <BadgeEstadoLiquidacion estado={estadoPorGrupoGuardado.get(g.id)} />
                         </div>
-                        <div className="saldo-sub" style={{ marginTop: 6 }}>{g.agentIds.length} agente{g.agentIds.length === 1 ? "" : "s"}</div>
+                        <div className="saldo-sub mt-2">{g.agentIds.length} agente{g.agentIds.length === 1 ? "" : "s"}</div>
                       </div>
                     ))}
                   </div>
                 )}
-                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 14 }}>
+                <div className="flex gap-2 items-center flex-wrap mb-4">
                   {grupoSeleccionado ? (
                     <>
                       <button type="button" className="btn secondary small" disabled={guardandoGrupo} onClick={actualizarGrupoActual}>
@@ -1839,22 +1839,22 @@ export default function Liquidaciones() {
                   )}
                 </div>
 
-                <label className="muted" style={{ display: "block", fontSize: 12, marginBottom: 6 }}>o elegí los agentes a mano</label>
-                <input
+                <label className="muted d-block text-xs mb-2">o elegí los agentes a mano</label>
+                <input className="mb-2"
                   value={filtro}
                   onChange={(e) => setFiltro(e.target.value)}
                   placeholder="Buscar agente..."
-                  style={{ width: "100%", maxWidth: 320, marginBottom: 8 }}
+                  style={{ width: "100%", maxWidth: 320 }}
                 />
                 {seleccionados.length > 0 && (
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
+                  <div className="flex flex-wrap gap-2 mb-3">
                     {seleccionados.map((id) => {
                       const a = agentes.find((x) => x.id === id);
                       return (
                         <span
                           key={id}
-                          className="pill"
-                          style={{ cursor: "pointer" }}
+                          className="pill cursor-pointer"
+                         
                           onClick={() => toggleAgente(id)}
                           title="Sacar de la liquidación"
                         >
@@ -1865,7 +1865,7 @@ export default function Liquidaciones() {
                   </div>
                 )}
                 {agentesFiltrados.length > 0 && (
-                  <div style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+                  <div className="flex gap-2 mb-2">
                     <button type="button" className="btn secondary small" onClick={() => setSeleccionados((s) => [...new Set([...s, ...agentesFiltrados.map((a) => a.id)])])}>
                       Seleccionar todos
                     </button>
@@ -1874,16 +1874,16 @@ export default function Liquidaciones() {
                     </button>
                   </div>
                 )}
-                <div style={{ maxHeight: 180, overflowY: "auto", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: 8 }}>
+                <div className="p-2" style={{ maxHeight: 180, overflowY: "auto", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }}>
                   {agentesFiltrados.map((a) => {
                     const est = estadoPorAgente.get(a.id);
                     return (
-                      <label key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 4px", cursor: "pointer" }}>
+                      <label className="flex items-center gap-2 p-1 cursor-pointer" key={a.id}>
                         <input type="checkbox" checked={seleccionados.includes(a.id)} onChange={() => toggleAgente(a.id)} />
-                        <span style={{ flex: 1 }}>
+                        <span className="flex-1">
                           {a.name}
                           {est?.grupoNombre && (
-                            <span className="muted" style={{ fontSize: 11 }}> — parte de "{est.grupoNombre}"</span>
+                            <span className="muted text-2xs"> — parte de "{est.grupoNombre}"</span>
                           )}
                         </span>
                         <BadgeEstadoLiquidacion estado={est?.estado} />
@@ -1894,8 +1894,8 @@ export default function Liquidaciones() {
                 </div>
 
                 {seleccionados.length > 0 && (
-                  <div style={{ marginTop: 14 }}>
-                    <label className="muted" style={{ display: "block", fontSize: 12, marginBottom: 6 }}>3 · Semana de la liquidación</label>
+                  <div className="mt-4">
+                    <label className="muted d-block text-xs mb-2">3 · Semana de la liquidación</label>
                     {semanas.length === 0 ? (
                       <div className="muted">Sin cierres para estos agentes.</div>
                     ) : (
@@ -1915,14 +1915,14 @@ export default function Liquidaciones() {
         )}
       </div>
 
-      {error && <div className="error" style={{ marginTop: 14 }}>{error}</div>}
+      {error && <div className="error mt-4">{error}</div>}
       {cargando && <Loading style={{ marginTop: 14 }} />}
 
       {data && (
-        <div className="panel" style={{ marginTop: 16 }}>
-          <div className="topbar" style={{ marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <h3 style={{ margin: 0, fontSize: 20 }}>{nombreGrupo || data.agentes.map((a: any) => a.name).join(" + ")}</h3>
+        <div className="panel mt-4">
+          <div className="topbar mb-4 flex-wrap gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h3 className="m-0 text-2xl">{nombreGrupo || data.agentes.map((a: any) => a.name).join(" + ")}</h3>
               {soloRevision && (
                 <span
                   className={revisandoEstado === "PAGADA" ? "pill g" : "pill gold"}
@@ -1935,11 +1935,11 @@ export default function Liquidaciones() {
                   Revisando · {revisandoEstado === "PAGADA" ? "Pagada" : "Cerrada"}
                 </span>
               )}
-              <span className="muted" style={{ fontSize: 13 }}>
+              <span className="muted text-sm">
                 Cierre {dateShort(data.weekStart)} - {dateShort(data.weekEnd)} · {data.agentes.length} agente{data.agentes.length === 1 ? "" : "s"}
               </span>
             </div>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <div className="flex gap-2 items-center">
               {soloRevision && revisandoId && revisandoEstado === "CERRADA" && (
                 <button className="btn secondary" disabled={reabriendo} onClick={reabrirLiquidacionCerrada} title="La vuelve a Pendiente de pago para poder seguir editándola antes de mandar el pago">
                   {reabriendo ? "Reabriendo..." : "Reabrir para editar"}
@@ -2041,7 +2041,7 @@ export default function Liquidaciones() {
                 })}
               </tbody>
               <tfoot>
-                <tr style={{ fontWeight: 700 }}>
+                <tr className="fw-bold">
                   <td>TOTAL</td>
                   <td></td>
                   <td></td>
@@ -2070,20 +2070,20 @@ export default function Liquidaciones() {
                         <span className="pill a">Pendiente {usd(f.rakebackPendienteDisponible)}</span>
                       )}
                     </div>
-                    <div className="saldo-card-foot" style={{ gap: 14 }}>
+                    <div className="saldo-card-foot gap-4">
                       <span>G/P <b>{montoSignoLiq(Number(f.resultado))}</b></span>
                       <span>Rake <b>{usd(f.rakeTotal)}</b></span>
                       <span>Rebate <b>{usd(f.rebate)}</b></span>
                     </div>
-                    <div style={{ display: "flex", gap: 8, marginTop: 9 }}>
+                    <div className="flex gap-2 mt-2">
                       {inputVentasTickets(f, key, "ventas", true)}
                       {inputVentasTickets(f, key, "tickets", true)}
                     </div>
                     {f.rakebackPendienteId && Number(f.rakebackPendienteDisponible) < -0.004 && (
                       <button
                         type="button"
-                        className="btn secondary small"
-                        style={{ marginTop: 8 }}
+                        className="btn secondary small mt-2"
+                       
                         disabled={compensandoPendiente === f.rakebackPendienteId}
                         onClick={() => compensarPendienteNegativo(f)}
                       >
@@ -2096,11 +2096,11 @@ export default function Liquidaciones() {
             })}
           </div>
 
-          <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-              <h3 style={{ margin: 0 }}>Cruzar pendientes</h3>
+          <div className="mt-5 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
+            <div className="flex justify-between items-center flex-wrap gap-2">
+              <h3 className="m-0">Cruzar pendientes</h3>
               {(data.adelantos.length > 0 || data.cargas.length > 0) && (
-                <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <div className="flex items-center gap-3 flex-wrap">
                   <button type="button" className="btn secondary small" onClick={seleccionarTodosCruces}>
                     Seleccionar todos
                   </button>
@@ -2118,9 +2118,9 @@ export default function Liquidaciones() {
                 </div>
               )}
             </div>
-            <h4 style={{ marginBottom: 4 }}>Adelantos pendientes</h4>
+            <h4 className="mb-1">Adelantos pendientes</h4>
             {data.adelantos.length > 0 && (
-              <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+              <div className="muted text-xs mb-2">
                 Disponible para cruzar en esta liquidación: {usd(disponibleParaCruzar)} (no se propone cruzar más que esto por
                 default, aunque el adelanto tenga más pendiente — se puede subir a mano si hace falta). Al cruzar, si el
                 agente tiene rakeback pendiente en esta misma liquidación, se descuenta automáticamente de ahí también —
@@ -2130,9 +2130,9 @@ export default function Liquidaciones() {
             {data.adelantos.length === 0 ? (
               <div className="muted">Sin adelantos activos para estos agentes.</div>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div className="flex flex-col gap-2">
                 {data.adelantos.map((a: any) => (
-                  <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                  <div className="flex items-center gap-3 flex-wrap" key={a.id}>
                     <input
                       type="checkbox"
                       checked={!!seleccionCruce[a.id]}
@@ -2142,7 +2142,7 @@ export default function Liquidaciones() {
                       {/* kind (29/09/2026): distingue un adelanto de rakeback de un "Adelanto de
                           fichas" pendiente de cobro -- cruzarlo genera un cobro real, no es
                           puramente contable como el de rakeback (ver repo/advances.ts). */}
-                      {a.kind === "FICHAS_PENDIENTE" && <span className="badge neg" style={{ marginRight: 6 }}>Fichas</span>}
+                      {a.kind === "FICHAS_PENDIENTE" && <span className="badge neg mr-2">Fichas</span>}
                       {a.agentName}{a.clubOrigenName ? ` (${a.clubOrigenName})` : ""} — pendiente {usd(a.pendiente)}
                       {a.createdAt && <span className="muted"> ({dateShort(a.createdAt)})</span>}
                     </span>
@@ -2151,23 +2151,23 @@ export default function Liquidaciones() {
                     </button>
                   </div>
                 ))}
-                <div className="muted" style={{ fontSize: 12 }}>
+                <div className="muted text-xs">
                   Esto consume de verdad el adelanto (mismo efecto que "Consumo" en Adelantos) -- al confirmar en el popup.
                   Para uno de fichas ("Fichas" en rojo), además genera un cobro real por ese monto.
                 </div>
               </div>
             )}
 
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border)" }}>
-              <h4 style={{ marginTop: 0, marginBottom: 4 }}>Cargas de tesorería pendientes <Ayuda>Fichas/USD que ya se le cargaron a este agente en este club (ver "Cargar Movimiento", tipo CARGA) y todavía
+            <div className="mt-5 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
+              <h4 className="mt-0 mb-1">Cargas de tesorería pendientes <Ayuda>Fichas/USD que ya se le cargaron a este agente en este club (ver "Cargar Movimiento", tipo CARGA) y todavía
                 no se descontaron de ninguna liquidación. Al cruzar, si el agente tiene rakeback pendiente en esta misma
                 liquidación, se descuenta automáticamente de ahí también -- no hace falta pagarlo de nuevo con "Enviar".</Ayuda></h4>
               {data.cargas.length === 0 ? (
                 <div className="muted">Sin cargas de tesorería pendientes para estos agentes/clubes.</div>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div className="flex flex-col gap-2">
                   {data.cargas.map((cg: any) => (
-                    <div key={cg.id} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <div className="flex items-center gap-3 flex-wrap" key={cg.id}>
                       <input
                         type="checkbox"
                         checked={!!seleccionCruce[cg.id]}
@@ -2192,27 +2192,27 @@ export default function Liquidaciones() {
                       </button>
                     </div>
                   ))}
-                  <div className="muted" style={{ fontSize: 12 }}>
+                  <div className="muted text-xs">
                     Esto consume de verdad la carga (mismo efecto que "Consumo" en cargas de tesorería) -- al confirmar en el popup.
                   </div>
                 </div>
               )}
               {(ultimoCruceAdelantos || ultimoCruceCargas) && (
-                <div style={{ marginTop: 10 }}>
+                <div className="mt-3">
                   <button className="btn secondary small" disabled={deshaciendoCruce} onClick={deshacerUltimoCruce}>
                     {deshaciendoCruce
                       ? "Deshaciendo..."
                       : `Deshacer último cruce (${usd((ultimoCruceAdelantos?.monto ?? 0) + (ultimoCruceCargas?.monto ?? 0))})`}
                   </button>
-                  <span className="muted" style={{ marginLeft: 10, fontSize: 12 }}>
+                  <span className="muted ml-3 text-xs">
                     Vuelve el/los adelanto(s) o carga(s) a como estaban antes de aplicar el último cruce.
                   </span>
                 </div>
               )}
             </div>
 
-            <div style={{ marginTop: 16 }}>
-              <label className="muted" style={{ display: "block", fontSize: 12, marginBottom: 4 }}>
+            <div className="mt-4">
+              <label className="muted d-block text-xs mb-1">
                 Adicional manual a descontar (ej. adelanto todavía no registrado en el sistema)
               </label>
               <input
@@ -2230,30 +2230,30 @@ export default function Liquidaciones() {
               />
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 420, marginTop: 16 }}>
-              <div className="topbar" style={{ margin: 0 }}>
+            <div className="flex flex-col gap-2 mt-4" style={{ maxWidth: 420 }}>
+              <div className="topbar m-0">
                 <span className="muted">Rakeback / comisiones finales</span>
                 <span>{usd(data.total)}</span>
               </div>
-              <div className="topbar" style={{ margin: 0 }}>
+              <div className="topbar m-0">
                 <span className="muted">Adelantos + cargas a descontar</span>
                 <span>-{usd(totalDescontarAdelantos)}</span>
               </div>
               {totalVentasTickets !== 0 && (
-                <div className="topbar" style={{ margin: 0 }}>
+                <div className="topbar m-0">
                   <span className="muted">Ventas + tickets (por agente) a descontar</span>
                   <span>-{usd(totalVentasTickets)}</span>
                 </div>
               )}
-              <div className="topbar" style={{ margin: 0, fontWeight: 700, fontSize: 16, paddingTop: 6, borderTop: "1px solid var(--border)" }}>
+              <div className="topbar m-0 fw-bold text-lg pt-2" style={{ borderTop: "1px solid var(--border)" }}>
                 <span>Total a pagar</span>
                 <span className={totalAPagar >= 0 ? "pos" : "neg"}>{usd(totalAPagar)}</span>
               </div>
             </div>
 
             {data.pagos && data.pagos.length > 0 && (
-              <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border)" }}>
-                <h3 style={{ marginTop: 0 }}>Historial de pagos de esta liquidación <Ayuda>Pagos/cobros ya registrados de verdad para estos agentes en esta semana — a dónde fueron y con qué medio.</Ayuda></h3>
+              <div className="mt-5 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
+                <h3 className="mt-0">Historial de pagos de esta liquidación <Ayuda>Pagos/cobros ya registrados de verdad para estos agentes en esta semana — a dónde fueron y con qué medio.</Ayuda></h3>
                 <div style={{ overflowX: "auto" }}><table>
                   <thead>
                     <tr>
@@ -2284,8 +2284,8 @@ export default function Liquidaciones() {
                             {p.custodian && <span className="muted"> ({p.custodian})</span>}
                           </td>
                           <td className={`num money ${p.tipo === "COBRO" ? "neg" : "pos"}`}>{usd(p.amount)}</td>
-                          <td className="muted" style={{ fontSize: 12 }}>{p.observation || "-"}</td>
-                          <td style={{ display: "flex", gap: 4 }}>
+                          <td className="muted text-xs">{p.observation || "-"}</td>
+                          <td className="flex gap-1">
                             {filaPendiente && (
                               <button
                                 type="button"
@@ -2316,8 +2316,8 @@ export default function Liquidaciones() {
             )}
 
             {crucesDetalle && (crucesDetalle.adelantosCruzados.length > 0 || crucesDetalle.pendienteSaldado.length > 0) && (
-              <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border)" }}>
-                <h3 style={{ marginTop: 0 }}>Adelantos cruzados en esta liquidación <Ayuda>No es plata nueva — es rakeback pendiente saldado con un adelanto que ya se le había dado a ese agente.</Ayuda></h3>
+              <div className="mt-5 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
+                <h3 className="mt-0">Adelantos cruzados en esta liquidación <Ayuda>No es plata nueva — es rakeback pendiente saldado con un adelanto que ya se le había dado a ese agente.</Ayuda></h3>
                 <table>
                   <thead>
                     <tr>
@@ -2331,13 +2331,13 @@ export default function Liquidaciones() {
                         <td>{c.agent_name}</td>
                         <td className="muted">{c.club_origen_name ? `Club: ${c.club_origen_name}` : "—"}</td>
                         <td className="num money">{usd(Number(c.amount))}</td>
-                        <td className="muted" style={{ fontSize: 12 }}>{c.notes || "-"}</td>
+                        <td className="muted text-xs">{c.notes || "-"}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {crucesDetalle.adelantosCruzados.length > 0 && crucesDetalle.pendienteSaldado.length === 0 && (
-                  <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+                  <div className="muted text-xs mt-2">
                     ⚠ Esta liquidación se guardó antes del 05/10/2026 -- el lado del rakeback pendiente de este cruce no quedó
                     registrado por un bug ya corregido (ver src/scripts/diagnosticoCruceAdelantoPendiente.ts para reconstruirlo).
                     El adelanto de arriba sí es el dato real.
@@ -2347,7 +2347,7 @@ export default function Liquidaciones() {
             )}
 
             {!mostrarPago ? (
-              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+              <div className="flex gap-2 mt-3">
                 {!soloRevision && (
                   <button type="button" className="btn secondary" disabled={cerrando} onClick={() => cerrarLiquidacion(true)}>
                     {cerrando ? "Guardando..." : "Guardar"}
@@ -2370,7 +2370,7 @@ export default function Liquidaciones() {
                 </button>
               </div>
             ) : (
-              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+              <div className="flex gap-2 mt-3">
                 <button type="button" className="btn" onClick={() => abrirMov("PAGO")}>
                   Enviar (pagarle al agente)
                 </button>
@@ -2381,12 +2381,12 @@ export default function Liquidaciones() {
             )}
 
             {movAbierto === "PAGO" && (
-              <div className="panel" style={{ marginTop: 10, maxWidth: 620 }}>
-                <h4 style={{ marginTop: 0 }}>Registrar pago al agente <Ayuda>Tildá una o varias filas y mandalas juntas en un click — cada una con su propio importe y
+              <div className="panel mt-3" style={{ maxWidth: 620 }}>
+                <h4 className="mt-0">Registrar pago al agente <Ayuda>Tildá una o varias filas y mandalas juntas en un click — cada una con su propio importe y
                   medio (Fichas mueve el stock físico de ese club, USDT/Efectivo/Zelle es un pago financiero
                   que no lo toca). Es independiente de "Guardar en historial": podés enviar sin guardar, o
                   guardar sin enviar.</Ayuda></h4>
-                <div style={{ display: "flex", gap: 10, marginBottom: 8 }}>
+                <div className="flex gap-3 mb-2">
                   <button
                     type="button"
                     className="btn secondary small"
@@ -2461,7 +2461,7 @@ export default function Liquidaciones() {
                               <>
                                 {f.agentName} — {f.clubName}
                                 {f.rakebackPendienteId && (
-                                  <div className="muted" style={{ fontSize: 11 }}>
+                                  <div className="muted text-2xs">
                                     Pendiente: {usd(f.rakebackPendienteDisponible)}
                                   </div>
                                 )}
@@ -2469,17 +2469,17 @@ export default function Liquidaciones() {
                             )}
                           </td>
                           <td className="num">
-                            <input
+                            <input className="text-right"
                               type="number"
                               step="0.01"
                               value={split.monto}
                               disabled={!v.checked}
                               onChange={(e) => actualizarSplit(key, idx, { monto: e.target.value })}
-                              style={{ width: 110, textAlign: "right" }}
+                              style={{ width: 110 }}
                             />
                           </td>
                           <td>
-                            <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                            <div className="flex gap-1 items-center">
                               <select
                                 value={split.medio}
                                 disabled={!v.checked}
@@ -2533,12 +2533,12 @@ export default function Liquidaciones() {
                   </tfoot>
                 </table>
                 {Object.values(movFilas).some((v) => v.checked && v.splits.some((s) => s.medio === "EFECTIVO")) && (
-                  <div className="field" style={{ marginTop: 10 }}>
+                  <div className="field mt-3">
                     <label>Custodio del efectivo (aplica a todas las filas en efectivo)</label>
                     <input value={movCustodio} onChange={(e) => setMovCustodio(e.target.value)} placeholder="Quién tiene la plata físicamente" />
                   </div>
                 )}
-                <div className="field" style={{ marginTop: 10 }}>
+                <div className="field mt-3">
                   <label>Observación (opcional, se usa en todas las filas)</label>
                   <input
                     value={movObservacion}
@@ -2547,7 +2547,7 @@ export default function Liquidaciones() {
                   />
                 </div>
                 {movMsg && <div className={movMsg.ok ? "success" : "error"}>{movMsg.text}</div>}
-                <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                <div className="flex gap-2 mt-3">
                   <button type="button" className="btn" disabled={registrandoMov} onClick={registrarMov}>
                     {registrandoMov ? "Registrando..." : "Confirmar pago(s)"}
                   </button>
@@ -2559,8 +2559,8 @@ export default function Liquidaciones() {
             )}
 
             {movAbierto === "COBRO" && (
-              <div className="panel" style={{ marginTop: 10, maxWidth: 460 }}>
-                <h4 style={{ marginTop: 0 }}>Registrar cobro al agente <Ayuda>Esto registra un movimiento real de COBRO contra la wallet (mismo efecto que cargarlo en
+              <div className="panel mt-3" style={{ maxWidth: 460 }}>
+                <h4 className="mt-0">Registrar cobro al agente <Ayuda>Esto registra un movimiento real de COBRO contra la wallet (mismo efecto que cargarlo en
                   "Cargar movimiento"). Es independiente de "Guardar en historial": podés recibir sin
                   guardar, o guardar sin recibir.</Ayuda></h4>
                 <div className="field">
@@ -2608,7 +2608,7 @@ export default function Liquidaciones() {
                   />
                 </div>
                 {movMsg && <div className={movMsg.ok ? "success" : "error"}>{movMsg.text}</div>}
-                <div style={{ display: "flex", gap: 8 }}>
+                <div className="flex gap-2">
                   <button type="button" className="btn" disabled={registrandoMov} onClick={registrarMov}>
                     {registrandoMov ? "Registrando..." : "Confirmar cobro"}
                   </button>
@@ -2619,8 +2619,8 @@ export default function Liquidaciones() {
               </div>
             )}
 
-            <div style={{ marginTop: 14 }}>
-              <label className="muted" style={{ display: "block", fontSize: 12, marginBottom: 4 }}>
+            <div className="mt-4">
+              <label className="muted d-block text-xs mb-1">
                 Nota (aclaraciones de conversión de moneda, etc. — se incluye en el PDF)
               </label>
               <textarea
@@ -2638,8 +2638,8 @@ export default function Liquidaciones() {
         </div>
       )}
 
-      <div className="panel" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Historial de liquidaciones</h3>
+      <div className="panel mt-4">
+        <h3 className="mt-0">Historial de liquidaciones</h3>
         {!historial ? (
           <Loading />
         ) : historial.length === 0 ? (
@@ -2664,7 +2664,7 @@ export default function Liquidaciones() {
               </div>
             </div>
 
-            <div className="ag-toolbar" style={{ marginBottom: 10 }}>
+            <div className="ag-toolbar mb-3">
               <span className="seg">
                 {([
                   ["porPagar", "Por pagar", histResumen.PENDIENTE.n + histResumen.CERRADA.n],
@@ -2686,7 +2686,7 @@ export default function Liquidaciones() {
                 onChange={(e) => setHistBusqueda(e.target.value)}
               />
             </div>
-            <div className="tb-week-chips" style={{ justifyContent: "flex-start", marginBottom: 12 }}>
+            <div className="tb-week-chips mb-3" style={{ justifyContent: "flex-start" }}>
               <button className={`chip${histSemana === "" ? " chip-active" : ""}`} onClick={() => setHistSemana("")}>Todas las semanas</button>
               {histSemanas.map((s) => (
                 <button key={s.ws} className={`chip${histSemana === s.ws ? " chip-active" : ""}`} onClick={() => setHistSemana(s.ws)}>
@@ -2719,7 +2719,7 @@ export default function Liquidaciones() {
                           <span className={`saldo-big ${total > 0 ? "pos" : total < 0 ? "neg" : "neutral"}`}>{montoSignoLiq(total)}</span>
                           <div className="saldo-sub">{total < 0 ? "a cobrar" : total > 0 ? "a pagar" : ""}</div>
                         </td>
-                        <td style={{ width: 230, textAlign: "right", whiteSpace: "nowrap" }}>
+                        <td className="text-right" style={{ width: 230, whiteSpace: "nowrap" }}>
                           <button className="btn small" onClick={() => retomarLiquidacionPendiente(h)}>{accionHist(h.estado)}</button>{" "}
                           <ActionsMenu items={itemsHist(h)} />
                         </td>
@@ -2743,16 +2743,16 @@ export default function Liquidaciones() {
                         <div className={`saldo-big ${total > 0 ? "pos" : total < 0 ? "neg" : "neutral"}`}>{montoSignoLiq(total)}</div>
                       </div>
                       <div className="saldo-card-mid">
-                        <div className="saldo-sub" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                        <div className="saldo-sub flex gap-2 items-center flex-wrap">
                           <EstadoHist estado={h.estado} /> {h.agent_ids.length} ag. · {diaMesLiq(h.week_start)} – {diaMesLiq(h.week_end)}
                         </div>
                         <span className="saldo-sub">{total < 0 ? "a cobrar" : total > 0 ? "a pagar" : ""}</span>
                       </div>
-                      <div className="saldo-card-foot" style={{ gap: 14, alignItems: "center" }}>
+                      <div className="saldo-card-foot gap-4 items-center">
                         <span>Rakeback <b>{montoSignoLiq(Number(h.total))}</b></span>
                         {desc !== 0 && <span>Descontado <b>{montoSignoLiq(-desc)}</b></span>}
-                        <span style={{ flex: 1 }} />
-                        <button className="btn small" style={{ padding: "5px 11px" }} onClick={() => retomarLiquidacionPendiente(h)}>{accionHist(h.estado)}</button>
+                        <span className="flex-1" />
+                        <button className="btn small py-1 px-3" onClick={() => retomarLiquidacionPendiente(h)}>{accionHist(h.estado)}</button>
                         <ActionsMenu items={itemsHist(h)} />
                       </div>
                     </div>
@@ -2761,7 +2761,7 @@ export default function Liquidaciones() {
               })}
               {histVisible.length === 0 && <div className="muted">No hay liquidaciones con estos filtros.</div>}
             </div>
-            <div className="muted" style={{ fontSize: 11.5, marginTop: 10 }}>Mostrando {histVisible.length} de {historial.length}.</div>
+            <div className="muted text-xs mt-3">Mostrando {histVisible.length} de {historial.length}.</div>
           </>
         )}
       </div>
@@ -2771,24 +2771,24 @@ export default function Liquidaciones() {
           title={`Cruzar ${modalCruce.tipo === "ADELANTO" ? "adelanto" : "carga de tesorería"}`}
           onClose={() => !aplicando && setModalCruce(null)}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="flex flex-col gap-3">
             <div>
               <strong>{modalCruce.item.agentName}</strong>
               {(modalCruce.item.clubOrigenName || modalCruce.item.clubName) && (
                 <span className="muted"> ({modalCruce.item.clubOrigenName || modalCruce.item.clubName})</span>
               )}
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>
+            <div className="muted text-sm">
               Semana de esta liquidación: {dateShort(data.weekStart)} - {dateShort(data.weekEnd)}
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>
+            <div className="muted text-sm">
               Pendiente: {usd(modalCruce.item.pendiente)}
             </div>
             <div>
-              <label className="muted" style={{ display: "block", fontSize: 12, marginBottom: 4 }}>
+              <label className="muted d-block text-xs mb-1">
                 Monto a cruzar contra esta semana
               </label>
-              <input
+              <input className="text-right"
                 type="number"
                 step="0.01"
                 min={0}
@@ -2796,15 +2796,15 @@ export default function Liquidaciones() {
                 autoFocus
                 value={modalCruce.monto}
                 onChange={(e) => setModalCruce((prev) => (prev ? { ...prev, monto: e.target.value } : prev))}
-                style={{ width: 140, textAlign: "right" }}
+                style={{ width: 140 }}
               />
             </div>
-            <div className="muted" style={{ fontSize: 12 }}>
+            <div className="muted text-xs">
               Esto consume de verdad el {modalCruce.tipo === "ADELANTO" ? "adelanto" : "la carga"} (mismo efecto que "Consumo" en{" "}
               {modalCruce.tipo === "ADELANTO" ? "Adelantos" : "cargas de tesorería"}). Se puede deshacer con "Deshacer último
               cruce" mientras no se aplique nada más encima.
             </div>
-            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 6 }}>
+            <div className="flex gap-2 mt-2" style={{ justifyContent: "flex-end" }}>
               <button className="btn secondary small" disabled={aplicando} onClick={() => setModalCruce(null)}>
                 Cancelar
               </button>
@@ -2825,11 +2825,11 @@ export default function Liquidaciones() {
           title={`Cruzar ${modalCrucesMasivo.length} pendiente${modalCrucesMasivo.length === 1 ? "" : "s"}`}
           onClose={() => !aplicando && setModalCrucesMasivo(null)}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div className="muted" style={{ fontSize: 13 }}>
+          <div className="flex flex-col gap-3">
+            <div className="muted text-sm">
               Semana de esta liquidación: {dateShort(data.weekStart)} - {dateShort(data.weekEnd)}
             </div>
-            <table style={{ fontSize: 13 }}>
+            <table className="text-sm">
               <thead>
                 <tr>
                   <th>Agente</th>
@@ -2849,7 +2849,7 @@ export default function Liquidaciones() {
                     </td>
                     <td className="num money">{usd(item.pendiente)}</td>
                     <td>
-                      <input
+                      <input className="text-right"
                         type="number"
                         step="0.01"
                         min={0}
@@ -2858,14 +2858,14 @@ export default function Liquidaciones() {
                         onChange={(e) =>
                           setMontosCrucesMasivo((prev) => ({ ...prev, [item.id]: e.target.value }))
                         }
-                        style={{ width: 110, textAlign: "right" }}
+                        style={{ width: 110 }}
                       />
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <div className="muted" style={{ fontSize: 13, textAlign: "right" }}>
+            <div className="muted text-sm text-right">
               Total a cruzar:{" "}
               {usd(
                 modalCrucesMasivo.reduce(
@@ -2875,11 +2875,11 @@ export default function Liquidaciones() {
               )}{" "}
               / disponible {usd(disponibleParaCruzar)}
             </div>
-            <div className="muted" style={{ fontSize: 12 }}>
+            <div className="muted text-xs">
               Esto consume de verdad cada adelanto/carga tildado (mismo efecto que "Consumo"). Se puede deshacer con
               "Deshacer último cruce" mientras no se aplique nada más encima.
             </div>
-            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 6 }}>
+            <div className="flex gap-2 mt-2" style={{ justifyContent: "flex-end" }}>
               <button className="btn secondary small" disabled={aplicando} onClick={() => setModalCrucesMasivo(null)}>
                 Cancelar
               </button>
