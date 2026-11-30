@@ -122,16 +122,16 @@ export default function MiProveedor() {
         <div className="muted">Todavía no hay ningún cierre cargado.</div>
       ) : (
         <div style={{ maxHeight: 640, overflowY: "auto" }}>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>Tocá una semana para ver de dónde sale ese cierre.</div>
+          <div className="muted text-xs mb-2">Tocá una semana para ver de dónde sale ese cierre.</div>
           {cierres.map((c: any) => {
             const abierto = cierresAbiertos.has(c.id);
             const monto = Number(c.cierre);
             const lineas: any[] | undefined = lineasPorCierre[c.id];
             return (
-              <div key={c.id} className={`pt-card${monto < 0 ? " ng" : ""}${c.status === "REVERTIDO" ? " rev" : ""}`} style={{ cursor: "pointer" }} onClick={() => toggleCierre(c.id)}>
+              <div key={c.id} className={`pt-card${monto < 0 ? " ng" : ""}${c.status === "REVERTIDO" ? " rev" : ""} cursor-pointer`} onClick={() => toggleCierre(c.id)}>
                 <div className="b">
                   <div className="t1">
-                    <span className="n"><span style={{ color: "var(--text-faint)", marginRight: 6 }}>{abierto ? "▾" : "▸"}</span>{dateShort(c.week_start).slice(0, 5)} al {dateShort(c.week_end).slice(0, 5)}</span>
+                    <span className="n"><span className="mr-2" style={{ color: "var(--text-faint)" }}>{abierto ? "▾" : "▸"}</span>{dateShort(c.week_start).slice(0, 5)} al {dateShort(c.week_end).slice(0, 5)}</span>
                     <span className="amt" style={{ color: colorSigno(monto) }}>{montoSigno(monto)}</span>
                   </div>
                   <div className="t2">
@@ -139,8 +139,8 @@ export default function MiProveedor() {
                     <span>{c.status === "REVERTIDO" ? undefined : <span className="pill g">Aplicado</span>}</span>
                   </div>
                   {abierto && (
-                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }} onClick={(e) => e.stopPropagation()}>
-                      <button className="btn secondary small" style={{ marginBottom: 10 }} onClick={() => nav(`/mi-proveedor/cierre/${c.id}`)}>
+                    <div className="mt-3 pt-3" style={{ borderTop: "1px solid var(--border)" }} onClick={(e) => e.stopPropagation()}>
+                      <button className="btn secondary small mb-3" onClick={() => nav(`/mi-proveedor/cierre/${c.id}`)}>
                         Ver desglose completo →
                       </button>
                       {errorLineas[c.id] ? (
@@ -159,25 +159,25 @@ export default function MiProveedor() {
                           const dato = (x: any) => (x !== null && x !== undefined);
                           return (
                             <div key={l.id ?? i} style={{ marginTop: i ? 12 : 0, paddingTop: i ? 12 : 0, borderTop: i ? "1px dashed var(--border)" : undefined }}>
-                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                              <div className="flex justify-between items-center gap-2">
                                 <div style={{ fontWeight: 650 }}>{l.club_name}{esAgente && l.agent_name ? ` · ${l.agent_name}` : ""}</div>
                                 <span className="pill">{l.tipo === "AJUSTE" ? "Ajuste" : esAgente ? "Agente" : "Club total"}</span>
                               </div>
                               {l.tipo === "AJUSTE" ? (
-                                <div className="saldo-sub" style={{ marginTop: 8 }}>
+                                <div className="saldo-sub mt-2">
                                   {l.notes || "Ajuste manual"} · Aplicado a tu saldo: <b style={{ color: colorSigno(Number(l.monto_aplicado)) }}>{montoSigno(Number(l.monto_aplicado))}</b>
                                 </div>
                               ) : (<>
-                              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 14px", fontSize: 12.5, marginTop: 8 }}>
-                                <div><div className="saldo-sub" style={{ margin: 0 }}>Resultado</div><b>{dato(resultado) ? usdCents(Number(resultado)) : "—"}</b></div>
-                                <div><div className="saldo-sub" style={{ margin: 0 }}>Rake</div><b>{dato(rake) ? usdCents(Number(rake)) : "—"}</b></div>
-                                <div><div className="saldo-sub" style={{ margin: 0 }}>% rakeback</div><b>{dato(pctRb) ? `${Math.round(Number(pctRb) * 10000) / 100}%` : "—"}</b></div>
-                                <div><div className="saldo-sub" style={{ margin: 0 }}>Rebate del club</div><b>{dato(l.club_rebate) ? usdCents(Number(l.club_rebate)) : "—"}</b></div>
-                                <div><div className="saldo-sub" style={{ margin: 0 }}>Rodeo</div><b>{dato(rodeo) ? usdCents(Number(rodeo)) : "—"}</b></div>
-                                <div><div className="saldo-sub" style={{ margin: 0 }}>Monto bruto</div><b>{usdCents(Number(l.monto_crudo))}</b></div>
+                              <div className="text-sm mt-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 14px" }}>
+                                <div><div className="saldo-sub m-0">Resultado</div><b>{dato(resultado) ? usdCents(Number(resultado)) : "—"}</b></div>
+                                <div><div className="saldo-sub m-0">Rake</div><b>{dato(rake) ? usdCents(Number(rake)) : "—"}</b></div>
+                                <div><div className="saldo-sub m-0">% rakeback</div><b>{dato(pctRb) ? `${Math.round(Number(pctRb) * 10000) / 100}%` : "—"}</b></div>
+                                <div><div className="saldo-sub m-0">Rebate del club</div><b>{dato(l.club_rebate) ? usdCents(Number(l.club_rebate)) : "—"}</b></div>
+                                <div><div className="saldo-sub m-0">Rodeo</div><b>{dato(rodeo) ? usdCents(Number(rodeo)) : "—"}</b></div>
+                                <div><div className="saldo-sub m-0">Monto bruto</div><b>{usdCents(Number(l.monto_crudo))}</b></div>
                               </div>
-                              {!esAgente && l.rodeo_detalle && <div style={{ marginTop: 8 }}><RodeoProveedorDesglose detalle={l.rodeo_detalle} /></div>}
-                              <div className="saldo-sub" style={{ marginTop: 8 }}>Aplicado a tu saldo: <b style={{ color: colorSigno(Number(l.monto_aplicado)) }}>{montoSigno(Number(l.monto_aplicado))}</b></div>
+                              {!esAgente && l.rodeo_detalle && <div className="mt-2"><RodeoProveedorDesglose detalle={l.rodeo_detalle} /></div>}
+                              <div className="saldo-sub mt-2">Aplicado a tu saldo: <b style={{ color: colorSigno(Number(l.monto_aplicado)) }}>{montoSigno(Number(l.monto_aplicado))}</b></div>
                               </>)}
                             </div>
                           );
@@ -218,7 +218,7 @@ export default function MiProveedor() {
 
   const solicitudesPane = (
     <PortalPane activa={tab === "solicitudes"} titulo="Tus solicitudes de retiro">
-      <div className="muted" style={{ fontSize: 12, marginBottom: 12 }}>
+      <div className="muted text-xs mb-3">
         Lo que vas pidiendo con "+ Solicitar retiro / pago". Queda "Pendiente de envío" hasta que te mandemos los USDT -- en ese momento
         pasa a "Enviado" con el link de pago para que puedas ver el trackeo de la transacción.
       </div>
@@ -228,7 +228,7 @@ export default function MiProveedor() {
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 14 }}>
+      <div className="topbar mb-4">
         <div>
           <h2>Hola, {data.proveedor.name}</h2>
           <div className="muted">Tu saldo, cierres semanales y pagos.</div>
@@ -319,7 +319,7 @@ function SolicitarRetiroProveedorForm({ onDone }: { onDone: () => void }) {
         <label>Nota para el admin (opcional)</label>
         <textarea rows={2} value={nota} onChange={(e) => setNota(e.target.value)} />
       </div>
-      <div className="muted" style={{ fontSize: 12, marginBottom: 14 }}>
+      <div className="muted text-xs mb-4">
         Le llega la notificación al admin apenas enviás esto. Vas a ver en esta pantalla cuándo lo
         revisan y, cuando te manden los USDT, el link de pago para trackearlo.
       </div>

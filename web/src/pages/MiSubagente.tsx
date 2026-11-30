@@ -16,7 +16,7 @@ export default function MiSubagente() {
   const cierres: any[] = data.cierres ?? [];
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 14 }}>
+      <div className="topbar mb-4">
         <div>
           <h2>Hola, {data.nombre}</h2>
           <div className="muted">Tocá un cierre para ver el desglose y tus jugadores</div>

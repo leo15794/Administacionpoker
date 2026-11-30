@@ -88,7 +88,7 @@ export default function MiSocio() {
         <div className="muted">Todavía no hay ningún cierre cargado en tu cuenta.</div>
       ) : (
         <>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>Tocá una semana para ver cómo se calcula el cierre de cada agente y sus jugadores.</div>
+          <div className="muted text-xs mb-2">Tocá una semana para ver cómo se calcula el cierre de cada agente y sus jugadores.</div>
           {semanas.map((s) => {
             const abierta = semanasAbiertas.has(s.weekStart);
             const aTuFavor = -s.efectoCuenta; // cierre del agente positivo = baja lo que debés
@@ -155,7 +155,7 @@ export default function MiSocio() {
                                     <td className="num">{usdCents(j.rakeback)}</td>
                                   </tr>
                                 ))}
-                                <tr style={{ fontWeight: 700 }}>
+                                <tr className="fw-bold">
                                   <td colSpan={2}>Total · {jug.length} jugador{jug.length === 1 ? "" : "es"}</td>
                                   <td className="num" style={{ color: colorCierre(jug.reduce((t, j) => t + j.resultado, 0)) }}>{ARS(jug.reduce((t, j) => t + j.resultado, 0))}</td>
                                   <td className="num">{usdCents(jug.reduce((t, j) => t + j.rake, 0))}</td>
@@ -230,7 +230,7 @@ export default function MiSocio() {
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 14 }}>
+      <div className="topbar mb-4">
         <div>
           <h2>Hola, {cuenta.nombre}</h2>
           <div className="muted">Tu cuenta, tus cierres semanales y tus jugadores.</div>
