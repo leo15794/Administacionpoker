@@ -191,35 +191,59 @@ export async function listAllRules() {
 // Los jugadores de cada agente se piden aparte (getJugadoresDeAgenteEnClub) para no traer una
 // lista gigante de una si nadie la va a abrir.
 export async function getArbolClubes() {
-  const clubesRes = await pool.query(
-    `SELECT id, name, import_platform FROM clubs WHERE active = true ORDER BY name`
-  );
-  const arbol = [];
-  for (const club of clubesRes.rows) {
-    const agentesRes = await pool.query(
-      `SELECT p.agent_id, a.name as agent_name, COUNT(*) as jugadores
-       FROM players p JOIN agents a ON a.id = p.agent_id
-       WHERE p.club_id = $1 AND p.agent_id IS NOT NULL
-       GROUP BY p.agent_id, a.name
-       ORDER BY a.name`,
-      [club.id]
-    );
-    const agentes = [];
-    for (const ag of agentesRes.rows) {
-      const config = await resolverConfigVigente(ag.agent_id, club.id);
-      agentes.push({
-        agentId: ag.agent_id,
-        agentName: ag.agent_name,
-        jugadores: Number(ag.jugadores),
-        system: config.system,
-        rakebackPct: config.rakebackPct,
-        rebatePct: config.rebatePct,
-        configSource: config.source,
-      });
-    }
-    arbol.push({ clubId: club.id, clubName: club.name, platform: club.import_platform ?? null, agentes });
+  // Antes era N+1 (1 query de clubes + 1 por club + 2 por agente vía resolverConfigVigente).
+  // Ahora son 2 queries en paralelo: clubes activos, y todos los agentes con jugadores en esos
+  // clubes con su deal vigente resuelto en la misma consulta (LEFT JOIN LATERAL). La regla es
+  // la MISMA que resolverConfigVigente con atDate = ahora (comparación por día calendario, el
+  // deal con valid_from más reciente; sin deal -> 0/0 "sin_configurar" con default_system del
+  // agente). Se le pasa new Date() como $1, igual que resolverConfigVigente, para que el día
+  // de corte salga idéntico. Si se cambia la regla allá, cambiarla acá también.
+  const ahora = new Date();
+  const [clubesRes, agentesRes] = await Promise.all([
+    pool.query(`SELECT id, name, import_platform FROM clubs WHERE active = true ORDER BY name`),
+    pool.query(
+      `SELECT g.club_id, g.agent_id, g.agent_name, g.default_system, g.jugadores,
+              d.system as deal_system, d.rakeback_pct, d.rebate_pct
+       FROM (
+         SELECT p.club_id, p.agent_id, a.name as agent_name, a.default_system, COUNT(*) as jugadores
+         FROM players p
+         JOIN agents a ON a.id = p.agent_id
+         JOIN clubs c ON c.id = p.club_id AND c.active = true
+         WHERE p.agent_id IS NOT NULL
+         GROUP BY p.club_id, p.agent_id, a.name, a.default_system
+       ) g
+       LEFT JOIN LATERAL (
+         SELECT system, rakeback_pct, rebate_pct FROM agent_club_deals
+         WHERE agent_id = g.agent_id AND club_id = g.club_id
+           AND valid_from::date <= $1::date
+           AND (valid_to IS NULL OR valid_to::date > $1::date)
+         ORDER BY valid_from DESC LIMIT 1
+       ) d ON true
+       ORDER BY g.agent_name`,
+      [ahora]
+    ),
+  ]);
+  const agentesPorClub = new Map<string, any[]>();
+  for (const ag of agentesRes.rows) {
+    const tieneDeal = ag.deal_system != null;
+    const lista = agentesPorClub.get(ag.club_id) ?? [];
+    lista.push({
+      agentId: ag.agent_id,
+      agentName: ag.agent_name,
+      jugadores: Number(ag.jugadores),
+      system: (tieneDeal ? ag.deal_system : (ag.default_system ?? "WIN_LOSE")) as "PREPAGO" | "WIN_LOSE",
+      rakebackPct: tieneDeal ? Number(ag.rakeback_pct) : 0,
+      rebatePct: tieneDeal ? Number(ag.rebate_pct) : 0,
+      configSource: tieneDeal ? ("deal" as const) : ("sin_configurar" as const),
+    });
+    agentesPorClub.set(ag.club_id, lista);
   }
-  return arbol;
+  return clubesRes.rows.map((club) => ({
+    clubId: club.id,
+    clubName: club.name,
+    platform: club.import_platform ?? null,
+    agentes: agentesPorClub.get(club.id) ?? [],
+  }));
 }
 
 export async function getJugadoresDeAgenteEnClub(clubId: string, agentId: string) {
