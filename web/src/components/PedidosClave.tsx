@@ -95,7 +95,7 @@ export default function PedidosClave({ onResuelto }: { onResuelto?: () => void }
             </a>
           </div>
           <div className="pc-msg">“{mensaje}”</div>
-          <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Solo se muestra ahora. Si la perdés, la persona puede volver a pedirla.</div>
+          <div className="muted text-xs mt-2">Solo se muestra ahora. Si la perdés, la persona puede volver a pedirla.</div>
         </div>
       )}
     </div>

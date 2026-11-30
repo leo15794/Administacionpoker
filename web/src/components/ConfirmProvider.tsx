@@ -87,7 +87,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         <div className="modal-backdrop confirm-backdrop" onClick={() => closeConfirm(false)}>
           <div className="modal-box confirm-box" onClick={(e) => e.stopPropagation()}>
             <div className="modal-body">
-              {confirmState.title && <h3 style={{ marginTop: 0 }}>{confirmState.title}</h3>}
+              {confirmState.title && <h3 className="mt-0">{confirmState.title}</h3>}
               <p style={{ whiteSpace: "pre-wrap", margin: confirmState.title ? undefined : "0 0 4px" }}>{confirmState.message}</p>
               <div className="confirm-actions">
                 <button className="btn secondary" onClick={() => closeConfirm(false)}>Cancelar</button>
@@ -104,7 +104,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         <div className="modal-backdrop confirm-backdrop" onClick={closeAlert}>
           <div className="modal-box confirm-box" onClick={(e) => e.stopPropagation()}>
             <div className="modal-body">
-              {alertState.title && <h3 style={{ marginTop: 0 }}>{alertState.title}</h3>}
+              {alertState.title && <h3 className="mt-0">{alertState.title}</h3>}
               <p style={{ whiteSpace: "pre-wrap", margin: alertState.title ? undefined : "0 0 4px" }}>{alertState.message}</p>
               <div className="confirm-actions">
                 <button className="btn" onClick={closeAlert} autoFocus>Aceptar</button>
@@ -125,14 +125,14 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             }}
           >
             <div className="modal-body">
-              {promptState.title && <h3 style={{ marginTop: 0 }}>{promptState.title}</h3>}
+              {promptState.title && <h3 className="mt-0">{promptState.title}</h3>}
               <p style={{ whiteSpace: "pre-wrap", margin: promptState.title ? undefined : "0 0 4px" }}>{promptState.message}</p>
-              <input
+              <input className="mt-3"
                 ref={promptInputRef}
                 value={promptValue}
                 onChange={(e) => setPromptValue(e.target.value)}
                 placeholder={promptState.placeholder}
-                style={{ width: "100%", marginTop: 10 }}
+                style={{ width: "100%" }}
               />
               <div className="confirm-actions">
                 <button type="button" className="btn secondary" onClick={() => closePrompt(null)}>Cancelar</button>

@@ -117,7 +117,7 @@ function Panel({ lado, ruta, secciones, esFoco, onFoco, onRuta, onAbrirCompleta,
             <option key={s.to} value={s.to}>{s.label}</option>
           ))}
         </select>
-        <span style={{ flex: 1 }} />
+        <span className="flex-1" />
         <button type="button" className="vd-ic" title="Abrir en pantalla completa" onClick={() => onAbrirCompleta(actual)}>⤢</button>
         <button type="button" className="vd-ic" title="Cerrar este panel" onClick={onCerrar}>✕</button>
       </div>
@@ -227,12 +227,12 @@ export default function VistaDividida({ estado, secciones, foco, onFoco, onCambi
       <div className="vd-barra">
         <b>Vista dividida</b>
         <span className="vd-sep" />
-        <span className="muted" style={{ fontSize: 12 }}>Proporción</span>
+        <span className="muted text-xs">Proporción</span>
         {[40, 50, 60, 70].map((p) => (
           <button key={p} type="button" className={`vd-pill ${estado.ratio === p ? "on" : ""}`} onClick={() => onCambio({ ratio: p })}>{p}/{100 - p}</button>
         ))}
         <button type="button" className="vd-pill" title="Intercambiar los paneles" onClick={() => onCambio({ izq: estado.der, der: estado.izq, v: (estado.v ?? 0) + 1 })}>⇄ Intercambiar</button>
-        <span style={{ flex: 1 }} />
+        <span className="flex-1" />
         <button type="button" className={`vd-pill ${completa ? "on" : ""}`} onClick={alternarCompleta} title="Usar todo el monitor: oculta el menú y las barras (Esc para salir)">{completa ? "⤡ Salir de pantalla completa" : "⛶ Pantalla completa"}</button>
         <button type="button" className="vd-pill" onClick={onSalir}>✕ Salir de la vista dividida</button>
       </div>

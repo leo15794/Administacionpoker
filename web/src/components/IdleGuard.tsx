@@ -75,8 +75,8 @@ export default function IdleGuard() {
     <div className="modal-backdrop confirm-backdrop">
       <div className="modal-box confirm-box">
         <div className="modal-body">
-          <h3 style={{ marginTop: 0 }}>¿Seguís ahí?</h3>
-          <p style={{ margin: 0 }}>
+          <h3 className="mt-0">¿Seguís ahí?</h3>
+          <p className="m-0">
             Por seguridad, tu sesión se va a cerrar en <strong>{segundosRestantes}s</strong> por inactividad.
           </p>
           <div className="confirm-actions">

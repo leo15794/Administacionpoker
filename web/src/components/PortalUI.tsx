@@ -201,7 +201,7 @@ export function MovRow({
       <div className="mov-mid">
         <div className="mov-l1">{titulo ?? v.label} {extra}</div>
         <div className="mov-l2">{detalle}</div>
-        {detalle2 && <div className="mov-l2" style={{ marginTop: 2 }}>{detalle2}</div>}
+        {detalle2 && <div className="mov-l2 mt-05">{detalle2}</div>}
         {obs && <div className="mov-obs">{obs}</div>}
       </div>
       <div className="mov-amt" style={monto < 0 ? { color: "var(--red)" } : undefined}>{montoSigno(monto)}</div>

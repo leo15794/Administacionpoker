@@ -15,7 +15,7 @@ export function PcImporte({ label, value, onChange, chips }: { label: string; va
       <label>{label}</label>
       <input className="pc-big" value={value} onChange={(e) => onChange(e.target.value)} placeholder="0,00" inputMode="decimal" autoFocus />
       {chips && chips.length > 0 && (
-        <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+        <div className="flex gap-2 mt-2 flex-wrap">
           {chips.map((c) => (
             <button key={c.label} type="button" className="chip" onClick={() => onChange(c.value)}>{c.label}</button>
           ))}

@@ -98,7 +98,7 @@ export default function GlobalSearch() {
       </div>
       {abierto && q.length >= 2 && (
         <div className="global-search-dropdown">
-          {!hayResultados && !buscandoJugadores && <div className="muted" style={{ padding: 12 }}>Sin resultados.</div>}
+          {!hayResultados && !buscandoJugadores && <div className="muted p-3">Sin resultados.</div>}
           {agentesFiltrados.length > 0 && (
             <div className="global-search-group">
               <div className="global-search-group-label">Agentes</div>
@@ -114,7 +114,7 @@ export default function GlobalSearch() {
                   }}
                 >
                   <span>{a.name}</span>
-                  <span className="muted" style={{ fontSize: 12 }}>{a.default_system === "PREPAGO" ? "Prepago" : "Win/Lose"}</span>
+                  <span className="muted text-xs">{a.default_system === "PREPAGO" ? "Prepago" : "Win/Lose"}</span>
                 </button>
               ))}
             </div>
@@ -134,7 +134,7 @@ export default function GlobalSearch() {
                   }}
                 >
                   <span>{j.display_name}</span>
-                  <span className="muted" style={{ fontSize: 12 }}>
+                  <span className="muted text-xs">
                     {j.club_name}
                     {j.bancado ? " · Bancado" : ""}
                   </span>
@@ -173,12 +173,12 @@ function FichaAgente({ agentId, onClose }: { agentId: string; onClose: () => voi
       {!data && !error && <Loading />}
       {data && (
         <div>
-          <div className="muted" style={{ marginBottom: 14 }}>
+          <div className="muted mb-4">
             Sistema: {data.agente.default_system === "PREPAGO" ? "Prepago" : "Win/Lose"}
             {data.agente.supervisor ? ` · Supervisor: ${data.agente.supervisor}` : ""}
           </div>
 
-          <div className="kpi-grid" style={{ marginBottom: 16 }}>
+          <div className="kpi-grid mb-4">
             <div className="kpi-card">
               <div className="label">Saldo neto total</div>
               <div className={`value ${saldoTotal >= 0 ? "pos" : "neg"}`}>{usd(saldoTotal)}</div>
@@ -222,7 +222,7 @@ function FichaAgente({ agentId, onClose }: { agentId: string; onClose: () => voi
             </tbody>
           </table>
 
-          <h4 style={{ marginTop: 16 }}>Últimos cierres</h4>
+          <h4 className="mt-4">Últimos cierres</h4>
           <table>
             <thead>
               <tr>
@@ -251,7 +251,7 @@ function FichaAgente({ agentId, onClose }: { agentId: string; onClose: () => voi
             </tbody>
           </table>
 
-          <h4 style={{ marginTop: 16 }}>Últimos movimientos</h4>
+          <h4 className="mt-4">Últimos movimientos</h4>
           <table>
             <thead>
               <tr>
@@ -304,7 +304,7 @@ function FichaJugador({ jugador, onClose }: { jugador: any; onClose: () => void 
 
   return (
     <Modal title={jugador.display_name} onClose={onClose} wide>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         {jugador.club_name}
         {jugador.agent_name ? ` · Agente: ${jugador.agent_name}` : ""}
         {jugador.bancado ? " · Bancado" : ""}
@@ -320,7 +320,7 @@ function FichaJugador({ jugador, onClose }: { jugador: any; onClose: () => void 
 
       {jugador.bancado && estado && (
         <>
-          <div className="kpi-grid" style={{ marginBottom: 16 }}>
+          <div className="kpi-grid mb-4">
             <div className="kpi-card">
               <div className="label">Capital actual</div>
               <div className="value">{usd(estado.estado.capitalActual)}</div>

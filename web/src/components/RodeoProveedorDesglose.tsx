@@ -41,16 +41,16 @@ export default function RodeoProveedorDesglose({ detalle, compacto }: { detalle:
   if (!x) return null;
   if (compacto) {
     const t = textoRodeoProveedor(x);
-    return t ? <div className="muted" style={{ fontSize: 11.5, marginTop: 2, whiteSpace: "normal" }}>{t}</div> : null;
+    return t ? <div className="muted text-xs mt-05" style={{ whiteSpace: "normal" }}>{t}</div> : null;
   }
   const fila = (label: string, valor: string, fuerte?: boolean, tono?: string) => (
-    <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+    <div className="flex justify-between gap-3">
       <span className="muted">{label}</span>
       <span style={{ fontWeight: fuerte ? 700 : 500, color: tono }}>{valor}</span>
     </div>
   );
   return (
-    <div style={{ fontSize: 12.5, display: "grid", gap: 3, padding: "8px 10px", borderRadius: 10, background: "var(--panel-2)" }}>
+    <div className="text-sm gap-1 py-2 px-3" style={{ display: "grid", borderRadius: 10, background: "var(--panel-2)" }}>
       {fila("Rodeo neto del club", n(x.netoClub))}
       {fila("35% del proveedor", x.netoClub < 0 ? "sin rodeo (semana negativa)" : n(x.parte35))}
       {fila("Memoria que venía", n(x.memoriaAnterior))}

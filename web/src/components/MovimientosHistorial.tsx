@@ -211,7 +211,7 @@ export default function MovimientosHistorial({
               >
                 <div className="mov-l1">
                   {TIPO_LABEL[r.type] ?? r.type} · {r.agent_name}
-                  {revertido && <span className="pill a" style={{ marginLeft: 8 }}>Revertido</span>}
+                  {revertido && <span className="pill a ml-2">Revertido</span>}
                 </div>
                 <div className="mov-l2">
                   {r.club_name}
@@ -233,7 +233,7 @@ export default function MovimientosHistorial({
             </div>
           );
         })}
-        {visibles.length === 0 && <div className="muted" style={{ padding: "10px 4px" }}>No hay movimientos para esta vista.</div>}
+        {visibles.length === 0 && <div className="muted py-3 px-1">No hay movimientos para esta vista.</div>}
       </div>
     </div>
   );

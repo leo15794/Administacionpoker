@@ -41,16 +41,16 @@ function Miniatura({ img, compacto }: { img: ImagenAviso; compacto: boolean }) {
 
   return (
     <div style={{ width: compacto ? 56 : 120 }}>
-      <button
+      <button className="d-block p-0 cursor-pointer"
         type="button"
         onClick={descargar}
         title={`Descargar ${img.nombre} (${tamanoLegible(img.size)})`}
-        style={{ display: "block", width: "100%", aspectRatio: "1", padding: 0, border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden", background: "var(--panel-2)", cursor: "pointer" }}
+        style={{ width: "100%", aspectRatio: "1", border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden", background: "var(--panel-2)" }}
       >
-        {url ? <img src={url} alt={img.nombre} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : null}
+        {url ? <img className="d-block" src={url} alt={img.nombre} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : null}
       </button>
       {!compacto && (
-        <button type="button" className="btn secondary small" style={{ width: "100%", marginTop: 4 }} onClick={descargar} disabled={bajando}>
+        <button type="button" className="btn secondary small mt-1" style={{ width: "100%" }} onClick={descargar} disabled={bajando}>
           {bajando ? "..." : "Descargar"}
         </button>
       )}
@@ -85,13 +85,13 @@ export default function AvisoImagenes({ imagenes, compacto = false }: { imagenes
   }
   return (
     <div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      <div className="flex flex-wrap gap-2">
         {imagenes.map((img) => (
           <Miniatura key={img.id} img={img} compacto={compacto} />
         ))}
       </div>
       {imagenes.length > 1 && !compacto && (
-        <button type="button" className="btn secondary small" style={{ marginTop: 8 }} onClick={bajarTodas} disabled={todas}>
+        <button type="button" className="btn secondary small mt-2" onClick={bajarTodas} disabled={todas}>
           {todas ? "Descargando..." : `Descargar las ${imagenes.length} imágenes`}
         </button>
       )}
@@ -138,11 +138,11 @@ export function GrillaDescarga({ imagenes }: { imagenes: ImagenAviso[] }) {
   }
   return (
     <div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, margin: "12px 0" }}>
+      <div className="gap-2 my-3 mx-0" style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}>
         {imagenes.map((img, i) => (
-          <button key={img.id} type="button" onClick={() => bajarImagen(img)} title={`Descargar ${img.nombre}`} style={{ position: "relative", aspectRatio: "1", padding: 0, border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden", background: "var(--panel-2)", cursor: "pointer" }}>
+          <button className="p-0 cursor-pointer" key={img.id} type="button" onClick={() => bajarImagen(img)} title={`Descargar ${img.nombre}`} style={{ position: "relative", aspectRatio: "1", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden", background: "var(--panel-2)" }}>
             <ImagenAuth id={img.id} alt={img.nombre} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-            <span style={{ position: "absolute", right: 6, bottom: 6, background: "rgba(0,0,0,.65)", color: "#fff", borderRadius: 8, padding: "4px 8px", fontSize: 11, fontWeight: 700 }}>⬇ {i + 1}</span>
+            <span className="py-1 px-2 text-2xs fw-bold" style={{ position: "absolute", right: 6, bottom: 6, background: "rgba(0,0,0,.65)", color: "#fff", borderRadius: 8 }}>⬇ {i + 1}</span>
           </button>
         ))}
       </div>

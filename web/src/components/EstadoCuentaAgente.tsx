@@ -149,8 +149,8 @@ export default function EstadoCuentaAgente({ agentId }: { agentId: string }) {
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 14 }}>
-        <div className="kpi-grid" style={{ margin: 0 }}>
+      <div className="topbar mb-4">
+        <div className="kpi-grid m-0">
           <div className="kpi-card">
             <div className="label">Saldo neto total</div>
             <div className={`value ${totalNeto >= 0 ? "pos" : "neg"}`}><Cifra texto={usd(totalNeto)} /></div>
@@ -211,17 +211,17 @@ export default function EstadoCuentaAgente({ agentId }: { agentId: string }) {
         {data.cierres.length === 0 ? (
           <div className="muted">Sin cierres cargados todavía.</div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div className="flex flex-col gap-5">
             {agruparPorSemana(data.cierres).map((semana) => (
-              <div key={`${semana.week_start}_${semana.week_end}`} className="panel" style={{ padding: 14 }}>
-                <div className="topbar" style={{ marginBottom: 10 }}>
+              <div key={`${semana.week_start}_${semana.week_end}`} className="panel p-4">
+                <div className="topbar mb-3">
                   <div>
                     <strong>{dateShort(semana.week_start)} - {dateShort(semana.week_end)}</strong>
-                    <span className="muted" style={{ marginLeft: 10, fontSize: 12 }}>
+                    <span className="muted ml-3 text-xs">
                       {semana.total >= 0 ? "DEBEMOS / saldo a favor del agente" : "NOS DEBE / saldo a favor de DigiPlayers"}
                     </span>
                   </div>
-                  <span className={`badge ${semana.total >= 0 ? "pos" : "neg"}`} style={{ fontSize: 15 }}>
+                  <span className={`badge ${semana.total >= 0 ? "pos" : "neg"} text-lg`}>
                     Cierre semanal: {usd(semana.total)}
                   </span>
                 </div>
@@ -239,7 +239,7 @@ export default function EstadoCuentaAgente({ agentId }: { agentId: string }) {
                           <td>
                             {c.club_name}
                             {c.is_manual && (
-                              <span className="badge neutral" style={{ marginLeft: 6, fontSize: 10 }} title="Carga manual de rakeback pendiente histórico -- no es un cierre real, no mueve stock ni ledger.">
+                              <span className="badge neutral ml-2 text-3xs" title="Carga manual de rakeback pendiente histórico -- no es un cierre real, no mueve stock ni ledger.">
                                 Manual
                               </span>
                             )}

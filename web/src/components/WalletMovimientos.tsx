@@ -150,7 +150,7 @@ export default function WalletMovimientos({ titulo, saldo, movimientos, totalMov
         <div>
           <div className="wm-lbl">SALDO NETO</div>
           <div className={`wm-big ${saldo >= 0 ? "pos" : "neg"}`}><Cifra texto={nf(saldo)} /> <small>{unidad}</small></div>
-          <div className="muted" style={{ fontSize: 12.5 }}>Saldo de todos los movimientos ({totalMovimientos})</div>
+          <div className="muted text-sm">Saldo de todos los movimientos ({totalMovimientos})</div>
         </div>
         <div className="wm-btns">
           <button className="wm-b in" onClick={() => onNuevo("INGRESO")}>＋ Registrar ingreso</button>
@@ -192,11 +192,11 @@ export default function WalletMovimientos({ titulo, saldo, movimientos, totalMov
           <span>PERSONA / CONCEPTO</span>
           <button type="button" className="wm-ord" onClick={() => setOrden((o) => (o === "desc" ? "asc" : "desc"))}>FECHA Y HORA {orden === "desc" ? "↓" : "↑"}</button>
           <span>TIPO</span>
-          <span style={{ textAlign: "right" }}>IMPORTE</span>
+          <span className="text-right">IMPORTE</span>
           <span />
         </div>
         {recorte.length === 0 ? (
-          <div className="muted" style={{ padding: "26px 8px" }}>No hay movimientos con estos filtros.{hayFiltros && periodo !== "todo" ? " Probá con “Todo el historial”." : ""}</div>
+          <div className="muted py-6 px-2">No hay movimientos con estos filtros.{hayFiltros && periodo !== "todo" ? " Probá con “Todo el historial”." : ""}</div>
         ) : (
           recorte.map(({ m, p }) => {
             const ing1 = m.direction === "INGRESO"; const r = esRev(m); const rv = esReversion(m);
