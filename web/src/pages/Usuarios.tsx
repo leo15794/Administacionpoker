@@ -35,16 +35,16 @@ function SelectorAgentes({
   return (
     <div className="field">
       <label>Agentes/clubes que puede ver</label>
-      <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
+      <div className="muted text-xs mb-2">
         Si tildás más de uno, en "Mi cuenta" le aparece un selector para elegir cuál mirar — todos pesan igual acá.
       </div>
-      <input
+      <input className="mb-2"
         value={filtro}
         onChange={(e) => setFiltro(e.target.value)}
         placeholder="Buscar agente..."
-        style={{ width: "100%", marginBottom: 8 }}
+        style={{ width: "100%" }}
       />
-      <div style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+      <div className="flex gap-2 mb-2">
         <button
           type="button"
           className="btn secondary small"
@@ -60,9 +60,9 @@ function SelectorAgentes({
           Deseleccionar todos
         </button>
       </div>
-      <div style={{ maxHeight: 160, overflowY: "auto", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: 8 }}>
+      <div className="p-2" style={{ maxHeight: 160, overflowY: "auto", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }}>
         {filtrados.map((a) => (
-          <label key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 4px", cursor: "pointer" }}>
+          <label className="flex items-center gap-2 p-1 cursor-pointer" key={a.id}>
             <input type="checkbox" checked={seleccionados.includes(a.id)} onChange={() => toggle(a.id)} />
             {a.name}
           </label>
@@ -100,7 +100,7 @@ function SelectorCuentaDefault({
   return (
     <div className="field">
       <label>Cuenta de acceso por defecto</label>
-      <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
+      <div className="muted text-xs mb-2">
         Con cuál de las tildadas arriba entra al loguearse — puede cambiar cuál mirar después desde "Mi cuenta".
       </div>
       <select value={value} onChange={(e) => onChange(e.target.value)}>
@@ -142,10 +142,10 @@ function FilaAgenteSupervisor({
       <td>
         {agente.name}
         {agente.supervisor && agente.supervisor !== supervisorName && (
-          <span className="badge neutral" style={{ fontSize: 10, marginLeft: 6 }}>a cargo de {agente.supervisor}</span>
+          <span className="badge neutral text-3xs ml-2">a cargo de {agente.supervisor}</span>
         )}
       </td>
-      <td style={{ textAlign: "center" }}>
+      <td className="text-center">
         <input type="checkbox" checked={aCargo} onChange={onToggleACargo} />
       </td>
       <td>
@@ -250,29 +250,29 @@ function PanelSupervisor({ usuario, agentes, supervisoresData }: { usuario: any;
   const saldoReferidosTotal = referidos.reduce((acc, r) => acc + Number(r.saldo), 0);
 
   return (
-    <div className="panel" style={{ marginTop: 16 }}>
-      <div className="topbar" style={{ marginBottom: 4 }}>
-        <h3 style={{ margin: 0 }}>Configuración de Supervisor — {usuario.email}</h3>
+    <div className="panel mt-4">
+      <div className="topbar mb-1">
+        <h3 className="m-0">Configuración de Supervisor — {usuario.email}</h3>
         {supervisor && (
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <div className="flex gap-3 flex-wrap">
             <span className={`badge ${Number(supervisor.saldo_total) >= 0 ? "pos" : "neg"}`}>Saldo propio: {usd(supervisor.saldo_total)}</span>
             <span className="badge neutral">Rakeback centralizado: {usd(rakebackCentralizado)}</span>
             <span className="badge neutral">Comisión por referido: {usd(saldoReferidosTotal)}</span>
           </div>
         )}
       </div>
-      <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+      <div className="muted text-xs mb-2">
         Por cada agente: tildá "A cargo" si el rakeback centralizado de ese club le llega a este supervisor
         (mismo dato que Administración → Agentes → Supervisores{!supervisorName && " — necesita que la cuenta principal de este usuario sea un agente tipo Supervisor"}),
         y/o cargale un % en "Comisión por referido" para que cobre ese % del rake semanal de ese agente en cada
         cierre (saldo separado, visible en "Mi supervisión") — son dos cosas independientes, un agente puede
         tener una, la otra, las dos, o ninguna.
       </div>
-      <input
+      <input className="mb-2"
         value={filtro}
         onChange={(e) => setFiltro(e.target.value)}
         placeholder="Buscar agente..."
-        style={{ width: "100%", marginBottom: 8 }}
+        style={{ width: "100%" }}
       />
       <div style={{ maxHeight: 320, overflowY: "auto", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }}>
         <table>
@@ -297,11 +297,11 @@ function PanelSupervisor({ usuario, agentes, supervisoresData }: { usuario: any;
           </tbody>
         </table>
       </div>
-      {msg && <div className={msg.ok ? "success" : "error"} style={{ marginTop: 8 }}>{msg.text}</div>}
+      {msg && <div className={`${msg.ok ? "success" : "error"} mt-2`}>{msg.text}</div>}
 
       {agentesACargoConDetalle.length > 0 && (
-        <div style={{ marginTop: 16 }}>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
+        <div className="mt-4">
+          <div className="muted text-xs mb-2">
             Detalle de agentes a cargo (mismo árbol que antes veías en Administración → Agentes → Supervisores).
           </div>
           <table>
@@ -324,14 +324,14 @@ function PanelSupervisor({ usuario, agentes, supervisoresData }: { usuario: any;
         </div>
       )}
 
-      <button type="button" className="btn secondary small" style={{ marginTop: 12 }} onClick={() => setVerHistorial((v) => !v)}>
+      <button type="button" className="btn secondary small mt-3" onClick={() => setVerHistorial((v) => !v)}>
         {verHistorial ? "Ocultar historial de comisiones" : `Ver historial de comisiones (${movimientos.length})`}
       </button>
       {verHistorial && (
         movimientos.length === 0 ? (
-          <div className="muted" style={{ marginTop: 8 }}>Todavía no se acreditó ninguna comisión.</div>
+          <div className="muted mt-2">Todavía no se acreditó ninguna comisión.</div>
         ) : (
-          <div style={{ maxHeight: 260, overflowY: "auto", marginTop: 8 }}>
+          <div className="mt-2" style={{ maxHeight: 260, overflowY: "auto" }}>
             <table>
               <thead><tr><th>Fecha</th><th>Agente</th><th>Semana del cierre</th><th>Tipo</th><th>Monto</th><th>Saldo resultante</th></tr></thead>
               <tbody>
@@ -488,7 +488,7 @@ export default function Usuarios() {
       {supervisoresInvalidos.length > 0 && (
         <div className="panel" style={{ borderColor: "var(--red)" }}>
           <h3>⚠ Supervisores mal cargados</h3>
-          <div style={{ marginBottom: 10 }}>
+          <div className="mb-3">
             <Aviso tipo="warn">
               Estos agentes tienen un supervisor cargado que no coincide con ningún agente activo de tipo
               "Supervisor" — puede ser un nombre mal escrito, un agente que no es tipo Supervisor, o uno dado
@@ -504,9 +504,9 @@ export default function Usuarios() {
                   <td>{a.name}</td>
                   <td className="muted">{a.supervisor}</td>
                   <td>
-                    <select
+                    <select className="text-sm"
                       defaultValue=""
-                      style={{ fontSize: 12.5 }}
+                     
                       onChange={async (e) => {
                         const valor = e.target.value;
                         if (!valor) return;
@@ -531,7 +531,7 @@ export default function Usuarios() {
       {supervisoresSinUsuario.length > 0 && (
         <div className="panel">
           <h3>Supervisores sin usuario de acceso</h3>
-          <div className="muted" style={{ marginBottom: 14 }}>
+          <div className="muted mb-4">
             Estos agentes son de tipo "Supervisor" y pueden tener agentes a cargo, pero todavía no tienen un
             usuario de acceso al portal — por eso no aparecen en la tabla de abajo. Acá ves su árbol (a cargo,
             saldo propio, rakeback centralizado), igual que antes en Administración → Agentes → Supervisores.
@@ -539,10 +539,10 @@ export default function Usuarios() {
             de acceso con esta cuenta como principal.
           </div>
           {supervisoresSinUsuario.map((s) => (
-            <div key={s.id} style={{ marginBottom: 22 }}>
-              <div className="topbar" style={{ marginBottom: 8 }}>
-                <h4 style={{ margin: 0 }}>{s.name}</h4>
-                <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+            <div className="mb-6" key={s.id}>
+              <div className="topbar mb-2">
+                <h4 className="m-0">{s.name}</h4>
+                <div className="flex gap-4 items-center">
                   <span className="muted">Rakeback centralizado acreditado: <strong>{usd(s.rakeback_centralizado_acreditado)}</strong></span>
                   <span className={`badge ${Number(s.saldo_total) >= 0 ? "pos" : "neg"}`}>Saldo propio: {usd(s.saldo_total)}</span>
                   <button
@@ -571,7 +571,7 @@ export default function Usuarios() {
                     }
                   />
                   {(s.agentes ?? []).length === 0 ? (
-                    <tr><td colSpan={3} className="muted" style={{ fontSize: 13 }}>Sin agentes a cargo.</td></tr>
+                    <tr><td colSpan={3} className="muted text-sm">Sin agentes a cargo.</td></tr>
                   ) : (
                     s.agentes.map((a: any) => (
                       <FilaAgenteConJugadores
@@ -624,7 +624,7 @@ export default function Usuarios() {
               <tr key={u.id}>
                 <td>
                   {u.email}
-                  {u.must_change_password && <span className="badge warn" style={{ marginLeft: 6, fontSize: 10.5 }}>Contraseña temporal</span>}
+                  {u.must_change_password && <span className="badge warn ml-2 text-2xs">Contraseña temporal</span>}
                 </td>
                 <td className="muted">
                   {u.role === "SUBAGENTE" ? (u.subagente_name ?? "—") : u.role === "SOCIO" ? (u.socio_name ?? "—") : u.role === "PROVEEDOR" ? (u.proveedor_name ?? "—") : (u.agentes ?? []).map((a: any) => a.name).join(", ")}
@@ -640,7 +640,7 @@ export default function Usuarios() {
                   ) : u.role === "PROVEEDOR" ? (
                     <span className="badge neutral">Proveedor</span>
                   ) : (
-                    <select value={u.role} onChange={(e) => cambiarRole(u, e.target.value as any)} style={{ fontSize: 12.5 }}>
+                    <select className="text-sm" value={u.role} onChange={(e) => cambiarRole(u, e.target.value as any)}>
                       <option value="AGENT">Agente</option>
                       <option value="SUPERVISOR">Supervisor</option>
                       <option value="ADMIN">Admin</option>
@@ -655,7 +655,7 @@ export default function Usuarios() {
                       <small>{({ ADMIN: "admin", SUPERVISOR: "supervisor", AGENT: "agente" } as Record<string, string>)[u.creador_role] ?? ""}</small>
                     </span>
                   ) : (
-                    <span className="muted" style={{ fontSize: 12 }}>—</span>
+                    <span className="muted text-xs">—</span>
                   )}
                 </td>
                 <td style={{ whiteSpace: "nowrap" }}>{u.last_login_at ? dateTime(u.last_login_at) : <span className="muted">Nunca entró</span>}</td>
@@ -778,7 +778,7 @@ function NuevoUsuario({
     <div className="panel">
       <h3>Nuevo usuario de acceso</h3>
       {preseleccionado && (
-        <div className="muted" style={{ marginBottom: 10 }}>
+        <div className="muted mb-3">
           {preseleccionado.agentName ?? "Agente"} precargado como cuenta principal — completá usuario y contraseña para darle acceso al portal.
         </div>
       )}
@@ -826,7 +826,7 @@ function NuevoUsuario({
           </>
         )}
         {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-        <button className="btn" disabled={loading} style={{ marginTop: 10 }}>{loading ? "Creando..." : "Crear usuario"}</button>
+        <button className="btn mt-3" disabled={loading}>{loading ? "Creando..." : "Crear usuario"}</button>
       </form>
     </div>
   );
@@ -950,7 +950,7 @@ function EditarUsuario({
         </>
       )}
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <button className="btn" disabled={loading} style={{ marginTop: 10 }}>{loading ? "Guardando..." : "Guardar cambios"}</button>
+      <button className="btn mt-3" disabled={loading}>{loading ? "Guardando..." : "Guardar cambios"}</button>
       {usuario.role === "SUPERVISOR" && (
         <PanelSupervisor usuario={usuario} agentes={agentes} supervisoresData={supervisoresData} />
       )}
@@ -979,7 +979,7 @@ function HistorialUsuario({ usuario }: { usuario: any }) {
   const rol = (r: string) => ({ ADMIN: "admin", SUPERVISOR: "supervisor", AGENT: "agente", SUBAGENTE: "subagente" } as Record<string, string>)[r] ?? "";
   return (
     <div className="us-hist">
-      <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>
+      <div className="muted text-sm mb-3">
         {usuario.creador_nombre ? `Lo creó ${usuario.creador_nombre} (${rol(usuario.creador_role)}). Si se desactiva ${usuario.creador_nombre}, este usuario tampoco puede entrar.` : "No hay dato de quién lo creó (usuario anterior al 10/11/2026)."}
       </div>
       {eventos.length === 0 && <div className="muted">Todavía no hay movimientos registrados (se anotan desde el 10/11/2026).</div>}

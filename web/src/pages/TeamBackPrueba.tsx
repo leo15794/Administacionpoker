@@ -86,20 +86,20 @@ export default function TeamBackPruebaTab() {
 
   return (
     <div>
-      <div style={{ marginBottom: 14 }}>
+      <div className="mb-4">
         <Aviso tipo="info">
           Jugadores de prueba para mostrar cómo funciona el portal: cargás el rake de cada semana a mano y se liquida igual que a un jugador real. No suman en totales, ganancias, historial de pagos ni avisos, y pagar acá no mueve la Wallet.
         </Aviso>
       </div>
 
-      {msg && <div className={msg.ok ? "success" : "error"} style={{ marginBottom: 12 }}>{msg.text}</div>}
+      {msg && <div className={`${msg.ok ? "success" : "error"} mb-3`}>{msg.text}</div>}
 
-      <div className="wm-card wm-tabla" style={{ marginBottom: 14 }}>
-        <h3 style={{ marginTop: 0 }}>Jugadores de prueba</h3>
+      <div className="wm-card wm-tabla mb-4">
+        <h3 className="mt-0">Jugadores de prueba</h3>
         {data.jugadores.length === 0 ? (
-          <div className="muted" style={{ marginBottom: 12 }}>Todavía no hay ninguno. Creá uno con usuario y contraseña para poder entrar al portal como jugador.</div>
+          <div className="muted mb-3">Todavía no hay ninguno. Creá uno con usuario y contraseña para poder entrar al portal como jugador.</div>
         ) : (
-          <div className="tablewrap" style={{ marginBottom: 14 }}>
+          <div className="tablewrap mb-4">
             <table>
               <thead>
                 <tr><th>Jugador</th><th>Usuario</th><th>Referido de</th><th></th></tr>
@@ -110,7 +110,7 @@ export default function TeamBackPruebaTab() {
                     <td><b>{j.name}</b></td>
                     <td>{j.username ?? <span className="muted">sin login</span>}</td>
                     <td>{j.referido_por_id ? nombreDe(j.referido_por_id) : <span className="muted">—</span>}</td>
-                    <td style={{ textAlign: "right" }}>
+                    <td className="text-right">
                       {!j.referido_por_id && (
                         <button
                           className="btn secondary small"
@@ -131,20 +131,20 @@ export default function TeamBackPruebaTab() {
             </table>
           </div>
         )}
-        <form onSubmit={crear} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, alignItems: "end" }}>
-          <div className="field" style={{ margin: 0 }}>
+        <form className="gap-3" onSubmit={crear} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", alignItems: "end" }}>
+          <div className="field m-0">
             <label>Nombre</label>
             <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Jugador Demo" />
           </div>
-          <div className="field" style={{ margin: 0 }}>
+          <div className="field m-0">
             <label>Usuario (para entrar)</label>
             <input value={usuario} onChange={(e) => setUsuario(e.target.value)} placeholder="Opcional en referidos" autoComplete="off" />
           </div>
-          <div className="field" style={{ margin: 0 }}>
+          <div className="field m-0">
             <label>Contraseña</label>
             <input value={clave} onChange={(e) => setClave(e.target.value)} placeholder="Mínimo 6" autoComplete="new-password" />
           </div>
-          <div className="field" style={{ margin: 0 }}>
+          <div className="field m-0">
             <label>Referido de</label>
             <select value={referidoPor} onChange={(e) => setReferidoPor(e.target.value)}>
               <option value="">— Ninguno (titular) —</option>
@@ -155,37 +155,37 @@ export default function TeamBackPruebaTab() {
         </form>
       </div>
 
-      <div className="wm-card wm-tabla" style={{ marginBottom: 14 }}>
-        <h3 style={{ marginTop: 0 }}>Cargar un cierre a mano</h3>
+      <div className="wm-card wm-tabla mb-4">
+        <h3 className="mt-0">Cargar un cierre a mano</h3>
         {data.jugadores.length === 0 ? (
           <div className="muted">Primero creá un jugador de prueba.</div>
         ) : (
-          <form onSubmit={cargarCierre} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, alignItems: "end" }}>
-            <div className="field" style={{ margin: 0 }}>
+          <form className="gap-3" onSubmit={cargarCierre} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", alignItems: "end" }}>
+            <div className="field m-0">
               <label>Jugador</label>
               <select value={jugadorId} onChange={(e) => setJugadorId(e.target.value)}>
                 <option value="">Elegir...</option>
                 {data.jugadores.map((j) => <option key={j.id} value={j.id}>{j.name}</option>)}
               </select>
             </div>
-            <div className="field" style={{ margin: 0 }}>
+            <div className="field m-0">
               <label>Semana (lunes)</label>
               <input type="date" value={semana} onChange={(e) => setSemana(e.target.value)} />
             </div>
-            <div className="field" style={{ margin: 0 }}>
+            <div className="field m-0">
               <label>Rake de la semana (USD)</label>
               <input value={rake} onChange={(e) => setRake(e.target.value)} inputMode="decimal" placeholder="0,00" />
             </div>
             <button className="btn" disabled={ocupado}>Cargar y calcular</button>
           </form>
         )}
-        <div className="saldo-sub" style={{ marginTop: 10 }}>
+        <div className="saldo-sub mt-3">
           Cargá el rake del titular y de sus referidos de la misma semana para ver también la comisión por referidos. Si cargás de nuevo el mismo jugador y semana, se corrige.
         </div>
       </div>
 
       <div className="wm-card wm-tabla">
-        <h3 style={{ marginTop: 0 }}>Cierres cargados</h3>
+        <h3 className="mt-0">Cierres cargados</h3>
         {data.semanas.length === 0 ? (
           <div className="muted">Todavía no hay cierres de prueba.</div>
         ) : (
@@ -206,7 +206,7 @@ export default function TeamBackPruebaTab() {
                     <td className="num">{s.liquidacion_id ? usd(Number(s.comision_3pct_acreditada)) : "—"}</td>
                     <td className="num"><b>{s.liquidacion_id ? usd(Number(s.total_acreditado)) : "—"}</b></td>
                     <td>{!s.liquidacion_id ? <span className="muted">sin liquidar</span> : s.pagado ? <span className="pill">Pagada · {s.medio_pago === "USDT" ? "USDT" : "Fichas"}</span> : <span className="muted">Pendiente</span>}</td>
-                    <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                    <td className="text-right" style={{ whiteSpace: "nowrap" }}>
                       {s.liquidacion_id && !s.pagado && (
                         <>
                           <button className="btn secondary small" disabled={ocupado} onClick={() => accion(() => api.teamback.marcarLiquidacionPagada(s.liquidacion_id, "USDT"), "Marcada como pagada en USDT (no mueve la Wallet).")}>Pagar USDT</button>{" "}
@@ -226,7 +226,7 @@ export default function TeamBackPruebaTab() {
         )}
       </div>
 
-      <div style={{ marginTop: 14 }}>
+      <div className="mt-4">
         <Aviso tipo="info">
           Para ver el portal como lo ve el jugador, abrí <b>/teamback</b> en otra ventana (o en modo incógnito) e ingresá con el usuario y la contraseña de prueba. Los avisos masivos y los pagos reales ignoran estas cuentas.
         </Aviso>

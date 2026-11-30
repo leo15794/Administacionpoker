@@ -99,23 +99,12 @@ function CampoContrasena(props: React.InputHTMLAttributes<HTMLInputElement>) {
   const [visible, setVisible] = useState(false);
   return (
     <div style={{ position: "relative" }}>
-      <input {...props} type={visible ? "text" : "password"} style={{ paddingRight: 36, width: "100%", boxSizing: "border-box" }} />
-      <button
+      <input className="pr-10" {...props} type={visible ? "text" : "password"} style={{ width: "100%", boxSizing: "border-box" }} />
+      <button className="cursor-pointer p-1 text-lg"
         type="button"
         onClick={() => setVisible((v) => !v)}
         title={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
-        style={{
-          position: "absolute",
-          right: 6,
-          top: "50%",
-          transform: "translateY(-50%)",
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          padding: 4,
-          fontSize: 15,
-          lineHeight: 1,
-        }}
+        style={{ position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", lineHeight: 1 }}
       >
         {visible ? "🙈" : "👁"}
       </button>
@@ -477,7 +466,7 @@ function TeamBackAdmin({ session, onLogout }: { session: TbSession; onLogout: ()
             {masAbierto && (
               <div className="tn-dd">
                 {TB_NAV.filter((i) => !TB_TOP_PRINCIPALES.includes(i.key)).map((item) => (
-                  <button key={item.key} type="button" className={`tn-item ${tab === item.key ? "active" : ""}`} style={{ width: "100%", border: 0, background: "transparent", font: "inherit", textAlign: "left", cursor: "pointer" }} onClick={() => { setTab(item.key); setMasAbierto(false); }}>
+                  <button key={item.key} type="button" className={`tn-item ${tab === item.key ? "active" : ""} cursor-pointer`} style={{ width: "100%", border: 0, background: "transparent", font: "inherit", textAlign: "left" }} onClick={() => { setTab(item.key); setMasAbierto(false); }}>
                     {TB_ICONO_POKER[item.key] ?? tbIcon[item.icon]} {item.label}
                   </button>
                 ))}
@@ -508,7 +497,7 @@ function TeamBackAdmin({ session, onLogout }: { session: TbSession; onLogout: ()
           <div className="brand-mark brand-mark-drag" onPointerDown={empezarArrastre} title="Arrastrá hasta el borde de arriba para mover el menú">T</div>
           <div className="brand-info">
             <h1>TeamBack</h1>
-            <div className="sub" style={{ marginBottom: 0, paddingLeft: 0 }}>Affiliates</div>
+            <div className="sub mb-0 pl-0">Affiliates</div>
           </div>
           <button
             className="sidebar-toggle"
@@ -539,22 +528,22 @@ function TeamBackAdmin({ session, onLogout }: { session: TbSession; onLogout: ()
             ))}
           </div>
           <button
-            className="nav-link"
+            className="nav-link mt-2 pt-4"
             onClick={toggleTheme}
             title={theme === "dark" ? "Modo día" : "Modo noche"}
-            style={{ borderTop: "1px solid var(--border)", borderLeft: "none", borderRight: "none", borderBottom: "none", marginTop: 8, paddingTop: 14 }}
+            style={{ borderTop: "1px solid var(--border)", borderLeft: "none", borderRight: "none", borderBottom: "none" }}
           >
             {theme === "dark" ? tbIcon.sun : tbIcon.moon} {theme === "dark" ? "Modo día" : "Modo noche"}
           </button>
         </nav>
 
         <div className="sidebar-footer">
-          <div className="muted tb-sess-name" style={{ fontSize: 12, marginBottom: 8, paddingLeft: 4 }}>{session.name}</div>
+          <div className="muted tb-sess-name text-xs mb-2 pl-1">{session.name}</div>
           <button
-            className="btn secondary sidebar-salir"
+            className="btn secondary sidebar-salir flex items-center gap-2"
             onClick={onLogout}
             title="Cerrar sesión"
-            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+            style={{ width: "100%", justifyContent: "center" }}
           >
             {tbIcon.logout} Cerrar sesión
           </button>
@@ -591,7 +580,7 @@ function TeamBackAdmin({ session, onLogout }: { session: TbSession; onLogout: ()
                   {g.keys.map((key) => {
                     const item = TB_NAV.find((i) => i.key === key)!;
                     return (
-                      <button key={key} type="button" className={`mas-k ${tab === key ? "active" : ""}`} style={{ background: "none", border: 0, fontFamily: "inherit", cursor: "pointer", padding: 0 }} onClick={() => { setTab(key); setHojaAbierta(false); }}>
+                      <button key={key} type="button" className={`mas-k ${tab === key ? "active" : ""} cursor-pointer p-0`} style={{ background: "none", border: 0, fontFamily: "inherit" }} onClick={() => { setTab(key); setHojaAbierta(false); }}>
                         <i>{TB_ICONO_POKER[key] ?? tbIcon[item.icon]}</i>
                         <span>{item.label}</span>
                       </button>
@@ -613,7 +602,7 @@ function TeamBackAdmin({ session, onLogout }: { session: TbSession; onLogout: ()
           <div>
             <h2>{tabActual?.label}</h2>
             {tab !== "resumen" && (
-              <div className="muted" style={{ fontSize: 13 }}>
+              <div className="muted text-sm">
                 Programa de rakeback + referidos directo al jugador — Suprema Poker. Sección aparte, no toca nada del resto del sistema.
               </div>
             )}
@@ -713,7 +702,7 @@ function InstallAppBanner() {
       </div>
       {showIosHelp && (
         <Modal title="Para instalar en iPhone" onClose={() => setShowIosHelp(false)}>
-          <ol style={{ paddingLeft: 18, lineHeight: 1.9, fontSize: 14, margin: 0 }}>
+          <ol className="pl-5 text-md m-0" style={{ lineHeight: 1.9 }}>
             <li>Tocá el botón <strong>Compartir</strong> (el ícono con la flecha hacia arriba, en la barra de abajo de Safari)</li>
             <li>Elegí <strong>"Agregar a inicio"</strong></li>
             <li>Tocá <strong>"Agregar"</strong> arriba a la derecha</li>
@@ -892,7 +881,7 @@ function TeamBackPortalJugador({ session, onLogout }: { session: TbSession; onLo
             <div className="kpi-card">
               <div className="label">Escalón actual</div>
               <div className="value">{pctTxt(historial[0].rakeback_pct)}</div>
-              <div className="muted" style={{ fontSize: 11.5, marginTop: 4 }}>{referidosActivosUltimaSemana} referido{referidosActivosUltimaSemana === 1 ? "" : "s"} activo{referidosActivosUltimaSemana === 1 ? "" : "s"}</div>
+              <div className="muted text-xs mt-1">{referidosActivosUltimaSemana} referido{referidosActivosUltimaSemana === 1 ? "" : "s"} activo{referidosActivosUltimaSemana === 1 ? "" : "s"}</div>
             </div>
           </div>
           {escalonSiguiente ? (
@@ -911,7 +900,7 @@ function TeamBackPortalJugador({ session, onLogout }: { session: TbSession; onLo
                 <b>{usd(escalonSiguiente.rake)} de US$ {escalonSiguiente.rakeMeta.toLocaleString("es-AR")}</b>
               </div>
               <div className="tb-bar"><i style={{ width: `${Math.min(100, (escalonSiguiente.rake / escalonSiguiente.rakeMeta) * 100)}%` }} /></div>
-              <div className="liq-sub" style={{ marginTop: 8 }}>
+              <div className="liq-sub mt-2">
                 Según tu última semana liquidada ({diaMes(historial[0].week_start)} al {diaMes(historial[0].week_end)}). Alcanza con cumplir uno de los dos.
               </div>
             </div>
@@ -982,7 +971,7 @@ function TeamBackPortalJugador({ session, onLogout }: { session: TbSession; onLo
             );
           })}
           {historial.length === 0 && (
-            <div className="muted" style={{ padding: "4px 2px" }}>Todavía no tenés ninguna liquidación calculada.</div>
+            <div className="muted py-1 px-05">Todavía no tenés ninguna liquidación calculada.</div>
           )}
         </div>
       ) : (
@@ -1013,7 +1002,7 @@ function TeamBackPortalJugador({ session, onLogout }: { session: TbSession; onLo
                       <td className="num">{l.referidos_activos_count}</td>
                       <td className="num">
                         {pct(l.rakeback_pct)}{" "}
-                        <span className="muted" style={{ fontSize: 11 }}>
+                        <span className="muted text-2xs">
                           ({l.tier_alcanzado_por === "BASE" ? "base" : l.tier_alcanzado_por === "VOLUMEN" ? "volumen" : "referidos"})
                         </span>
                       </td>
@@ -1021,7 +1010,7 @@ function TeamBackPortalJugador({ session, onLogout }: { session: TbSession; onLo
                       <td className="num">
                         {usd(l.comision_3pct_acreditada)}
                         {l.comision_3pct_pausada && (
-                          <span className="badge neg" style={{ marginLeft: 6, fontSize: 10 }} title="No tuviste actividad propia en la ventana de semanas configurada -- comisión pausada esta semana.">
+                          <span className="badge neg ml-2 text-3xs" title="No tuviste actividad propia en la ventana de semanas configurada -- comisión pausada esta semana.">
                             pausada
                           </span>
                         )}
@@ -1468,7 +1457,7 @@ Esto borra la liquidación calculada Y el rake importado de esa semana. No se pu
         {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
 
         {sinConfigurar.length > 0 && (
-          <div className="error" style={{ marginBottom: 12 }}>
+          <div className="error mb-3">
             {sinConfigurar.length} jugador(es) con rake esta semana pero SIN % configurado todavía -- no se les calculó liquidación. Andá a "Jugadores / árbol" y cargales su % primero, después volvé a calcular esta semana:
             <ul>
               {sinConfigurar.map((s) => (
@@ -1583,12 +1572,12 @@ Esto borra la liquidación calculada Y el rake importado de esa semana. No se pu
                 <div className="liq-card-actions">
                   {!f.pagado && (
                     <>
-                      <button className="btn small" style={{ flex: 1 }} onClick={() => setPagando(f)}>
+                      <button className="btn small flex-1" onClick={() => setPagando(f)}>
                         Pagar
                       </button>
                       <button
-                        className="btn secondary small"
-                        style={{ flex: 1 }}
+                        className="btn secondary small flex-1"
+                       
                         onClick={() => setIndividual({ player_name: f.player_name, weekStart: String(f.week_start).slice(0, 10), playerId: f.player_id })}
                       >
                         Ver liquidación
@@ -1664,9 +1653,9 @@ function FormPagarLiquidacion({ liquidacion, onPagado }: { liquidacion: any; onP
 
   return (
     <div>
-      <div style={{ marginBottom: 12 }}>
+      <div className="mb-3">
         Monto a pagar: <strong>{usd(Number(liquidacion.total_acreditado) - Number(liquidacion.compensado ?? 0))}</strong>
-        {Number(liquidacion.compensado) > 0 && <span className="muted" style={{ fontSize: 12 }}> (de {usd(liquidacion.total_acreditado)}: {usd(liquidacion.compensado)} ya se compensaron contra la deuda)</span>}
+        {Number(liquidacion.compensado) > 0 && <span className="muted text-xs"> (de {usd(liquidacion.total_acreditado)}: {usd(liquidacion.compensado)} ya se compensaron contra la deuda)</span>}
       </div>
       <div className="field">
         <label>Medio de pago</label>
@@ -1675,21 +1664,21 @@ function FormPagarLiquidacion({ liquidacion, onPagado }: { liquidacion: any; onP
           <option value="FICHAS">Fichas</option>
         </select>
       </div>
-      <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+      <div className="muted text-xs mt-2">
         {medioPago === "USDT"
           ? `Se va a registrar un egreso de ${usd(Number(liquidacion.total_acreditado) - Number(liquidacion.compensado ?? 0))} en la Wallet del sistema principal.`
           : "Pago en fichas del club -- no mueve la Wallet."}
       </div>
-      <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, fontSize: 13 }}>
+      <label className="flex items-center gap-2 mt-3 text-sm">
         <input type="checkbox" checked={avisar} onChange={(e) => setAvisar(e.target.checked)} style={{ width: "auto" }} />
         Avisarle al jugador que se le pagó
       </label>
       {msg && (
-        <div className={msg.ok ? "success" : "error"} style={{ marginTop: 10 }}>
+        <div className={`${msg.ok ? "success" : "error"} mt-3`}>
           {msg.text}
         </div>
       )}
-      <div style={{ marginTop: 14 }}>
+      <div className="mt-4">
         <button className="btn" disabled={loading} onClick={confirmar}>
           {loading ? "Confirmando..." : "Confirmar pago"}
         </button>
@@ -1753,7 +1742,7 @@ function GananciaSemanalTab() {
         </WmSaldoCard>
       )}
       <div className="wm-card wm-tabla">
-      <div className="muted" style={{ marginBottom: 12, fontSize: 13 }}>
+      <div className="muted mb-3 text-sm">
         Ganancia = (rake propio total de la semana × 80%) − total liquidado a los jugadores esa
         semana (rakeback + comisiones). Solo aparecen semanas que ya tienen liquidación calculada
         (pestaña Liquidaciones o el botón de Importar semana). El pago se marca desde Liquidaciones.
@@ -1940,12 +1929,12 @@ function AvisosTab() {
 
   return (
     <div className="wm-card wm-tabla">
-      <div className="muted" style={{ marginBottom: 12, fontSize: 13 }}>
+      <div className="muted mb-3 text-sm">
         Mandá un aviso libre -- novedades, torneos, lo que necesites avisar. Le llega como
         notificación a quien la activó en su celular/navegador; los demás lo ven en la bandeja de su portal.
       </div>
 
-      <div className="form-grid" style={{ marginBottom: 12 }}>
+      <div className="form-grid mb-3">
         <div className="field">
           <label>Para</label>
           <select value={destino} onChange={(e) => setDestino(e.target.value)}>
@@ -1966,20 +1955,20 @@ function AvisosTab() {
         <div className="field" style={{ gridColumn: "1 / -1" }}>
           <label>Imagen (opcional)</label>
           <input key={fileKey} type="file" accept="image/*" disabled={subiendoImagen} onChange={onArchivoSeleccionado} />
-          {subiendoImagen && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>Subiendo...</div>}
+          {subiendoImagen && <div className="muted text-xs mt-1">Subiendo...</div>}
           {imagenUrl && !subiendoImagen && (
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
+            <div className="flex items-center gap-2 mt-2">
               <img src={imagenUrl} alt="" style={{ height: 48, borderRadius: 4, border: "1px solid var(--border)" }} />
               <button className="btn secondary small" type="button" onClick={quitarImagen}>Quitar</button>
             </div>
           )}
-          <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+          <div className="muted text-xs mt-1">
             O si ya está subida en otro lado, pegá el link directamente:{" "}
-            <input
+            <input className="mt-1"
               value={imagenUrl}
               onChange={(e) => setImagenUrl(e.target.value)}
               placeholder="https://..."
-              style={{ marginTop: 4 }}
+             
             />
           </div>
         </div>
@@ -1991,7 +1980,7 @@ function AvisosTab() {
       </div>
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
 
-      <h3 style={{ marginTop: 24, marginBottom: 8, fontSize: 15 }}>Últimos avisos mandados</h3>
+      <h3 className="mt-6 mb-2 text-lg">Últimos avisos mandados</h3>
       <table>
         <thead>
           <tr>
@@ -2013,7 +2002,7 @@ function AvisosTab() {
               <td className="num">
                 {/* Los avisos anteriores al 30/10/2026 no guardaron el detalle por persona: solo dispositivos. */}
                 {h.personas > 0 ? `${h.recibieron} de ${h.personas}` : `${h.enviado_a} disp.`}
-                {h.sin_recibir?.length > 0 && <div className="muted" style={{ fontSize: 11 }}>Sin recibir: {h.sin_recibir.join(", ")}</div>}
+                {h.sin_recibir?.length > 0 && <div className="muted text-2xs">Sin recibir: {h.sin_recibir.join(", ")}</div>}
               </td>
               <td>
                 <button className="btn secondary small" disabled={borrandoId === h.id} onClick={() => borrarAviso(h.id)} title="Borrar este aviso del historial">
@@ -2100,7 +2089,7 @@ function HistorialPagosTab() {
 
   return (
     <div className="wm">
-      {msg && <div className="error" style={{ marginBottom: 12 }}>{msg.text}</div>}
+      {msg && <div className="error mb-3">{msg.text}</div>}
 
       {totales && (
         <WmSaldoCard
@@ -2174,7 +2163,7 @@ function HistorialPagosTab() {
                 <span className="ds">{f.paid_at ? dateShort(f.paid_at) : "—"}</span>
               </div>
             ))}
-            {visibles.length === 0 && <div className="muted" style={{ padding: "16px 8px" }}>No hay pagos que coincidan con estos filtros.</div>}
+            {visibles.length === 0 && <div className="muted py-4 px-2">No hay pagos que coincidan con estos filtros.</div>}
             <div className="wm-pie">
               <div className="wm-tot">
                 <span>Total liquidado de lo filtrado <b className="in">{usd(totalVisible)}</b></span>
@@ -2248,7 +2237,7 @@ function BloqueLiquidacionCopiable({
     <div>
       {!soloReferidos && (
         <>
-          <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", fontSize: 14, lineHeight: 1.7 }}>{texto}</pre>
+          <pre className="text-md lh-relaxed" style={{ whiteSpace: "pre-wrap", fontFamily: "inherit" }}>{texto}</pre>
           <button
             className="btn secondary small"
             onClick={() => {
@@ -2261,12 +2250,12 @@ function BloqueLiquidacionCopiable({
       )}
 
       {referidos && referidos.length === 0 && soloReferidos && (
-        <div className="muted" style={{ fontSize: 13 }}>No tenés referidos activos esta semana.</div>
+        <div className="muted text-sm">No tenés referidos activos esta semana.</div>
       )}
 
       {referidos && referidos.length > 0 && (
         <div style={{ marginTop: soloReferidos ? 0 : 16 }}>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
+          <div className="muted text-xs mb-2">
             Desglose por referido -- qué generó cada uno esta semana.
           </div>
           {isMobile ? (
@@ -2413,7 +2402,7 @@ Sale de las listas, del import y del cálculo semanal, y no puede entrar más al
           )}
         </td>
         <td>{j.active ? <span className="badge pos">Activo</span> : <span className="badge neg">Inactivo</span>}</td>
-        <td style={{ display: "flex", gap: 6 }}>
+        <td className="flex gap-2">
           <button className="btn secondary small" onClick={() => setNuevo(j)}>
             Editar
           </button>
@@ -2452,10 +2441,10 @@ Sale de las listas, del import y del cálculo semanal, y no puede entrar más al
             <button type="button" className="btn small" onClick={() => setNuevo({})}>+ Nuevo jugador</button>
           </div>
         </div>
-        <div className="muted" style={{ marginBottom: 8, fontSize: 12.5 }}>
+        <div className="muted mb-2 text-sm">
           Cada jugador tiene su propio % de rakeback, escalones y comisión -- no hay un % general para todos. Un jugador marcado "Sin % configurar" no se liquida hasta que le cargues el suyo (botón "% Configurar").
         </div>
-        {msg && <div className={msg.ok ? "success" : "error"} style={{ marginBottom: 8 }}>{msg.text}</div>}
+        {msg && <div className={`${msg.ok ? "success" : "error"} mb-2`}>{msg.text}</div>}
         <WmTabs
           actual={tabJug}
           onChange={setTabJug}
@@ -2685,13 +2674,13 @@ function FormConfigJugador({ jugador, onSaved }: { jugador: any; onSaved: () => 
   return (
     <div>
       {!yaTeniaConfig && (
-        <div className="muted" style={{ marginBottom: 12, fontSize: 13 }}>
+        <div className="muted mb-3 text-sm">
           {jugador.name} todavía no tiene su propio % cargado -- estos valores son los de la
           plantilla general (pestaña Configuración), como punto de partida. Ajustalos si
           corresponde y guardá para que queden activos para este jugador.
         </div>
       )}
-      <div className="muted" style={{ marginBottom: 12, fontSize: 13 }}>
+      <div className="muted mb-3 text-sm">
         Los porcentajes van de 0 a 1 (ej. 0.60 = 60%). Cambiar esto NO recalcula liquidaciones ya guardadas -- cada una queda con el % vigente al momento en que se calculó.
       </div>
       <div className="form-grid">
@@ -2715,8 +2704,8 @@ function FormConfigJugador({ jugador, onSaved }: { jugador: any; onSaved: () => 
       {msg && <div className="error">{msg.text}</div>}
 
       {preview && (
-        <div className="panel" style={{ background: "var(--panel-2)", marginBottom: 14 }}>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+        <div className="panel mb-4" style={{ background: "var(--panel-2)" }}>
+          <div className="muted text-xs mb-2">
             Simulación con semana {dateShort(preview.weekStart)} - {dateShort(preview.weekEnd)} (la última importada) -- no se guardó nada todavía.
           </div>
           <div className="kpi-sub-grid">
@@ -2736,7 +2725,7 @@ function FormConfigJugador({ jugador, onSaved }: { jugador: any; onSaved: () => 
         </div>
       )}
 
-      <div style={{ display: "flex", gap: 8 }}>
+      <div className="flex gap-2">
         <button className="btn" disabled={loading} onClick={guardar}>
           {loading ? "Guardando..." : "Guardar"}
         </button>
@@ -2877,7 +2866,7 @@ function ImportTab() {
 
   return (
     <div className="panel">
-      <div className="form-grid" style={{ marginBottom: 12 }}>
+      <div className="form-grid mb-3">
         <div className="field">
           <label>Archivo de Suprema (.xlsx)</label>
           <input type="file" accept=".xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
@@ -2892,7 +2881,7 @@ function ImportTab() {
 
       {preview && (
         <>
-          <div className="form-grid" style={{ marginBottom: 12 }}>
+          <div className="form-grid mb-3">
             <div className="field">
               <label>Inicio de semana</label>
               <input type="date" value={weekStart} onChange={(e) => setWeekStart(e.target.value)} />
@@ -2909,8 +2898,8 @@ function ImportTab() {
           </div>
 
           {preview.desconocidos.length > 0 && (
-            <div className="panel" style={{ marginBottom: 12, background: "var(--panel-2, transparent)" }}>
-              <div className="error" style={{ marginBottom: 10 }}>
+            <div className="panel mb-3" style={{ background: "var(--panel-2, transparent)" }}>
+              <div className="error mb-3">
                 {preview.desconocidos.length} jugador(es) del archivo NO están dados de alta todavía -- dalos de alta acá mismo (con quién lo refirió, si corresponde) para que se sumen a la importación:
               </div>
               <table>
@@ -2961,8 +2950,8 @@ function ImportTab() {
               ))}
             </tbody>
           </table>
-          <div className="muted" style={{ marginTop: 8, fontSize: 12 }}>
-            <button className="btn secondary small" onClick={seleccionarTodos} style={{ marginRight: 6 }}>Seleccionar todos</button>
+          <div className="muted mt-2 text-xs">
+            <button className="btn secondary small mr-2" onClick={seleccionarTodos}>Seleccionar todos</button>
             <button className="btn secondary small" onClick={destildarTodos}>Destildar todos</button>
           </div>
         </>
@@ -2972,9 +2961,9 @@ function ImportTab() {
           va al final del panel, no arriba, para que el flujo se lea de arriba a abajo: elegir
           archivo -> revisar/seleccionar jugadores -> importar -> liquidar. */}
       {semanaImportada && !preview && (
-        <div className="panel" style={{ marginTop: 12 }}>
+        <div className="panel mt-3">
           <div className="topbar" style={{ marginBottom: resultadoLiquidacion ? 10 : 0 }}>
-            <div className="muted" style={{ fontSize: 13 }}>
+            <div className="muted text-sm">
               Semana del {dateShort(semanaImportada.weekStart)} al {dateShort(semanaImportada.weekEnd)} importada. Ahora podés calcular (o recalcular) la liquidación de esa semana:
             </div>
             <button className="btn" disabled={calculando} onClick={calcularLiquidacionDeSemanaImportada}>
@@ -3063,7 +3052,7 @@ function ConfigTab() {
 
   return (
     <div className="panel">
-      <div className="muted" style={{ marginBottom: 12, fontSize: 13 }}>
+      <div className="muted mb-3 text-sm">
         (25/09/2026) Esto YA NO es el % que se le aplica a todos los jugadores -- cada jugador
         tiene el suyo propio (ver "Jugadores / árbol" → "% Configurar"). Esto es solo la
         PLANTILLA: los valores con los que arranca precargado el formulario cuando configurás a
@@ -3163,7 +3152,7 @@ function UsuariosTab() {
           <button type="button" className="btn small" onClick={() => setNuevo(true)}>+ Nuevo usuario</button>
         </div>
       </div>
-      <div className="muted" style={{ marginBottom: 10, fontSize: 13 }}>
+      <div className="muted mb-3 text-sm">
         Login propio de esta sección -- no tiene nada que ver con "Usuarios y permisos" del resto del sistema. Un ADMIN controla todo; un PLAYER solo ve su propia liquidación (un jugador puede tener a lo sumo un login).
       </div>
       <WmTabs
@@ -3309,7 +3298,7 @@ function FormUsuario({ jugadores, onSaved }: { jugadores: any[]; onSaved: () => 
           <label>Usuario</label>
           <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" name="tb-nuevo-usuario" />
           {role === "PLAYER" && (
-            <div className="muted" style={{ fontSize: 11.5, marginTop: 4 }}>
+            <div className="muted text-xs mt-1">
               Se arma solo a partir del nombre del jugador -- cambialo acá si ya está en uso.
             </div>
           )}
