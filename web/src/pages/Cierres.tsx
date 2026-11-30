@@ -228,7 +228,7 @@ export default function Cierres() {
   // ese cambio — el resto queda en NULL. La cantidad de jugadores va en la fila, no acá.
   const tieneDesglose = (c: any) => c.ring_game != null || c.mtt != null || c.sng != null || c.spin != null;
   const desgloseCierre = (c: any) => (
-    <div style={{ display: "flex", gap: 24, padding: "4px 0", flexWrap: "wrap" }}>
+    <div className="flex gap-6 py-1 px-0 flex-wrap">
       <span>Jugadores: <strong>{c.jugadores ?? "-"}</strong></span>
       <span>Ring Game: <strong>{c.ring_game != null ? usd(c.ring_game) : "-"}</strong></span>
       <span>MTT: <strong>{c.mtt != null ? usd(c.mtt) : "-"}</strong></span>
@@ -239,17 +239,17 @@ export default function Cierres() {
   // "Extra" junta revertido, manual, regla, rodeo y jugadores en una sola celda (en blanco si no hay nada).
   const extraCierre = (c: any) => (
     <>
-      {c.status === "REVERTIDO" && <span className="badge neg" style={{ marginRight: 6 }}>Revertido</span>}
+      {c.status === "REVERTIDO" && <span className="badge neg mr-2">Revertido</span>}
       {c.is_manual && (
-        <span className="badge neutral" style={{ marginRight: 6 }} title="Carga manual de rakeback pendiente histórico -- no es un cierre real, no mueve stock ni ledger (ver Rakeback pendiente).">
+        <span className="badge neutral mr-2" title="Carga manual de rakeback pendiente histórico -- no es un cierre real, no mueve stock ni ledger (ver Rakeback pendiente).">
           Manual
         </span>
       )}
-      {c.rule_applied && <span className="badge neutral" style={{ marginRight: 6 }}>{c.rule_applied}</span>}
-      {c.rodeo != null && Number(c.rodeo) !== 0 && <span className="muted" style={{ marginRight: 6 }}>Rodeo {usd(c.rodeo)}</span>}
+      {c.rule_applied && <span className="badge neutral mr-2">{c.rule_applied}</span>}
+      {c.rodeo != null && Number(c.rodeo) !== 0 && <span className="muted mr-2">Rodeo {usd(c.rodeo)}</span>}
       {c.jugadores != null && <span className="muted">{c.jugadores} jugador{Number(c.jugadores) === 1 ? "" : "es"}</span>}
       {c.rule_applied === "BANCADO" && (
-        <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+        <div className="muted text-2xs mt-1">
           Ganancia DigiPlayers: {usd(c.bancado_digiplayers_share)}
           {Number(c.bancado_debt_after) > 0 && <> · Memoria: {usd(c.bancado_debt_before)} → {usd(c.bancado_debt_after)}</>}
         </div>
@@ -285,7 +285,7 @@ export default function Cierres() {
             ]}
           />
         </div>
-        <div style={{ display: "flex", gap: 10 }}>
+        <div className="flex gap-3">
           <button className="btn secondary" onClick={() => setShowImport((v) => !v)}>{showImport ? "Cerrar importador" : "Importar archivo"}</button>
           <button className="btn" onClick={() => setShowForm((v) => !v)}>{showForm ? "Cerrar formulario" : "+ Aplicar cierre"}</button>
         </div>
@@ -322,8 +322,8 @@ export default function Cierres() {
           >
             <WmConteos
               items={[
-                { etiqueta: "RAKE", valor: <>{usd(totRake)}<span className="muted" style={{ display: "block", fontSize: 12, fontWeight: 400 }}>rakeback {usd(totRakeback)}</span></> },
-                { etiqueta: "RESULTADO DE MESAS", valor: <>{montoTxt(totResultado)}<span className="muted" style={{ display: "block", fontSize: 12, fontWeight: 400 }}>suma de los agentes</span></> },
+                { etiqueta: "RAKE", valor: <>{usd(totRake)}<span className="muted d-block text-xs" style={{ fontWeight: 400 }}>rakeback {usd(totRakeback)}</span></> },
+                { etiqueta: "RESULTADO DE MESAS", valor: <>{montoTxt(totResultado)}<span className="muted d-block text-xs" style={{ fontWeight: 400 }}>suma de los agentes</span></> },
               ]}
             />
           </WmSaldoCard>
@@ -381,7 +381,7 @@ export default function Cierres() {
           <div className="muted">Todavía no hay cierres cargados.</div>
         ) : (
           <>
-            <div className="tb-week-chips" style={{ justifyContent: "flex-start", marginBottom: 14, alignItems: "center" }}>
+            <div className="tb-week-chips mb-4 items-center" style={{ justifyContent: "flex-start" }}>
               {semanasChips.map((g) => (
                 <button
                   key={g.weekStart}
@@ -452,13 +452,13 @@ export default function Cierres() {
                       <span className="n">{usd(c.rakeback)}</span>
                       <span className={`t ${final > 0.004 ? "p" : final < -0.004 ? "r" : ""}`}>{montoTxt(final)}</span>
                       <span className="ex">{extraCierre(c)}</span>
-                      <div style={{ textAlign: "right" }}><ActionsMenu items={itemsCierre(c)} /></div>
+                      <div className="text-right"><ActionsMenu items={itemsCierre(c)} /></div>
                     </div>
                     {abierto && tieneDesglose(c) && <div className="cz-desglose muted">{desgloseCierre(c)}</div>}
                   </Fragment>
                 );
               })}
-              {filasVisibles.length === 0 && <div className="muted" style={{ padding: "16px 8px" }}>No hay cierres para mostrar con estos filtros.</div>}
+              {filasVisibles.length === 0 && <div className="muted py-4 px-2">No hay cierres para mostrar con estos filtros.</div>}
             </div>
 
             <div className="ag-cards">
@@ -478,18 +478,18 @@ export default function Cierres() {
                         <div className={`saldo-big ${final > 0 ? "pos" : final < 0 ? "neg" : "neutral"}`}>{montoTxt(final)}</div>
                       </div>
                       <div className="saldo-card-mid">
-                        <div className="saldo-sub" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                        <div className="saldo-sub flex gap-2 items-center flex-wrap">
                           {c.club_name} · {c.system === "PREPAGO" ? "Prepago" : "Win/Lose"}
                           {extraCierre(c)}
                         </div>
                         <ActionsMenu items={itemsCierre(c)} />
                       </div>
-                      <div className="saldo-card-foot" style={{ gap: 16 }}>
+                      <div className="saldo-card-foot gap-4">
                         <span>Resultado <b>{montoTxt(c.result)}</b></span>
                         <span>Rake <b>{usd(c.rake_total)}</b></span>
                         <span>Rakeback <b>{usd(c.rakeback)}</b></span>
                       </div>
-                      {abierto && tieneDesglose(c) && <div className="muted" style={{ marginTop: 8 }}>{desgloseCierre(c)}</div>}
+                      {abierto && tieneDesglose(c) && <div className="muted mt-2">{desgloseCierre(c)}</div>}
                     </div>
                   </div>
                 );
@@ -858,7 +858,7 @@ function NuevoCierre({
     <div className="cm-lay">
       <div className="panel cm-form">
         {adelantosDelAgente.length > 0 && (
-          <div className="warning" style={{ margin: "14px 0 4px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <div className="warning m-0 mt-4 mb-1 flex justify-between items-center gap-3">
             <span>
               ⚠ {agenteSeleccionado?.name} tiene {adelantosDelAgente.length === 1 ? "un adelanto de rakeback activo" : `${adelantosDelAgente.length} adelantos de rakeback activos`} (en cualquier club): pendiente{" "}
               <strong>{usd(adelantoPendienteTotal)}</strong> en total
@@ -1015,8 +1015,8 @@ function NuevoCierre({
               <div className="cm-fichas">
                 <div className="field">
                   <label>Valor de la ficha (USD)</label>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <input value={valorFicha} onChange={(e) => { setValorFicha(e.target.value); invalidarPreview(); }} type="number" step="0.01" style={{ flex: 1 }} />
+                  <div className="flex gap-2">
+                    <input className="flex-1" value={valorFicha} onChange={(e) => { setValorFicha(e.target.value); invalidarPreview(); }} type="number" step="0.01" />
                     {esTiny && (
                       <button type="button" className="btn secondary small" disabled={cotizando} onClick={traerCotizacionEnVivo} title="Traer la cotización USDT/TWD en vivo de MAX (max.maicoin.com)">
                         {cotizando ? "..." : "🔄 En vivo"}
@@ -1027,7 +1027,7 @@ function NuevoCierre({
                 <span className="muted">
                   = {usd((Number(result) || 0) * (Number(valorFicha) || 0))} win/lose · {usd((Number(rakeTotal) || 0) * (Number(valorFicha) || 0))} rake
                 </span>
-                {cotizacionMsg && <div className={cotizacionMsg.ok ? "success" : "error"} style={{ fontSize: 12, padding: "6px 9px" }}>{cotizacionMsg.text}</div>}
+                {cotizacionMsg && <div className={`${cotizacionMsg.ok ? "success" : "error"} text-xs p-2`}>{cotizacionMsg.text}</div>}
               </div>
             )}
           </section>
@@ -1046,7 +1046,7 @@ function NuevoCierre({
               </span>
             </button>
             {extrasVisibles && (
-              <div className="cm-g3" style={{ marginTop: 12 }}>
+              <div className="cm-g3 mt-3">
                 <div className="field">
                   <label>Rodeo (USD) <Ayuda>Solo si este club paga Rodeo (SupremaPoker) y este cierre no viene de una importación de archivo — se suma directo, sin memoria automática.</Ayuda></label>
                   <input value={rodeoManual} onChange={(e) => { setRodeoManual(e.target.value); invalidarPreview(); }} type="number" step="0.01" />
@@ -1116,8 +1116,8 @@ function NuevoCierre({
             ? "Cambiaste algo: recalculá la vista previa."
             : "Calculá la vista previa (no guarda nada) para poder aplicar."}
         </div>
-        {previewError && <div className="error" style={{ marginTop: 10 }}>⚠ {previewError}</div>}
-        {msg && <div className={msg.ok ? "success" : "error"} style={{ marginTop: 10 }}>{msg.text}</div>}
+        {previewError && <div className="error mt-3">⚠ {previewError}</div>}
+        {msg && <div className={`${msg.ok ? "success" : "error"} mt-3`}>{msg.text}</div>}
         <div className="cm-bs">
           <button type="button" className="btn secondary" disabled={previewLoading} onClick={calcularVistaPrevia}>
             {previewLoading ? "Calculando..." : previewResult ? "Recalcular vista previa" : "Calcular vista previa"}
@@ -1779,7 +1779,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
       </section>
 
       {plataforma === "XPOKER" && (
-        <div className="muted" style={{ padding: "4px 0 16px" }}>
+        <div className="muted p-0 pt-1 pb-4">
           Todavía no tenemos el importador de X-Poker armado — falta construir el parser para el formato de esa
           plataforma (y su liquidación, que también está pendiente). Mandame un archivo de ejemplo y un cierre de esa
           semana ya calculado a mano, y lo armamos igual que se hizo con Suprema y GG.
@@ -1829,7 +1829,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
                 <><b>Soltá el .xlsx acá</b> o tocá para elegirlo</>
               )}
             </label>
-            <div className="cm-semana" style={{ marginTop: 12 }}>
+            <div className="cm-semana mt-3">
               <button type="button" className={`cm-q ${esSemana(semPasada) ? "on" : ""}`} onClick={() => { setWeekStart(semPasada.desde); setWeekEnd(semPasada.hasta); }}>Semana pasada</button>
               <button type="button" className={`cm-q ${esSemana(semActual) ? "on" : ""}`} onClick={() => { setWeekStart(semActual.desde); setWeekEnd(semActual.hasta); }}>Esta semana</button>
               <div className="field">
@@ -1842,7 +1842,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
               </div>
             </div>
             {plataforma === "TINY" && (
-              <div className="field" style={{ maxWidth: 320, marginTop: 12 }}>
+              <div className="field mt-3" style={{ maxWidth: 320 }}>
                 <label>Tasa de esta semana (fichas por USD) <Ayuda>El reporte de Tiny trae los números en su propia unidad, no en USD — se divide todo por esta tasa. Cambia cada semana, revisala antes de analizar.</Ayuda></label>
                 <input
                   type="number"
@@ -1853,17 +1853,17 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
                 />
               </div>
             )}
-            <button className="btn" style={{ marginTop: 14 }} disabled={analizando} onClick={analizar}>
+            <button className="btn mt-4" disabled={analizando} onClick={analizar}>
               {analizando ? "Analizando..." : "Analizar archivo"}
             </button>
           </>
         )}
       </section>
 
-      {analisisError && <div className="error" style={{ marginTop: 12 }}>⚠ {analisisError}</div>}
+      {analisisError && <div className="error mt-3">⚠ {analisisError}</div>}
 
       {hojasFormatoInvalido.length > 0 && (
-        <div className="error" style={{ marginTop: 12 }}>
+        <div className="error mt-3">
           {hojasFormatoInvalido.map((h) => (
             <div key={h.sheetName}>⚠ Hoja "{h.sheetName}": {h.motivo}</div>
           ))}
@@ -1890,11 +1890,11 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
       {hojasDetectadas.length > 0 && !confirmado && (
         <section className="cm-sec">
           <div className="cm-sh"><span className="cm-n">3</span><b>Club de cada hoja</b></div>
-          <div className="muted" style={{ marginBottom: 8 }}>
+          <div className="muted mb-2">
             El archivo trae {hojasDetectadas.length === 1 ? "1 grupo de datos" : `${hojasDetectadas.length} grupos de datos`} — elegí a qué club corresponde cada uno (o tildá "Ignorar" para no procesarlo esta semana).
           </div>
           {hojasDetectadas.length > 1 && (
-            <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+            <div className="flex gap-2 mb-2">
               <button
                 className="btn secondary small"
                 onClick={() => setHojaIgnorada(Object.fromEntries(hojasDetectadas.map((h) => [h.sheetName, true])))}
@@ -1941,13 +1941,13 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
             </tbody>
           </table>
           {clubesSuprema.length === 0 && (
-            <div className="muted" style={{ marginTop: 6 }}>
+            <div className="muted mt-2">
               No hay ningún club activo todavía — creá uno en Administración → Clubes antes de poder elegir club acá.
             </div>
           )}
           <button
-            className="btn secondary"
-            style={{ marginTop: 8 }}
+            className="btn secondary mt-2"
+           
             disabled={analizando || hojasDetectadas.some((h) => !hojaIgnorada[h.sheetName] && !clubElegidoPorHoja[h.sheetName])}
             onClick={confirmarClubesYProcesar}
           >
@@ -1957,11 +1957,11 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
       )}
 
       {hayRevision && (
-        <div className="cm-sh" style={{ paddingTop: 14, borderTop: "1px solid var(--border)" }}><span className="cm-n">4</span><b>Revisar y aplicar</b></div>
+        <div className="cm-sh pt-4" style={{ borderTop: "1px solid var(--border)" }}><span className="cm-n">4</span><b>Revisar y aplicar</b></div>
       )}
 
       {agentesAutoCreados.length > 0 && (
-        <div className="muted" style={{ marginTop: 16 }}>
+        <div className="muted mt-4">
           Se crearon automáticamente {agentesAutoCreados.length === 1 ? "1 agente nuevo" : `${agentesAutoCreados.length} agentes nuevos`} que
           venían en el archivo y no existían en el catálogo: {agentesAutoCreados.map((a) => a.agentName).join(", ")}.
           Si alguno es en realidad un agente que ya tenías con otro nombre (typo del archivo), corregilo
@@ -1990,10 +1990,10 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
               else faltantes.set(clave, { agentIdRaw: it.agentIdRaw, agentNameRaw: it.agentNameRaw, count: 1 });
             }
             return (
-            <div key={grupo.clubId} style={{ marginBottom: 14 }}>
+            <div className="mb-4" key={grupo.clubId}>
               <div className="muted">{grupo.clubName}</div>
               {faltantes.size > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "8px 0" }}>
+                <div className="flex flex-wrap gap-2 my-2 mx-0">
                   {[...faltantes.entries()].map(([clave, f]) => (
                     <button
                       key={clave}
@@ -2053,7 +2053,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
             <em>Ver</em>
           </summary>
         <div className="cm-al-body">
-          <div className="muted" style={{ marginBottom: 10 }}>
+          <div className="muted mb-3">
             Estos jugadores están marcados en "Jugadores bancados" — no entran al cierre agregado de su agente, se contabilizan
             aparte. El total de acá abajo NO está incluido en ningún cierre que vayas a aplicar.
           </div>
@@ -2061,7 +2061,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
             const totalResultado = grupo.items.reduce((s: number, it: any) => s + Number(it.resultado), 0);
             const totalRake = grupo.items.reduce((s: number, it: any) => s + Number(it.rake), 0);
             return (
-              <div key={grupo.clubId} style={{ marginBottom: 14 }}>
+              <div className="mb-4" key={grupo.clubId}>
                 <div className="muted">
                   {grupo.clubName} — {grupo.items.length} jugador{grupo.items.length === 1 ? "" : "es"} omitido{grupo.items.length === 1 ? "" : "s"}, resultado
                   total {usd(totalResultado)}, rake total {usd(totalRake)}
@@ -2094,7 +2094,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
             <em>Ver</em>
           </summary>
         <div className="cm-al-body">
-          <h4 style={{ margin: "0 0 8px" }}>Rebate Union de Tiny (conciliacion) <Ayuda>Rebate Union: lo que Tiny/la Union nos reconoce a NOSOTROS por super agente, calculado sobre el RG Pre-rake
+          <h4 className="m-0 mb-2">Rebate Union de Tiny (conciliacion) <Ayuda>Rebate Union: lo que Tiny/la Union nos reconoce a NOSOTROS por super agente, calculado sobre el RG Pre-rake
             P&amp;L (excl. JP) del archivo -- 10% si esa base es negativa, 0 si es positiva o cero. Es un calculo
             INDEPENDIENTE del rebate que nosotros les pagamos a cada agente (columna "Suma Rebate agentes"); nunca se
             reparte directo a los agentes. Diferencia = Rebate Union - Suma Rebate agentes: positiva es margen extra
@@ -2103,7 +2103,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
             const diferencia = grupo.items.reduce((s: number, it: any) => s + it.rebateUnionCalculado, 0) - grupo.rebateAgentesTotal;
             const baseUnionTotal = grupo.items.reduce((s: number, it: any) => s + (it.rgPreRakeExclJp ?? 0), 0);
             return (
-              <div key={grupo.clubId} style={{ marginBottom: 14 }}>
+              <div className="mb-4" key={grupo.clubId}>
                 <div className="muted">{grupo.clubName}</div>
                 <table>
                   <thead>
@@ -2124,7 +2124,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
                         <td className="num">
                           {it.rebateUnionTiny != null ? usd(it.rebateUnionTiny) : "-"}
                           {it.rebateUnionTiny != null && Math.abs(it.rebateUnionTiny - it.rebateUnionCalculado) > 0.5 && (
-                            <span className="neg" style={{ marginLeft: 6 }}>difiere</span>
+                            <span className="neg ml-2">difiere</span>
                           )}
                         </td>
                         <td className="num money">{it.rakeShare != null ? usd(it.rakeShare) : "-"}</td>
@@ -2132,7 +2132,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
                     ))}
                   </tbody>
                 </table>
-                <div className="muted" style={{ marginTop: 6 }}>
+                <div className="muted mt-2">
                   Suma Rebate agentes (lo que pagamos nosotros): <strong>{usd(grupo.rebateAgentesTotal)}</strong>
                   {" - "}
                   Diferencia (Rebate Union menos Suma Rebate agentes):{" "}
@@ -2140,7 +2140,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
                   {" - "}
                   Base: RG Pre-rake excl. JP {usd(baseUnionTotal)} vs Suma(W/L+Rake) agentes {usd(grupo.baseAgentesTotal)}
                   {Math.abs(baseUnionTotal - grupo.baseAgentesTotal) > 0.5 && (
-                    <span className="neg" style={{ marginLeft: 6 }}>bases distintas</span>
+                    <span className="neg ml-2">bases distintas</span>
                   )}
                 </div>
               </div>
@@ -2151,7 +2151,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
       )}
 
       {hayRevision && (
-        <div style={{ paddingBottom: 6 }}>
+        <div className="pb-2">
           <div className="ci-tools">
             <b>Cierres a aplicar</b>
             <span className="ci-c">{incluidas.length} de {filas.length}</span>
@@ -2281,13 +2281,13 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
           </div>
 
           {sinConfigurarCount > 0 && (
-            <div className="error" style={{ marginTop: 10 }}>
+            <div className="error mt-3">
               {sinConfigurarCount} fila{sinConfigurarCount === 1 ? "" : "s"} sin deal cargado — quedaron destildadas y no entran en este lote.
               Cargales el % en Administración y volvé a calcular la vista previa para incluirlas.
             </div>
           )}
           {hayIncluidasSinNotaAjuste && (
-            <div className="error" style={{ marginTop: 10 }}>
+            <div className="error mt-3">
               Hay filas incluidas con un ajuste manual cargado pero sin nota — completá el motivo antes de aplicar.
             </div>
           )}
@@ -2317,7 +2317,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
               ? "Vista previa real de todos los incluidos. Si cambiás algo, se vuelve a pedir."
               : "Calculá la vista previa de todos (no guarda nada) para poder aplicar."}
           </div>
-          {resumenAplicacion && <div className="success" style={{ marginTop: 10 }}>{resumenAplicacion}</div>}
+          {resumenAplicacion && <div className="success mt-3">{resumenAplicacion}</div>}
           <div className="cm-bs">
             <button type="button" className="btn secondary" disabled={previsualizandoTodo} onClick={previsualizarTodo}>
               {previsualizandoTodo ? "Calculando..." : algunaPrevia ? "Recalcular vista previa" : "Calcular vista previa de todos"}
@@ -2348,31 +2348,31 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
         if (!fila) return null;
         return (
           <Modal title={`Subagentes · ${fila.agentName} (${fila.clubName})`} onClose={() => setSubagenteModalFila(null)}>
-            <div className="muted" style={{ marginBottom: 10, fontSize: 12.5 }}>
+            <div className="muted mb-3 text-sm">
               Asignale a un jugador puntual su propio % de rakeback (distinto al {num(fila.rakebackPct * 100, 1)}% del
               agente) — el nombre de subagente es opcional: poné solo el % si es un override personal de ese jugador, o
               sumale un nombre si además querés armarle una liquidación aparte (para eso sí hace falta el nombre). Queda
               guardado para este y los próximos cierres, y se usa en el PDF de "Resumen por agente".
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 420, overflowY: "auto" }}>
+            <div className="flex flex-col gap-2" style={{ maxHeight: 420, overflowY: "auto" }}>
               {fila.jugadoresDetalle.map((j) => (
-                <div key={j.playerId} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", borderBottom: "1px solid var(--border)", paddingBottom: 6 }}>
+                <div className="flex items-center gap-2 flex-wrap pb-2" key={j.playerId} style={{ borderBottom: "1px solid var(--border)" }}>
                   <span style={{ minWidth: 140 }}>{j.playerName}</span>
                   {editandoSubagentePlayerId === j.playerId ? (
                     <>
-                      <input
+                      <input className="text-xs"
                         value={subagenteNombre}
                         onChange={(e) => setSubagenteNombre(e.target.value)}
                         placeholder="Sin subagente"
-                        style={{ fontSize: 11.5, width: 120 }}
+                        style={{ width: 120 }}
                       />
-                      <input
+                      <input className="text-xs"
                         value={subagentePct}
                         onChange={(e) => setSubagentePct(e.target.value)}
                         placeholder="% RB propio"
                         type="number"
                         step="0.01"
-                        style={{ fontSize: 11.5, width: 90 }}
+                        style={{ width: 90 }}
                       />
                       <button className="btn small" disabled={guardandoSubagente} onClick={() => guardarSubagente(fila.key, j.playerId)}>
                         {guardandoSubagente ? "..." : "Guardar"}
@@ -2382,17 +2382,17 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
                   ) : (
                     <>
                       {j.subagenteName ? (
-                        <span className="badge" style={{ fontSize: 11 }}>
+                        <span className="badge text-2xs">
                           Subagente "{j.subagenteName}" · {num(Number(j.subagenteRakebackPct) * 100, 1)}%
                         </span>
                       ) : j.subagenteRakebackPct != null ? (
-                        <span className="badge" style={{ fontSize: 11 }}>
+                        <span className="badge text-2xs">
                           % propio: {num(Number(j.subagenteRakebackPct) * 100, 1)}%
                         </span>
                       ) : (
-                        <span className="muted" style={{ fontSize: 11 }}>Sin subagente</span>
+                        <span className="muted text-2xs">Sin subagente</span>
                       )}
-                      <button className="btn secondary small" style={{ fontSize: 11 }} onClick={() => abrirEdicionSubagente(j.playerId, j)}>
+                      <button className="btn secondary small text-2xs" onClick={() => abrirEdicionSubagente(j.playerId, j)}>
                         Editar
                       </button>
                     </>
@@ -2400,7 +2400,7 @@ function ImportarCierre({ agentes, onDone }: { agentes: any[]; onDone: () => voi
                 </div>
               ))}
             </div>
-            {errorSubagente && <div className="error" style={{ marginTop: 10 }}>{errorSubagente}</div>}
+            {errorSubagente && <div className="error mt-3">{errorSubagente}</div>}
           </Modal>
         );
       })()}

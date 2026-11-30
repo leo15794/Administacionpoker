@@ -106,7 +106,7 @@ export default function ComisionesReferidos() {
     return (
       <div className="error">
         No se pudo cargar Comisiones por referido: {error}
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-3">
           <button className="btn secondary small" onClick={refresh}>Reintentar</button>
         </div>
       </div>
@@ -148,9 +148,9 @@ export default function ComisionesReferidos() {
       ) : (
         data.map((s) => (
           <div key={s.userId} className="wm-card wm-tabla">
-            <div className="topbar" style={{ marginBottom: 8 }}>
-              <h3 style={{ margin: 0 }}>{s.email}</h3>
-              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+            <div className="topbar mb-2">
+              <h3 className="m-0">{s.email}</h3>
+              <div className="flex gap-3 items-center">
                 <span className={`badge ${Number(s.saldoTotal) >= 0 ? "pos" : "neg"}`}>Saldo total: {usd(s.saldoTotal)}</span>
                 <button
                   className="btn small"
@@ -176,8 +176,8 @@ export default function ComisionesReferidos() {
             </table>
             <button
               type="button"
-              className="btn secondary small"
-              style={{ marginTop: 10 }}
+              className="btn secondary small mt-3"
+             
               onClick={() => toggleHistorial(s.userId)}
             >
               {verHistorial === s.userId ? "Ocultar historial" : "Ver historial"}
@@ -186,9 +186,9 @@ export default function ComisionesReferidos() {
               cargandoHistorial === s.userId ? (
                 <Loading style={{ marginTop: 8 }} />
               ) : (historiales[s.userId]?.length ?? 0) === 0 ? (
-                <div className="muted" style={{ marginTop: 8 }}>Todavía no hay movimientos.</div>
+                <div className="muted mt-2">Todavía no hay movimientos.</div>
               ) : (
-                <div style={{ maxHeight: 260, overflowY: "auto", marginTop: 8 }}>
+                <div className="mt-2" style={{ maxHeight: 260, overflowY: "auto" }}>
                   <table>
                     <thead><tr><th>Fecha</th><th>Agente</th><th>Semana del cierre</th><th>Tipo</th><th className="num">Monto</th><th className="num">Saldo resultante</th><th></th></tr></thead>
                     <tbody>
