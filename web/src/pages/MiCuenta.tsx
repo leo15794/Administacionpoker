@@ -117,7 +117,7 @@ export default function MiCuenta() {
 
   const acuerdoPane = acuerdo && (
     <PortalPane activa titulo="Tu acuerdo">
-      <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>Tus % por club. Con esto se calcula tu cierre de cada semana.</div>
+      <div className="muted text-xs mb-3">Tus % por club. Con esto se calcula tu cierre de cada semana.</div>
       {acuerdo.clubes.map((c: any) => (
         <div key={c.club_id} className="pt-card">
           <div className="b">
@@ -153,7 +153,7 @@ export default function MiCuenta() {
   if (data.solo_cierres)
     return (
       <div>
-        <div className="topbar" style={{ marginBottom: 14 }}>
+        <div className="topbar mb-4">
           <div>
             <h2>Hola, {data.agente.name}</h2>
             <div className="muted">
@@ -180,14 +180,14 @@ export default function MiCuenta() {
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 14 }}>
+      <div className="topbar mb-4">
         <div>
           <h2>Hola, {data.agente.name}</h2>
           <div className="muted">Sistema: {sistema}</div>
         </div>
         {misAgentes.length > 1 && (
-          <div className="field" style={{ margin: 0 }}>
-            <label className="muted" style={{ display: "block", fontSize: 12, marginBottom: 4 }}>Ver cuenta de</label>
+          <div className="field m-0">
+            <label className="muted d-block text-xs mb-1">Ver cuenta de</label>
             <select value={agentId || data.agente.id} onChange={(e) => setAgentId(e.target.value)}>
               {misAgentes.map((a) => (
                 <option key={a.id} value={a.id}>{a.name}</option>

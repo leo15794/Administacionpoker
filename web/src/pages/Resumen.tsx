@@ -200,14 +200,13 @@ export default function Resumen() {
   // componente se remontaría en cada tecla y el input perdería el foco.
   const editorFichas = (b: any) => {
     return (
-      <div style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "flex-end" }}>
+      <div className="fichas-editor">
         <input
           type="number"
           step="0.01"
           autoFocus
           value={editandoFichasValor}
           onChange={(e) => setEditandoFichasValor(e.target.value)}
-          style={{ width: 100 }}
         />
         <button className="btn small" disabled={guardandoFichas} onClick={() => guardarFichas(b)}>
           Guardar
@@ -255,7 +254,7 @@ export default function Resumen() {
     <div>
       <div className="dash-header">
         <div>
-          <h2 style={{ marginBottom: 4 }}>Resumen</h2>
+          <h2 className="mb-1">Resumen</h2>
           <Contexto
             chips={[
               historico.length > 0 && {
@@ -301,7 +300,7 @@ export default function Resumen() {
           <div className={`kpi-hero-amount ${data.kpis.gananciaSemana == null ? "neutral" : Number(data.kpis.gananciaSemana) > 0 ? "pos" : Number(data.kpis.gananciaSemana) < 0 ? "neg" : "neutral"}`}>
             <Cifra texto={data.kpis.gananciaSemana != null ? usd(data.kpis.gananciaSemana) : "—"} />
           </div>
-          <div className="kpi-hero-sub" style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+          <div className="kpi-hero-sub stack">
             {variacionGanancia != null && (
               <span className={`kpi-trend ${variacionGanancia >= 0 ? "up" : "down"}`}>
                 {variacionGanancia >= 0 ? "↑" : "↓"} {Math.abs(variacionGanancia * 100).toFixed(1)}% vs semana anterior
@@ -324,7 +323,7 @@ export default function Resumen() {
         >
           <div className="kpi-hero-label">Rake semanal</div>
           <div className="kpi-hero-amount neutral"><Cifra texto={data.kpis.rakeSemana != null ? usd(data.kpis.rakeSemana) : "—"} /></div>
-          <div className="kpi-hero-sub" style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+          <div className="kpi-hero-sub stack">
             {data.kpis.rakeSemanaWinLose != null && (
               <span>Win/Lose {usd(data.kpis.rakeSemanaWinLose)} · Prepago {usd(data.kpis.rakeSemanaPrepago)}</span>
             )}
@@ -346,7 +345,7 @@ export default function Resumen() {
         >
           <div className="kpi-hero-label">Por cobrar</div>
           <div className="kpi-hero-amount pos"><Cifra texto={usd(porCobrar)} /></div>
-          <div className="kpi-hero-sub" style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+          <div className="kpi-hero-sub stack">
             <span>Win/Lose {usd(nosDebenWinLose)} · Prepago {usd(nosDebenPrepago)}</span>
             <span>Incluye adelantos {usd(data.kpis.adelantosPendientes)}</span>
           </div>
@@ -359,19 +358,19 @@ export default function Resumen() {
         >
           <div className="kpi-hero-label">Por pagar</div>
           <div className="kpi-hero-amount neg"><Cifra texto={usd(porPagar)} /></div>
-          <div className="kpi-hero-sub" style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+          <div className="kpi-hero-sub stack">
             <span>Win/Lose {usd(debemosWinLose)} · Prepago {usd(debemosPrepago)}</span>
             <span>Incluye garantías {usd(data.kpis.garantiasPendientes)}</span>
           </div>
         </div>
       </div>
 
-      <button className="info-trigger" onClick={() => setInfoAbierta(true)} style={{ marginTop: 14 }}>
+      <button className="info-trigger mt-4" onClick={() => setInfoAbierta(true)}>
         ⓘ Cómo se calculan estos números
       </button>
       {infoAbierta && (
         <Modal title="Cómo se calculan estos números" onClose={() => setInfoAbierta(false)}>
-          <div style={{ fontSize: 13.5, lineHeight: 1.7 }}>
+          <div className="text-sm lh-relaxed">
             "Ganancia de la semana" / "Rake de la semana" salen de la última semana con cierres REALES cargados (no cuenta las semanas reconstruidas sin desglose, ver Cierres) — si viene vacío es porque la última semana cargada es una de esas. "Agentes nos deben" / "Debemos a agentes" son saldo de fichas y saldo pendiente por agente+club, neteado (un solo saldo por agente+club, como una cuenta corriente real). Sumando Adelantos/Garantías se arma el total comparable contra la planilla ("Por cobrar" / "Por pagar") — aun así puede quedar una diferencia chica cuando un mismo agente+club tiene a la vez una fila "debemos" y una "nos debe" en la planilla (ej. debe fichas pero tiene un pago pendiente): la planilla suma bruto por fila y nosotros neteamos, que es lo correcto para un saldo real. Hacé click en cualquier KPI para ver su detalle.
           </div>
         </Modal>
@@ -379,7 +378,7 @@ export default function Resumen() {
 
       {/* ============================== Gráfico de evolución ============================== */}
       {historico.length > 1 && (
-        <div className="panel" style={{ marginTop: 34 }}>
+        <div className="panel mt-8">
           <EvolucionGananciaRake semanas={historico} />
         </div>
       )}
@@ -388,9 +387,9 @@ export default function Resumen() {
           Antes eran 1 (General) + hasta 2 paneles más (Win/Lose, Prepago) apilados uno debajo
           del otro. Pedido de Leo: agruparlos en pestañas para no alargar tanto la página --
           mismos datos, mismos cálculos, solo cambia cómo se muestran. */}
-      <div className="panel" id="panel-saldo-por-club" style={{ marginTop: historico.length > 1 ? 20 : 34 }}>
-        <div className="topbar" style={{ marginBottom: 14 }}>
-          <h3 style={{ margin: 0 }}>Saldo neto por club</h3>
+      <div className={`panel ${historico.length > 1 ? "mt-5" : "mt-8"}`} id="panel-saldo-por-club">
+        <div className="topbar mb-4">
+          <h3 className="m-0">Saldo neto por club</h3>
           <button
             className="btn secondary small"
             onClick={() =>
@@ -404,7 +403,7 @@ export default function Resumen() {
           </button>
         </div>
         {data.porClubPorSistema && data.porClubPorSistema.length > 0 && (
-          <div className="tabs" style={{ marginBottom: 14 }}>
+          <div className="tabs mb-4">
             {([
               ["general", "General"],
               ["win_lose", "Win/Lose"],
@@ -430,11 +429,11 @@ export default function Resumen() {
 
       {data.resultadoPorClub && data.resultadoPorClub.length > 0 && (
         <div className="panel">
-          <div className="topbar" style={{ marginBottom: 14 }}>
+          <div className="topbar mb-4">
             <div>
-              <h3 style={{ margin: 0 }}>Resultado por club</h3>
+              <h3 className="m-0">Resultado por club</h3>
               {data.kpis.gananciaSemanaInicio && (
-                <div className="muted" style={{ marginTop: 2 }}>
+                <div className="muted mt-05">
                   Semana {dateShort(data.kpis.gananciaSemanaInicio)} al {dateShort(data.kpis.gananciaSemanaFin)} — misma semana que "Ganancia/Rake de la semana"
                 </div>
               )}
@@ -456,7 +455,7 @@ export default function Resumen() {
               Exportar CSV
             </button>
           </div>
-          <div className="tabs" style={{ marginBottom: 14 }}>
+          <div className="tabs mb-4">
             {([
               ["general", "General"],
               ["win_lose", "Win/Lose"],
@@ -487,7 +486,7 @@ export default function Resumen() {
           {tabResultadoClub !== "general" && (
             <>
               <ResultadoPorClubPorSistema resultadoPorClub={data.resultadoPorClub} sistema={tabResultadoClub === "win_lose" ? "win_lose" : "prepago"} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 10 }}>
+              <div className="muted text-xs mt-3">
                 "Ganancia nuestra" acá es solo la parte atribuible al rake de cada agente — el rodeo del club, ventas y tasa fija (si el club los tiene) quedan afuera de este desglose y siguen en el total de la pestaña "General".
               </div>
             </>
@@ -507,10 +506,10 @@ export default function Resumen() {
         const ir = (c: any) => nav(c.tipo === "SUPERVISOR" ? "/dashboard/supervisores" : "/dashboard/cuentas-agentes");
         return (
           <div className="panel">
-            <div className="topbar" style={{ marginBottom: 12, alignItems: "center" }}>
+            <div className="topbar mb-3 items-center">
               <div>
-                <h3 style={{ margin: 0 }}>Cuentas de supervisores y agentes</h3>
-                <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                <h3 className="m-0">Cuentas de supervisores y agentes</h3>
+                <div className="cluster mt-2">
                   <Leyenda pos="Le debemos" neg="Nos debe" />
                   <Ayuda>Es el mismo saldo que ves en Supervisores y Agentes.</Ayuda>
                 </div>
@@ -545,7 +544,7 @@ export default function Resumen() {
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr style={{ fontWeight: 700 }}><td colSpan={5}>Total de las cuentas</td><td className="num">{usd(totalCuentas)}</td></tr>
+                  <tr className="fw-bold"><td colSpan={5}>Total de las cuentas</td><td className="num">{usd(totalCuentas)}</td></tr>
                 </tfoot>
               </table>
             </div>
@@ -554,10 +553,10 @@ export default function Resumen() {
       })()}
 
       <div className="panel" ref={tablaSaldosRef}>
-        <div className="topbar" style={{ marginBottom: 12, alignItems: "center" }}>
+        <div className="topbar mb-3 items-center">
           <div>
-            <h3 style={{ margin: 0 }}>Saldos por agente y club</h3>
-            <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <h3 className="m-0">Saldos por agente y club</h3>
+            <div className="cluster mt-2">
               <Leyenda pos="A favor del agente" neg="A favor nuestro" />
               <Ayuda titulo="Cómo leer esta tabla">Positivo = a favor del agente (le debemos). Negativo = a favor nuestro (nos debe). Solo aparecen los agentes que no están dentro de la cuenta de un supervisor.</Ayuda>
             </div>
@@ -676,7 +675,7 @@ export default function Resumen() {
                           <span className={`badge ${Number(b.ultimo_cierre_monto) > 0 ? "pos" : Number(b.ultimo_cierre_monto) < 0 ? "neg" : "neutral"}`}>
                             {usd(b.ultimo_cierre_monto)}
                           </span>
-                          <span className="muted" style={{ fontSize: 11, marginLeft: 6 }}>{dateShort(b.ultimo_cierre_week_end)}</span>
+                          <span className="muted text-2xs ml-2">{dateShort(b.ultimo_cierre_week_end)}</span>
                         </span>
                       ) : (
                         <span className="muted">—</span>
@@ -755,7 +754,7 @@ export default function Resumen() {
                     )}
                   </div>
                   {pre && editandoFichasId === b.id && (
-                    <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 8 }}>
+                    <div onClick={(e) => e.stopPropagation()} className="mt-2">
                       {editorFichas(b)}
                     </div>
                   )}
@@ -812,7 +811,7 @@ function SaldoPorClubBarras({ porClub, onClickClub }: { porClub: any[]; onClickC
         // sobre 50, no sobre 100.
         const anchoPct = Math.max((Math.abs(saldo) / maxAbs) * 50, saldo === 0 ? 0 : 1.5);
         return (
-          <div key={c.club_id} className="club-balance-row" onClick={c.club_id === "__cuentas_supervisores__" ? undefined : () => onClickClub(c.club_id, c.club)} style={c.club_id === "__cuentas_supervisores__" ? { cursor: "default" } : undefined}>
+          <div key={c.club_id} className={`club-balance-row${c.club_id === "__cuentas_supervisores__" ? " no-click" : ""}`} onClick={c.club_id === "__cuentas_supervisores__" ? undefined : () => onClickClub(c.club_id, c.club)}>
             <div className="club-balance-name">{c.club}</div>
             <div className="club-balance-agentes">{c.agentes} {c.club_id === "__cuentas_supervisores__" ? "cuenta" : "agente"}{Number(c.agentes) === 1 ? "" : "s"}</div>
             <div className="club-balance-bar-outer">
@@ -932,9 +931,9 @@ function EvolucionGananciaRake({ semanas }: { semanas: { week_start: string; wee
     <div>
       <div className="chart-toolbar">
         <div>
-          <h3 style={{ margin: 0, marginBottom: 4 }}>Ganancia y Rake — últimas {periodo} semanas <Ayuda>Datos reales de los cierres semanales cargados. La línea de Rake semana a semana todavía no está disponible — la vamos a sumar más adelante.</Ayuda></h3>
+          <h3 className="m-0 mb-1">Ganancia y Rake — últimas {periodo} semanas <Ayuda>Datos reales de los cierres semanales cargados. La línea de Rake semana a semana todavía no está disponible — la vamos a sumar más adelante.</Ayuda></h3>
         </div>
-        <div style={{ display: "flex", gap: 6 }}>
+        <div className="cluster">
           {([4, 8, 12] as const).map((n) => {
             const disponible = n <= semanas.length;
             return (
@@ -944,7 +943,6 @@ function EvolucionGananciaRake({ semanas }: { semanas: { week_start: string; wee
                 disabled={!disponible}
                 title={disponible ? undefined : "Por ahora solo se pueden ver hasta 8 semanas — vas a poder ver más semanas próximamente"}
                 onClick={() => disponible && setPeriodo(n)}
-                style={!disponible ? { opacity: 0.4, cursor: "not-allowed" } : undefined}
               >
                 {n} semanas
               </button>
@@ -954,11 +952,11 @@ function EvolucionGananciaRake({ semanas }: { semanas: { week_start: string; wee
       </div>
 
       <div className="chart-legend">
-        <span className="chart-legend-item"><span className="chart-legend-dot" style={{ background: "var(--accent-2)" }} />Ganancia</span>
-        <span className="chart-legend-item" style={{ opacity: 0.5 }}><span className="chart-legend-dot" style={{ background: "var(--text-faint)" }} />Rake (próximamente)</span>
+        <span className="chart-legend-item"><span className="chart-legend-dot ganancia" />Ganancia</span>
+        <span className="chart-legend-item is-pending"><span className="chart-legend-dot rake" />Rake (próximamente)</span>
       </div>
 
-      <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} preserveAspectRatio="none" style={{ overflow: "visible", marginTop: 10 }}>
+      <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} preserveAspectRatio="none" className="chart-svg">
         <defs>
           <linearGradient id="evol-ganancia-area" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--accent-2)" stopOpacity="0.22" />
@@ -980,7 +978,7 @@ function EvolucionGananciaRake({ semanas }: { semanas: { week_start: string; wee
           </circle>
         ))}
       </svg>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11 }} className="muted">
+      <div className="chart-axis muted">
         <span>{dateShort(visibles[0].week_start)}</span>
         <span>{dateShort(visibles[visibles.length - 1].week_end)}</span>
       </div>
