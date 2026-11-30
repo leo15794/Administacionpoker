@@ -84,7 +84,7 @@ export default function GananciasPorPeriodo() {
     return (
       <div className="error">
         No se pudo cargar Ganancias por período: {error}
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-3">
           <button className="btn secondary small" onClick={refresh}>Reintentar</button>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function GananciasPorPeriodo() {
   if (!periodos || !ajustes) return <Loading />;
 
   return (
-    <div style={{ marginTop: 16 }}>
+    <div className="mt-4">
       <div className="topbar">
         <div>
           <Contexto
@@ -105,7 +105,7 @@ export default function GananciasPorPeriodo() {
               },
             ]}
           />
-          <div className="muted" style={{ marginTop: 10, maxWidth: 820 }}>
+          <div className="muted mt-3" style={{ maxWidth: 820 }}>
             Agrupá semanas ya cerradas bajo un nombre (ej. "Agosto 2026") para ver la ganancia neta de ese tramo --
             descontando retiros, gastos y las cuotas de ajustes extraordinarios pendientes. "Ganancia operativa" acá
             es exactamente la misma cuenta (cierres + bancados) que ya ves en la pestaña "Resumen" de arriba, para
@@ -131,7 +131,7 @@ export default function GananciasPorPeriodo() {
                   <td>{p.semanas?.length ?? 0}</td>
                   <td><span className={`badge ${p.status === "CERRADO" ? "pos" : "neutral"}`}>{p.status === "CERRADO" ? "Cerrado" : "Abierto"}</span></td>
                   <td className="num">{p.ganancia_neta_final !== null ? <span className={Number(p.ganancia_neta_final) >= 0 ? "pos" : "neg"}>{usd(p.ganancia_neta_final)}</span> : <span className="muted">—</span>}</td>
-                  <td className="muted" style={{ fontSize: 12 }}>{p.closed_at ? dateShort(p.closed_at) : "—"}</td>
+                  <td className="muted text-xs">{p.closed_at ? dateShort(p.closed_at) : "—"}</td>
                   <td className="row-actions">
                     <button className="btn secondary small" onClick={() => setShowDetalle(p.id)}>Ver</button>
                     {p.status === "ABIERTO" ? (
@@ -156,11 +156,11 @@ export default function GananciasPorPeriodo() {
       </div>
 
       <div className="panel">
-        <div className="topbar" style={{ marginBottom: 10 }}>
-          <h3 style={{ margin: 0 }}>Ajustes extraordinarios</h3>
+        <div className="topbar mb-3">
+          <h3 className="m-0">Ajustes extraordinarios</h3>
           <button className="btn secondary small" onClick={() => setShowNuevoAjuste(true)}>+ Nuevo ajuste</button>
         </div>
-        <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+        <div className="muted text-xs mb-3">
           Pérdidas o retenciones extraordinarias (fichas confiscadas, retención de club, etc.) cuya parte a cargo de
           DigiPlayers se descuenta de a cuotas contra la ganancia de los próximos períodos que se vayan cerrando.
         </div>
@@ -257,7 +257,7 @@ export default function GananciasPorPeriodo() {
 function ResumenPreview({ preview }: { preview: any }) {
   if (!preview) return null;
   return (
-    <div className="kpi-grid" style={{ marginTop: 12 }}>
+    <div className="kpi-grid mt-3">
       <div className="kpi-card">
         <div className="label">Ganancia cierres</div>
         <div className="value">{usd(preview.gananciaCierres)}</div>
@@ -290,7 +290,7 @@ function ResumenPreview({ preview }: { preview: any }) {
         <div className="label">Ajustes extraordinarios DP</div>
         <div className="value">{usd(preview.ajustesExtraordinariosDp)}</div>
         {preview.ajustesExtraordinariosDetalle?.length > 0 && (
-          <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+          <div className="muted text-2xs mt-1">
             {preview.ajustesExtraordinariosDetalle.map((d: any) => (
               <div key={d.id}>{d.descripcion}: {usd(d.cuota)}</div>
             ))}
@@ -359,7 +359,7 @@ function NuevoPeriodoForm({ onDone }: { onDone: () => void }) {
           <div className="muted">No hay semanas con cierres cargados todavía.</div>
         ) : (
           <>
-            <div style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+            <div className="flex gap-2 mb-2">
               <button type="button" className="btn secondary small" onClick={() => setSeleccionadas(semanas.map((s) => s.week_start))}>
                 Seleccionar todas
               </button>
@@ -367,9 +367,9 @@ function NuevoPeriodoForm({ onDone }: { onDone: () => void }) {
                 Deseleccionar todas
               </button>
             </div>
-          <div style={{ maxHeight: 220, overflowY: "auto", border: "1px solid var(--border)", borderRadius: 8, padding: 8 }}>
+          <div className="p-2" style={{ maxHeight: 220, overflowY: "auto", border: "1px solid var(--border)", borderRadius: 8 }}>
             {semanas.map((s) => (
-              <label key={s.week_start} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0", cursor: "pointer" }}>
+              <label className="flex items-center gap-2 py-1 px-0 cursor-pointer" key={s.week_start}>
                 <input type="checkbox" checked={seleccionadas.includes(s.week_start)} onChange={() => toggleSemana(s.week_start)} />
                 {dateShort(s.week_start)} al {dateShort(s.week_end)}
               </label>
@@ -382,7 +382,7 @@ function NuevoPeriodoForm({ onDone }: { onDone: () => void }) {
       <ResumenPreview preview={preview} />
 
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <button className="btn" disabled={loading} style={{ marginTop: 12 }}>{loading ? "Creando..." : "Crear período"}</button>
+      <button className="btn mt-3" disabled={loading}>{loading ? "Creando..." : "Crear período"}</button>
     </form>
   );
 }
@@ -445,9 +445,9 @@ function PeriodoDetalle({ id, onChanged }: { id: string; onChanged: () => void }
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 4 }}>
+      <div className="topbar mb-1">
         <div>
-          <h3 style={{ margin: 0 }}>{periodo.name}</h3>
+          <h3 className="m-0">{periodo.name}</h3>
           <span className={`badge ${cerrado ? "pos" : "neutral"}`}>{cerrado ? "Cerrado" : "Abierto"}</span>
         </div>
         {cerrado ? (
@@ -482,7 +482,7 @@ function PeriodoDetalle({ id, onChanged }: { id: string; onChanged: () => void }
         </Modal>
       )}
 
-      <h4 style={{ marginTop: 20 }}>Detalle por semana y club</h4>
+      <h4 className="mt-5">Detalle por semana y club</h4>
       {periodo.detalle?.length === 0 ? (
         <div className="muted">Sin cierres en las semanas elegidas.</div>
       ) : (
@@ -537,18 +537,18 @@ function RevisionCierre({ id, onCerrado }: { id: string; onCerrado: () => void }
 
   return (
     <div>
-      <h3 style={{ margin: 0 }}>{data.periodo.name}</h3>
-      <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+      <h3 className="m-0">{data.periodo.name}</h3>
+      <div className="muted text-xs mt-1">
         Esto es lo que va a quedar congelado al cerrar. Todavía no se guardó nada.
       </div>
 
       <ResumenPreview preview={data.numeros} />
 
-      <div className="kpi-grid" style={{ marginTop: 12 }}>
+      <div className="kpi-grid mt-3">
         <div className="kpi-card">
           <div className="label">Sueldo Manos</div>
           <div className="value">{usd(s.sueldo)}</div>
-          <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>{s.aplicaMinimo ? "mínimo de US$ 400" : "10% de la ganancia neta final"}</div>
+          <div className="muted text-2xs mt-1">{s.aplicaMinimo ? "mínimo de US$ 400" : "10% de la ganancia neta final"}</div>
         </div>
         <div className="kpi-card">
           <div className="label">Ganancia disponible para socios</div>
@@ -556,23 +556,23 @@ function RevisionCierre({ id, onCerrado }: { id: string; onCerrado: () => void }
         </div>
       </div>
 
-      <h4 style={{ marginTop: 20 }}>Chequeos {alertas > 0 ? <span className="badge neg">{alertas} con alertas</span> : <span className="badge pos">Todo bien</span>}</h4>
+      <h4 className="mt-5">Chequeos {alertas > 0 ? <span className="badge neg">{alertas} con alertas</span> : <span className="badge pos">Todo bien</span>}</h4>
       {data.chequeos.map((c: any) => (
-        <div key={c.id} className="panel" style={{ marginTop: 8, padding: 12, borderLeft: `4px solid var(${c.estado === "OK" ? "--green" : "--red"})` }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div key={c.id} className="panel mt-2 p-3" style={{ borderLeft: `4px solid var(${c.estado === "OK" ? "--green" : "--red"})` }}>
+          <div className="flex items-center gap-2">
             <span className={`badge ${c.estado === "OK" ? "pos" : "neg"}`}>{c.estado === "OK" ? "OK" : "Revisar"}</span>
             <strong>{c.titulo}</strong>
           </div>
-          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{c.resumen}</div>
+          <div className="muted text-xs mt-2">{c.resumen}</div>
           {c.items.length > 0 && (
-            <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 13 }}>
+            <ul className="m-0 mt-2 pl-5 text-sm">
               {c.items.map((it: string, i: number) => <li key={i}>{it}</li>)}
             </ul>
           )}
         </div>
       ))}
 
-      <h4 style={{ marginTop: 20 }}>Movimientos de socios que entran</h4>
+      <h4 className="mt-5">Movimientos de socios que entran</h4>
       {data.movimientos.length === 0 ? (
         <div className="muted">Ninguno en el rango del período.</div>
       ) : (
@@ -592,9 +592,9 @@ function RevisionCierre({ id, onCerrado }: { id: string; onCerrado: () => void }
         </table>
       )}
 
-      <div style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+      <div className="mt-4 flex items-center gap-3 flex-wrap">
         {alertas > 0 && (
-          <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
+          <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={revisado} onChange={(e) => setRevisado(e.target.checked)} />
             Revisé las alertas y quiero cerrar igual
           </label>
@@ -645,9 +645,9 @@ function SueldoManos({ sueldo, previa, gananciaNetaFinal, onChanged }: { sueldo:
   }
 
   return (
-    <div className="panel" style={{ marginTop: 16 }}>
-      <div className="topbar" style={{ marginBottom: 8 }}>
-        <h4 style={{ margin: 0 }}>Sueldo de Manos</h4>
+    <div className="panel mt-4">
+      <div className="topbar mb-2">
+        <h4 className="m-0">Sueldo de Manos</h4>
         {estado ? <span className={`badge ${estado.clase}`}>{estado.texto}</span> : <span className="badge neutral">Vista previa</span>}
       </div>
       <div className="kpi-grid">
@@ -658,7 +658,7 @@ function SueldoManos({ sueldo, previa, gananciaNetaFinal, onChanged }: { sueldo:
         <div className="kpi-card">
           <div className="label">Sueldo Manos</div>
           <div className="value">{usd(importe)}</div>
-          <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+          <div className="muted text-2xs mt-1">
             {sueldo?.regla_manual
               ? "Cargado a mano (antes de la regla automática)"
               : `10% = ${usd(diezPorCiento)}${diezPorCiento < 400 ? " → se aplica el mínimo de US$ 400" : ""}`}
@@ -667,18 +667,18 @@ function SueldoManos({ sueldo, previa, gananciaNetaFinal, onChanged }: { sueldo:
         <div className="kpi-card">
           <div className="label">Ganancia disponible para socios</div>
           <div className={`value ${disponible >= 0 ? "pos" : "neg"}`}><Cifra texto={usd(disponible)} /></div>
-          <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>ganancia neta final − sueldo Manos</div>
+          <div className="muted text-2xs mt-1">ganancia neta final − sueldo Manos</div>
         </div>
       </div>
 
       {!sueldo && (
-        <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>
+        <div className="muted text-xs mt-2">
           Es una vista previa: el sueldo se genera como pendiente al cerrar el período.
         </div>
       )}
 
       {sueldo && (sueldo.estado === "PAGADO" || sueldo.equivalente_usdt != null) && (
-        <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>
+        <div className="muted text-xs mt-2">
           {sueldo.fecha_pago && <>Pago del {dateShort(sueldo.fecha_pago)}</>}
           {sueldo.pesos_pagados != null && <> · ARS {Number(sueldo.pesos_pagados).toLocaleString("es-AR")} a {Number(sueldo.cotizacion_ars_usdt)} = {usd(sueldo.equivalente_usdt)}</>}
           {sueldo.estado === "PAGADO" && <> · {textoMedioPagado(sueldo)}</>}
@@ -686,14 +686,14 @@ function SueldoManos({ sueldo, previa, gananciaNetaFinal, onChanged }: { sueldo:
       )}
 
       {sueldo?.estado === "REVISAR_DIFERENCIA" && (
-        <div className="error" style={{ marginTop: 10 }}>
+        <div className="error mt-3">
           Esperado {usd(sueldo.sueldo_usdt)} · ingresado {usd(sueldo.equivalente_usdt)} · diferencia{" "}
           {usd(Number(sueldo.equivalente_usdt) - Number(sueldo.sueldo_usdt))}. No se tocó la cuenta de Juan.
         </div>
       )}
 
       {sueldo?.estado === "REQUIERE_REVISION" && (
-        <div className="error" style={{ marginTop: 10 }}>
+        <div className="error mt-3">
           El período se volvió a cerrar con otra ganancia ({usd(sueldo.revision_base_usdt)}). Con la regla el sueldo sería{" "}
           {usd(sueldo.revision_sueldo_usdt)} y se pagó {usd(sueldo.sueldo_usdt)}: diferencia{" "}
           {usd(Number(sueldo.revision_sueldo_usdt) - Number(sueldo.sueldo_usdt))}.
@@ -701,11 +701,11 @@ function SueldoManos({ sueldo, previa, gananciaNetaFinal, onChanged }: { sueldo:
       )}
 
       {sueldo?.observaciones && (
-        <div className="muted" style={{ fontSize: 11, marginTop: 8, whiteSpace: "pre-line" }}>{sueldo.observaciones}</div>
+        <div className="muted text-2xs mt-2" style={{ whiteSpace: "pre-line" }}>{sueldo.observaciones}</div>
       )}
 
       {sueldo && (
-        <div className="row-actions" style={{ marginTop: 10, justifyContent: "flex-start" }}>
+        <div className="row-actions mt-3" style={{ justifyContent: "flex-start" }}>
           {(sueldo.estado === "PENDIENTE" || sueldo.estado === "REVISAR_DIFERENCIA") && (
             <button className="btn small" disabled={busy} onClick={() => setPagando(true)}>
               {sueldo.estado === "PENDIENTE" ? "Registrar pago" : "Corregir pago"}
@@ -1005,7 +1005,7 @@ function PagoSueldoForm({ esperado, onSubmit }: { esperado: number; onSubmit: (d
 
   return (
     <form onSubmit={submit}>
-      <div className="muted" style={{ marginBottom: 10 }}>
+      <div className="muted mb-3">
         Juan lo paga en pesos: al quedar pagado se le baja la deuda por {usd(esperado)}. No mueve Wallet Manos ni la cuenta de Manos.
       </div>
       <div className="form-grid">
@@ -1023,7 +1023,7 @@ function PagoSueldoForm({ esperado, onSubmit }: { esperado: number; onSubmit: (d
         </div>
       </div>
       {equivalente != null && (
-        <div className={Math.abs(diferencia!) <= 0.01 ? "success" : "error"} style={{ marginBottom: 10 }}>
+        <div className={`${Math.abs(diferencia!) <= 0.01 ? "success" : "error"} mb-3`}>
           Equivalente {usd(equivalente)} · esperado {usd(esperado)}
           {Math.abs(diferencia!) > 0.01 && <> · diferencia {usd(diferencia!)} (quedaría en "Revisar diferencia")</>}
         </div>
@@ -1103,7 +1103,7 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
   return (
     <form onSubmit={onSubmit}>
       {yaAplicado && (
-        <div className="muted" style={{ marginBottom: 10, fontSize: 12 }}>
+        <div className="muted mb-3 text-xs">
           Este ajuste ya tiene {ajuste.periodos_aplicados} cuota(s) aplicada(s) — el monto, lo que absorbe DigiPlayers y la
           cantidad de cuotas quedan bloqueados hasta reabrir esos períodos.
         </div>
