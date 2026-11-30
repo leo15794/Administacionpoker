@@ -1,4 +1,4 @@
-import { Fragment, Suspense, useEffect, useRef, useState } from "react";
+import { Fragment, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import Loading from "../components/Loading";
@@ -9,6 +9,7 @@ import InstallAppBanner from "../components/InstallAppBanner";
 import PortalNotificacionesBanner from "../components/PortalNotificacionesBanner";
 import BandejaAvisos from "../components/BandejaAvisos";
 import { DockOverlay, useMenuPos } from "../components/MenuDock";
+import { IrA, PanelMas, useAtajoIrA, useFavoritos, type SeccionNav } from "../components/DockFavoritos";
 import { iconosPoker } from "../components/IconosPoker";
 import VistaDividida, { useVistaDividida } from "../components/VistaDividida";
 import Notificaciones from "./Notificaciones";
@@ -246,6 +247,9 @@ const NOMBRE_CORTO: Record<string, string> = {
   wallet: "Wallet", garantias: "Garantías", proveedores: "Proveed.", supervisores: "Superv.", cuentasAgentes: "Agentes",
   cuentasSocios: "Socios", comisionesReferidos: "Referidos", resumenClub: "Por club", rodeo: "Rodeo", resumenFinanciero: "Financiero",
 };
+// Favoritos de fábrica del dock de escritorio (30/11/2026, pedido de Leo: "hasta 9, lo más usado es en PC"). Cada uno los cambia
+// desde "Más" con la estrella; el resto de las secciones queda en "Más" y en "Ir a…" (Ctrl+K). Ver components/DockFavoritos.tsx.
+const FAVORITOS_DE_FABRICA = ["resumen", "agentes", "cierres", "jugadoresBancados", "wallet", "garantias", "proveedores", "supervisores", "cuentasSocios"];
 // Las 4 fichas fijas del dock en celular (la quinta es "Más").
 const ACCESOS_CELULAR = ["resumen", "cierres", "supervisores", "wallet"];
 // Secciones que se pueden poner en cada panel de la vista dividida.
@@ -321,6 +325,16 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
   const [navOrder, setNavOrder] = useState<string[]>(getInitialNavOrder);
   const [groupsOpen, setGroupsOpen] = useState<Record<string, boolean>>(getInitialGroupsOpen);
   const dragKey = useRef<string | null>(null);
+  const { favs, alternar: alternarFavorito } = useFavoritos(DEFAULT_NAV_ORDER, FAVORITOS_DE_FABRICA);
+  const [dmAbierto, setDmAbierto] = useState(false);
+  const [iraAbierto, setIraAbierto] = useState(false);
+  const abrirIrA = useCallback(() => {
+    setDmAbierto(false);
+    setIraAbierto(true);
+  }, []);
+  const cerrarDm = useCallback(() => setDmAbierto(false), []);
+  const cerrarIrA = useCallback(() => setIraAbierto(false), []);
+  useAtajoIrA(role === "ADMIN", abrirIrA);
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
 
   // (24/09/2026, pedido de Leo: "a veces hay que apretar F5 para que se actualice") -- en vez de
@@ -446,6 +460,10 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
   // usuario lo haya contraído, para no esconder "dónde estoy parado" dentro del menú.
   const activeItem = NAV_ITEMS.find((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to)));
   const activeGroupKey = activeItem?.group;
+  const seccionesNav: SeccionNav[] = navOrder
+    .map((k) => NAV_ITEMS.find((i) => i.key === k))
+    .filter((i): i is (typeof NAV_ITEMS)[number] => !!i)
+    .map((i) => ({ key: i.key, to: i.to, end: i.end, label: i.label, group: i.group, icono: icon[i.icon] }));
 
   function toggleGroup(key: string) {
     setGroupsOpen((prev) => {
@@ -501,7 +519,8 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
         >
           {role === "ADMIN" ? (
             NAV_GROUPS.map((grupo, gi) => {
-              const keys = navOrder.filter((key) => NAV_ITEMS.find((i) => i.key === key)?.group === grupo.key);
+              // Solo los favoritos (máx. 9); un grupo sin favoritos no aparece. El resto está en "Más" / "Ir a…".
+              const keys = navOrder.filter((key) => favs.includes(key) && NAV_ITEMS.find((i) => i.key === key)?.group === grupo.key);
               if (keys.length === 0) return null;
               return (
                 <Fragment key={grupo.key}>
@@ -570,6 +589,28 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
               )}
             </div>
           )}
+          {role === "ADMIN" && (
+            <div className="df-g df-extra">
+              <button
+                type="button"
+                className={`df-k ${dmAbierto || (activeItem && !favs.includes(activeItem.key)) ? "active" : ""}`}
+                onClick={() => setDmAbierto((v) => !v)}
+                title="Todas las secciones"
+                aria-expanded={dmAbierto}
+              >
+                <i>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></svg>
+                </i>
+                <span>{!dmAbierto && activeItem && !favs.includes(activeItem.key) ? NOMBRE_CORTO[activeItem.key] : "Más"}</span>
+              </button>
+              <button type="button" className="df-k" onClick={abrirIrA} title="Ir a una sección (Ctrl+K)">
+                <i>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                </i>
+                <span>Ir a…</span>
+              </button>
+            </div>
+          )}
           <span className="df-sep df-sep-fin" aria-hidden="true" />
           <div className="df-g df-util">
             {role === "ADMIN" && navOrder.join() !== DEFAULT_NAV_ORDER.join() && (
@@ -589,6 +630,17 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
           </div>
         </nav>
       )}
+      {role === "ADMIN" && pos !== "top" && dmAbierto && (
+        <PanelMas
+          pos={pos}
+          grupos={NAV_GROUPS}
+          secciones={seccionesNav}
+          favs={favs}
+          onAlternar={alternarFavorito}
+          onCerrar={cerrarDm}
+        />
+      )}
+      {role === "ADMIN" && iraAbierto && <IrA secciones={seccionesNav} onCerrar={cerrarIrA} />}
       <header className="topnav">
         <div className="tn-brand" onPointerDown={empezarArrastre} title="Arrastrá a un borde (abajo, izquierda o arriba) para mover el menú">
           <div className="brand-mark" aria-hidden="true">P</div>
