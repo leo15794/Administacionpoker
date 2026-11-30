@@ -1,41 +1,44 @@
+import { Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { lazyPage } from "./lazyPage";
+import Loading from "./components/Loading";
 import Login from "./pages/Login";
-import CambiarClave from "./pages/CambiarClave";
-import Shell from "./pages/Shell";
-import Resumen from "./pages/Resumen";
-import Agentes from "./pages/Agentes";
-import Movimientos from "./pages/Movimientos";
-import Cierres from "./pages/Cierres";
-import Usuarios from "./pages/Usuarios";
-import ComisionesReferidos from "./pages/ComisionesReferidos";
-import ResumenFinanciero from "./pages/ResumenFinanciero";
+const CambiarClave = lazyPage(() => import("./pages/CambiarClave"));
+const Shell = lazyPage(() => import("./pages/Shell"));
+const Resumen = lazyPage(() => import("./pages/Resumen"));
+const Agentes = lazyPage(() => import("./pages/Agentes"));
+const Movimientos = lazyPage(() => import("./pages/Movimientos"));
+const Cierres = lazyPage(() => import("./pages/Cierres"));
+const Usuarios = lazyPage(() => import("./pages/Usuarios"));
+const ComisionesReferidos = lazyPage(() => import("./pages/ComisionesReferidos"));
+const ResumenFinanciero = lazyPage(() => import("./pages/ResumenFinanciero"));
 // (25/09/2026, pedido de Leo: "necesito un login por fuera para esta seccion... asi no me
 // sirve") -- TeamBack Affiliates se monta en una ruta TOTALMENTE APARTE más abajo (/teamback),
 // fuera del <RequireAuth> y del <Shell> del sistema principal -- no pasa por /login ni por
 // api.getToken() (el token del sistema principal). La propia página maneja su login (ver
 // TeamBackAffiliates.tsx: TbLogin, tb_token/tb_session en localStorage).
-import TeamBackAffiliates from "./pages/TeamBackAffiliates";
-import Garantias from "./pages/Garantias";
-import Proveedores from "./pages/Proveedores";
-import Supervisores from "./pages/Supervisores";
-import CuentasAgentes from "./pages/CuentasAgentes";
-import RakebackPendiente from "./pages/RakebackPendiente";
-import CuentasSocios from "./pages/CuentasSocios";
-import Liquidaciones from "./pages/Liquidaciones";
-import ResumenClub from "./pages/ResumenClub";
-import JugadoresBancados from "./pages/JugadoresBancados";
-import Rodeo from "./pages/Rodeo";
-import ResumenAgentes from "./pages/ResumenAgentes";
-import Wallet from "./pages/Wallet";
-import MiCuenta from "./pages/MiCuenta";
-import MiSupervision from "./pages/MiSupervision";
-import MisAgentes from "./pages/MisAgentes";
-import MisSubagentes from "./pages/MisSubagentes";
-import MiSubagente from "./pages/MiSubagente";
-import Notificaciones from "./pages/Notificaciones";
-import MiProveedor from "./pages/MiProveedor";
-import MiSocio from "./pages/MiSocio";
-import MiProveedorCierre from "./pages/MiProveedorCierre";
+const TeamBackAffiliates = lazyPage(() => import("./pages/TeamBackAffiliates"));
+const Garantias = lazyPage(() => import("./pages/Garantias"));
+const Proveedores = lazyPage(() => import("./pages/Proveedores"));
+const Supervisores = lazyPage(() => import("./pages/Supervisores"));
+const CuentasAgentes = lazyPage(() => import("./pages/CuentasAgentes"));
+const RakebackPendiente = lazyPage(() => import("./pages/RakebackPendiente"));
+const CuentasSocios = lazyPage(() => import("./pages/CuentasSocios"));
+const Liquidaciones = lazyPage(() => import("./pages/Liquidaciones"));
+const ResumenClub = lazyPage(() => import("./pages/ResumenClub"));
+const JugadoresBancados = lazyPage(() => import("./pages/JugadoresBancados"));
+const Rodeo = lazyPage(() => import("./pages/Rodeo"));
+const ResumenAgentes = lazyPage(() => import("./pages/ResumenAgentes"));
+const Wallet = lazyPage(() => import("./pages/Wallet"));
+const MiCuenta = lazyPage(() => import("./pages/MiCuenta"));
+const MiSupervision = lazyPage(() => import("./pages/MiSupervision"));
+const MisAgentes = lazyPage(() => import("./pages/MisAgentes"));
+const MisSubagentes = lazyPage(() => import("./pages/MisSubagentes"));
+const MiSubagente = lazyPage(() => import("./pages/MiSubagente"));
+const Notificaciones = lazyPage(() => import("./pages/Notificaciones"));
+const MiProveedor = lazyPage(() => import("./pages/MiProveedor"));
+const MiSocio = lazyPage(() => import("./pages/MiSocio"));
+const MiProveedorCierre = lazyPage(() => import("./pages/MiProveedorCierre"));
 import { ConfirmProvider } from "./components/ConfirmProvider";
 import { api } from "./api";
 
@@ -61,6 +64,7 @@ export default function App() {
   return (
     <ConfirmProvider>
       <BrowserRouter>
+        <Suspense fallback={<Loading />}>
         <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/cambiar-clave" element={<CambiarClave />} />
@@ -166,6 +170,7 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </ConfirmProvider>
   );

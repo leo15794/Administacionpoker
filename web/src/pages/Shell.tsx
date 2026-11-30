@@ -1,6 +1,7 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
+import Loading from "../components/Loading";
 import GlobalSearch from "../components/GlobalSearch";
 import NotificationBell from "../components/NotificationBell";
 import IdleGuard from "../components/IdleGuard";
@@ -828,7 +829,9 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
             }}
           />
         ) : (
-          <Outlet key={`${location.pathname}:${refreshKey}`} />
+          <Suspense fallback={<Loading />}>
+            <Outlet key={`${location.pathname}:${refreshKey}`} />
+          </Suspense>
         )}
       </div>
       {/* (19/10/2026, pedido de Leo, mockup aprobado) Barra inferior SOLO en celular y SOLO para el
