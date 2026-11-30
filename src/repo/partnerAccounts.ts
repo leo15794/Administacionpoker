@@ -235,7 +235,12 @@ export async function eliminarMovimiento(id: string, createdBy?: string | null) 
   const actual = existing.rows[0];
   if (!actual) throw new Error("No se encontró ese movimiento.");
   await bloquearSiEsPagoDeSueldo(id);
-  if (actual.treasury_adjustment_id) {
+  // Si la salida de Wallet ya se revirtió aparte (ej. desde la Wallet, 30/11/2026: Leo revirtió el Wallet de un retiro cargado por
+  // error y después "Deshacer" fallaba con "ya fue revertido"), la plata ya volvió: se borra el movimiento sin revertir dos veces.
+  const ajuste = actual.treasury_adjustment_id
+    ? (await pool.query(`SELECT status FROM treasury_adjustments WHERE id = $1`, [actual.treasury_adjustment_id])).rows[0]
+    : null;
+  if (ajuste && ajuste.status !== "REVERTIDO") {
     await revertirAjusteTesoreria(
       actual.treasury_adjustment_id,
       `Se eliminó el movimiento "${actual.concept}" en Cuentas de socios.`,
@@ -427,8 +432,10 @@ export async function getAgregadosSocios() {
   // Historial de Retiros de socios agrupado por cuenta (12/11/2026, pedido de Leo, mismo panel del mockup 91). Un Retiro en negativo es un
   // "Retiro socio" (baja la deuda); en positivo, un retiro común. Para el total cuentan los dos en valor absoluto (MONTO_CATEGORIA_SQL).
   const retirosR = await pool.query(
-    `SELECT e.id, e.account_id, pa.name AS account_name, pa.kind, e.concept, e.amount, e.entry_date, e.notes, e.treasury_adjustment_id
+    `SELECT e.id, e.account_id, pa.name AS account_name, pa.kind, e.concept, e.amount, e.entry_date, e.notes, e.treasury_adjustment_id,
+            ta.status AS wallet_status
      FROM partner_account_entries e JOIN partner_accounts pa ON pa.id = e.account_id
+     LEFT JOIN treasury_adjustments ta ON ta.id = e.treasury_adjustment_id
      WHERE e.category = 'RETIRO'
      ORDER BY e.entry_date DESC, e.created_at DESC`
   );
@@ -463,7 +470,7 @@ export async function getAgregadosSocios() {
       porCuenta.set(grupoId, g);
     }
     g.total = round2(g.total + Math.abs(monto));
-    g.retiros.push({ id: r.id, concepto, monto: Math.abs(monto), retiroSocio, fecha: toFecha(r.entry_date), notas: r.notes, wallet: r.treasury_adjustment_id != null, compensado: compensado.get(r.id) ?? 0 });
+    g.retiros.push({ id: r.id, concepto, monto: Math.abs(monto), retiroSocio, fecha: toFecha(r.entry_date), notas: r.notes, wallet: r.treasury_adjustment_id != null, walletRevertido: r.wallet_status === "REVERTIDO", compensado: compensado.get(r.id) ?? 0 });
   }
   const retirosPorSocio = Array.from(porCuenta.values()).sort((a, b) => Number(a.operativa) - Number(b.operativa) || b.total - a.total);
 
