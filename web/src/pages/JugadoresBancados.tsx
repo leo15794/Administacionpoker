@@ -233,12 +233,12 @@ export default function JugadoresBancados() {
       </WmSaldoCard>
       <div className="panel">
         <h3>Buscar y marcar un jugador</h3>
-        <input
+        <input className="mb-3"
           type="text"
           placeholder="Nombre o ID del jugador..."
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          style={{ width: 320, marginBottom: 10 }}
+          style={{ width: 320 }}
         />
         {error && <div className="error">{error}</div>}
         {busqueda.trim().length >= 2 && (
@@ -327,14 +327,14 @@ export default function JugadoresBancados() {
       </div>
 
       <div className="panel">
-        <div className="topbar" style={{ marginBottom: 14 }}>
-          <h3 style={{ margin: 0 }}>Filtros</h3>
+        <div className="topbar mb-4">
+          <h3 className="m-0">Filtros</h3>
         </div>
-        <div className="muted" style={{ marginBottom: 12 }}>
+        <div className="muted mb-3">
           Filtra por rango de semanas y/o por bancado(s) puntuales — aplica tanto al resumen como
           al historial de abajo. Sin filtros, se ve todo.
         </div>
-        <div className="form-grid" style={{ marginBottom: 12 }}>
+        <div className="form-grid mb-3">
           <div className="field">
             <label>Semana desde</label>
             <input type="date" value={filtroWeekStart} onChange={(e) => setFiltroWeekStart(e.target.value)} />
@@ -355,14 +355,14 @@ export default function JugadoresBancados() {
             </button>
             {selectorJugadoresAbierto && (
               <div
-                className="panel"
-                style={{ position: "absolute", zIndex: 10, top: "100%", left: 0, right: 0, maxHeight: 260, overflowY: "auto", marginTop: 4, boxShadow: "var(--shadow-lift, 0 8px 24px rgba(0,0,0,0.3))" }}
+                className="panel mt-1"
+                style={{ position: "absolute", zIndex: 10, top: "100%", left: 0, right: 0, maxHeight: 260, overflowY: "auto", boxShadow: "var(--shadow-lift, 0 8px 24px rgba(0,0,0,0.3))" }}
               >
                 {bancados.length === 0 ? (
                   <div className="muted">No hay jugadores bancados todavía.</div>
                 ) : (
                   bancados.map((b) => (
-                    <label key={b.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0", cursor: "pointer" }}>
+                    <label className="flex items-center gap-2 py-1 px-0 cursor-pointer" key={b.id}>
                       <input type="checkbox" checked={filtroPlayerIds.has(b.id)} onChange={() => toggleFiltroJugador(b.id)} />
                       <span>{b.display_name ?? "Sin nombre"} <span className="muted">#{b.external_id}</span></span>
                     </label>
@@ -371,7 +371,7 @@ export default function JugadoresBancados() {
               </div>
             )}
           </div>
-          <div className="field" style={{ alignSelf: "flex-end", display: "flex", gap: 8 }}>
+          <div className="field flex gap-2" style={{ alignSelf: "flex-end" }}>
             <button className="btn" onClick={aplicarFiltros}>Aplicar filtros</button>
             <button className="btn secondary" onClick={limpiarFiltros}>Limpiar</button>
           </div>
@@ -379,10 +379,10 @@ export default function JugadoresBancados() {
       </div>
 
       <div className="wm-card wm-tabla">
-        <div className="topbar" style={{ marginBottom: 14 }}>
-          <h3 style={{ margin: 0 }}>Resumen histórico de bancados</h3>
+        <div className="topbar mb-4">
+          <h3 className="m-0">Resumen histórico de bancados</h3>
         </div>
-        <div className="muted" style={{ marginBottom: 12 }}>
+        <div className="muted mb-3">
           Acumulado de todos los cierres semanales de cada jugador bancado — ganancia del jugador vs. ganancia de la
           empresa, para ver el desglose sin tener que abrir cada uno. Respeta los filtros de arriba.
         </div>
@@ -432,10 +432,10 @@ export default function JugadoresBancados() {
       </div>
 
       <div className="wm-card wm-tabla">
-        <div className="topbar" style={{ marginBottom: 14 }}>
-          <h3 style={{ margin: 0 }}>Historial de la banca</h3>
+        <div className="topbar mb-4">
+          <h3 className="m-0">Historial de la banca</h3>
         </div>
-        <div className="muted" style={{ marginBottom: 12 }}>
+        <div className="muted mb-3">
           Fila por fila, cada cierre semanal (o recarga de capital) de cada bancado. Respeta los filtros de arriba.
         </div>
         {cargandoHistorial ? (
@@ -488,7 +488,7 @@ export default function JugadoresBancados() {
                     <td className="row-actions">
                       {h.tipo === "CIERRE_SEMANAL" && h.status !== "REVERTIDO" && (
                         h.wallet_pagado_at ? (
-                          <span className="badge pos" style={{ marginRight: 6 }} title="Pagado a la Wallet">Pagado</span>
+                          <span className="badge pos mr-2" title="Pagado a la Wallet">Pagado</span>
                         ) : (
                           <button
                             className="btn secondary small"
@@ -501,7 +501,7 @@ export default function JugadoresBancados() {
                         )
                       )}
                       {h.status === "REVERTIDO" ? (
-                        <span className="badge neg" style={{ marginRight: 6 }}>Revertido</span>
+                        <span className="badge neg mr-2">Revertido</span>
                       ) : (
                         <button
                           className="btn secondary small"
@@ -555,7 +555,7 @@ function FilaBancado({
     <>
       <tr>
         <td>
-          <button className="btn secondary small" onClick={onToggle} style={{ padding: "2px 8px" }}>
+          <button className="btn secondary small py-05 px-2" onClick={onToggle}>
             {abierto ? "▾" : "▸"}
           </button>
         </td>
@@ -828,13 +828,13 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
     }
   }
 
-  if (cargandoConfig) return <div className="muted" style={{ padding: "10px 0" }}>Cargando banca...</div>;
+  if (cargandoConfig) return <div className="muted py-3 px-0">Cargando banca...</div>;
 
   return (
-    <div style={{ padding: "10px 0 16px" }}>
+    <div className="p-0 pt-3 pb-4">
       {(!config || editandoConfig) && (
-        <div className="panel" style={{ marginBottom: 12 }}>
-          <h4 style={{ marginTop: 0 }}>{config ? "Editar configuración de la banca" : "Configurar la banca (primera vez)"}</h4>
+        <div className="panel mb-3">
+          <h4 className="mt-0">{config ? "Editar configuración de la banca" : "Configurar la banca (primera vez)"}</h4>
           <div className="form-grid">
             <div className="field">
               <label>% Jugador</label>
@@ -877,7 +877,7 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
             <label>Observaciones (opcional)</label>
             <input value={observacionesCfg} onChange={(e) => setObservacionesCfg(e.target.value)} />
           </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+          <div className="flex gap-2 mt-3">
             <button className="btn small" disabled={guardandoConfig} onClick={guardarConfig}>
               {guardandoConfig ? "Guardando..." : "Guardar configuración"}
             </button>
@@ -890,20 +890,20 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
 
       {config && !editandoConfig && (
         <>
-          <div className="panel" style={{ marginBottom: 12 }}>
-            <div className="topbar" style={{ marginBottom: 10 }}>
-              <h4 style={{ margin: 0 }}>Estado actual</h4>
+          <div className="panel mb-3">
+            <div className="topbar mb-3">
+              <h4 className="m-0">Estado actual</h4>
               <button className="btn secondary small" onClick={() => setEditandoConfig(true)}>Editar configuración</button>
             </div>
-            <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+            <div className="flex gap-6 flex-wrap">
               <span>Capital actual: <strong>{usd(estado?.capitalActual ?? 0)}</strong></span>
               <span>Makeup actual: <strong className={Number(estado?.makeupActual ?? 0) > 0 ? "neg" : "pos"}>{usd(estado?.makeupActual ?? 0)}</strong></span>
               <span className="muted">% Jugador {num(Number(config.pct_jugador) * 100, 1)}% · % Banca {num(Number(config.pct_banca) * 100, 1)}% · Rakeback Jugador {num(Number(config.rakeback_pct) * 100, 1)}% · Rakeback Banca {num(Number(config.rakeback_banca_pct ?? 0) * 100, 1)}% · % Unión (informativo) {num(Number(config.union_share_pct ?? 0) * 100, 1)}%</span>
             </div>
           </div>
 
-          <div className="panel" style={{ marginBottom: 12 }}>
-            <h4 style={{ marginTop: 0 }}>Recargar capital <Ayuda>Para cuando el jugador se queda en 0 (o negativo) a mitad de camino y hay que volver a cargarle fichas — no toca
+          <div className="panel mb-3">
+            <h4 className="mt-0">Recargar capital <Ayuda>Para cuando el jugador se queda en 0 (o negativo) a mitad de camino y hay que volver a cargarle fichas — no toca
               rake/rakeback/makeup, solo el capital. Un monto negativo lo descuenta en vez de recargarlo.</Ayuda></h4>
             <div className="form-grid">
               <div className="field">
@@ -925,8 +925,8 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
             </button>
           </div>
 
-          <div className="panel" style={{ marginBottom: 12 }}>
-            <h4 style={{ marginTop: 0 }}>Cerrar semana</h4>
+          <div className="panel mb-3">
+            <h4 className="mt-0">Cerrar semana</h4>
             <div className="form-grid">
               <div className="field">
                 <label>Semana desde</label>
@@ -947,7 +947,7 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
               <div className="field">
                 <label>Ticket promocional (opcional, USD)</label>
                 <input value={ticketPromocional} onChange={(e) => { setTicketPromocional(e.target.value); setPrevia(null); }} type="number" step="0.01" />
-                <span className="muted" style={{ fontSize: 12 }}>
+                <span className="muted text-xs">
                   Regalo a este jugador pagado por nosotros (no por el bancado) — poné el monto en negativo. Resta solo de nuestra ganancia; no le cambia nada al bancado (ni pago, ni makeup, ni capital).
                 </span>
               </div>
@@ -963,7 +963,7 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
               <input value={observacionesCierre} onChange={(e) => setObservacionesCierre(e.target.value)} />
             </div>
             {errorCierre && <div className="error">{errorCierre}</div>}
-            <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10 }}>
+            <div className="flex gap-2 items-center mt-3">
               <button className="btn secondary small" disabled={calculando} onClick={previsualizar}>
                 {calculando ? "Calculando..." : "Previsualizar"}
               </button>
@@ -974,7 +974,7 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
               )}
             </div>
             {previa && (
-              <table style={{ marginTop: 12 }}>
+              <table className="mt-3">
                 <tbody>
                   <tr><td>Resultado mesas</td><td>{usd(previa.resultadoMesas)}</td></tr>
                   <tr><td>Rake generado</td><td>{usd(previa.rakeTotal)}</td></tr>
@@ -1005,8 +1005,8 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
           </div>
 
           <div className="panel">
-            <div className="topbar" style={{ marginBottom: 10 }}>
-              <h4 style={{ margin: 0 }}>Historial de este jugador</h4>
+            <div className="topbar mb-3">
+              <h4 className="m-0">Historial de este jugador</h4>
               {historial.length > 0 && (
                 <button className="btn secondary small" onClick={() => setHistorialAbierto((v) => !v)}>
                   {historialAbierto ? "Contraer semanas" : "Ver semanas"}
@@ -1030,7 +1030,7 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
                   const totalRakebackBanca = activas.reduce((acc: number, h: any) => acc + Number(h.rakeback_banca_total ?? 0), 0);
                   const totalUnionShare = activas.reduce((acc: number, h: any) => acc + Number(h.union_share_total ?? 0), 0);
                   return (
-                    <div className="muted" style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 10 }}>
+                    <div className="muted flex gap-6 flex-wrap mb-3">
                       <span>Rake generado total (acumulado): <strong>{usd(totalRake)}</strong></span>
                       <span>Rakeback Bancado (acumulado): <strong>{usd(totalRakeback)}</strong></span>
                       <span>Rake Banca (acumulado): <strong>{usd(totalRakeBanca)}</strong></span>
@@ -1077,7 +1077,7 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
                             <td className="row-actions">
                               {h.tipo === "CIERRE_SEMANAL" && h.status !== "REVERTIDO" && (
                                 h.wallet_pagado_at ? (
-                                  <span className="badge pos" style={{ marginRight: 6 }} title="Pagado a la Wallet">Pagado</span>
+                                  <span className="badge pos mr-2" title="Pagado a la Wallet">Pagado</span>
                                 ) : (
                                   <button
                                     className="btn secondary small"
@@ -1092,7 +1092,7 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
                               {h.status !== "REVERTIDO" ? (
                                 <button className="btn secondary small" onClick={() => revertir(h)}>Revertir</button>
                               ) : (
-                                <span className="badge neg" style={{ marginRight: 6 }}>Revertido</span>
+                                <span className="badge neg mr-2">Revertido</span>
                               )}
                               <button
                                 className="btn secondary small"
@@ -1306,19 +1306,19 @@ function ImportarBancados({ onCierreAplicado }: { onCierreAplicado: () => void }
       {error && <div className="error">{error}</div>}
 
       {paso === "elegir_archivo" && (
-        <button className="btn small" disabled={analizando} onClick={analizar} style={{ marginTop: 6 }}>
+        <button className="btn small mt-2" disabled={analizando} onClick={analizar}>
           {analizando ? "Analizando..." : "Analizar archivo"}
         </button>
       )}
 
       {paso === "elegir_club" && (
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-3">
           {hojasFormatoInvalido.length > 0 && (
-            <div className="muted" style={{ marginBottom: 10 }}>
+            <div className="muted mb-3">
               Hojas ignoradas (no tienen el formato esperado): {hojasFormatoInvalido.map((h) => h.sheetName).join(", ")}.
             </div>
           )}
-          <div style={{ marginBottom: 10 }}>
+          <div className="mb-3">
             El nombre de la hoja no coincide solo con ningún club — elegí a qué club corresponde cada una:
           </div>
           {hojasDetectadas.map((h) => (
@@ -1335,17 +1335,17 @@ function ImportarBancados({ onCierreAplicado }: { onCierreAplicado: () => void }
               </select>
             </div>
           ))}
-          <button className="btn small" disabled={analizando} onClick={() => confirmarClubesYBuscar()} style={{ marginTop: 6 }}>
+          <button className="btn small mt-2" disabled={analizando} onClick={() => confirmarClubesYBuscar()}>
             {analizando ? "Buscando..." : "Confirmar y buscar bancados"}
           </button>
         </div>
       )}
 
       {paso === "resultado" && (
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-3">
           <button className="btn secondary small" onClick={reiniciar}>Analizar otro archivo</button>
           {items.length > 0 && (
-            <div style={{ overflowX: "auto", marginTop: 14 }}>
+            <div className="mt-4" style={{ overflowX: "auto" }}>
               <table>
                 <thead>
                   <tr>
@@ -1439,13 +1439,13 @@ function FilaImportBancado({
         <td>{item.clubName}</td>
         <td>{item.agentName}</td>
         <td className="num">
-          <input value={resultadoMesas} onChange={(e) => { setResultadoMesas(e.target.value); setPrevia(null); }} type="number" step="0.01" style={{ width: 90, textAlign: "right" }} disabled={aplicado} />
+          <input className="text-right" value={resultadoMesas} onChange={(e) => { setResultadoMesas(e.target.value); setPrevia(null); }} type="number" step="0.01" style={{ width: 90 }} disabled={aplicado} />
         </td>
         <td className="num">
-          <input value={rakeTotal} onChange={(e) => { setRakeTotal(e.target.value); setPrevia(null); }} type="number" step="0.01" style={{ width: 90, textAlign: "right" }} disabled={aplicado} />
+          <input className="text-right" value={rakeTotal} onChange={(e) => { setRakeTotal(e.target.value); setPrevia(null); }} type="number" step="0.01" style={{ width: 90 }} disabled={aplicado} />
         </td>
         <td className="num">
-          <input value={ticketPromocional} onChange={(e) => { setTicketPromocional(e.target.value); setPrevia(null); }} type="number" step="0.01" style={{ width: 90, textAlign: "right" }} disabled={aplicado} placeholder="0" />
+          <input className="text-right" value={ticketPromocional} onChange={(e) => { setTicketPromocional(e.target.value); setPrevia(null); }} type="number" step="0.01" style={{ width: 90 }} disabled={aplicado} placeholder="0" />
         </td>
         <td className="row-actions">
           {aplicado ? (
@@ -1483,7 +1483,7 @@ function FilaImportBancado({
           <td colSpan={6}>
             {error && <div className="error">{error}</div>}
             {previa && (
-              <div className="muted" style={{ display: "flex", gap: 16, flexWrap: "wrap", padding: "4px 0" }}>
+              <div className="muted flex gap-4 flex-wrap py-1 px-0">
                 <span>Rakeback: <strong>{usd(previa.rakebackTotal)}</strong></span>
                 <span>Makeup: {usd(previa.makeupAnterior)} → {usd(previa.makeupNuevo)}</span>
                 <span>Pago total jugador: <strong>{usd(previa.pagoJugadorTotal)}</strong></span>
