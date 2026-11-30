@@ -39,7 +39,7 @@ export default function Garantias() {
     return (
       <div className="error">
         No se pudo cargar Garantías: {error}
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-3">
           <button className="btn secondary small" onClick={refresh}>Reintentar</button>
         </div>
       </div>
@@ -95,7 +95,7 @@ export default function Garantias() {
                   <td className="num money">{usd(g.amount)}</td>
                   <td className="num money">{usd(g.consumed)}</td>
                   <td className="num"><span className="badge neutral">{usd(Number(g.amount) - Number(g.consumed))}</span></td>
-                  <td className="muted" style={{ fontSize: 12 }} title={g.notes || undefined}>{g.notes || "—"}</td>
+                  <td className="muted text-xs" title={g.notes || undefined}>{g.notes || "—"}</td>
                   <td className="muted">{dateShort(g.updated_at)}</td>
                   <td>
                     <button className="btn secondary small" onClick={() => setShowAjuste({ agentId: g.agent_id })}>
@@ -129,7 +129,7 @@ export default function Garantias() {
                   <td className="num money">{m.type === "BAJA" ? "—" : usd(m.amount)}</td>
                   <td className="num money">{usd(m.resulting_amount)}</td>
                   <td className="num money">{usd(m.resulting_consumed)}</td>
-                  <td className="muted" style={{ fontSize: 12 }} title={m.notes || undefined}>{m.notes || "—"}</td>
+                  <td className="muted text-xs" title={m.notes || undefined}>{m.notes || "—"}</td>
                 </tr>
               ))}
             </tbody>

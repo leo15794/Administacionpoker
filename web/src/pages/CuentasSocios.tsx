@@ -169,7 +169,7 @@ export default function CuentasSocios() {
     return (
       <div className="error">
         No se pudo cargar Cuentas de socios: {error}
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-3">
           <button className="btn secondary small" onClick={refresh}>Reintentar</button>
         </div>
       </div>
@@ -234,10 +234,10 @@ export default function CuentasSocios() {
           <div className="wm-card cs-ret">
             <div className="wm-cab">
               <div className="wm-h">Historial de retiros <span className="wm-n">{usd(agregados.retirosSocios)}</span></div>
-              <span className="muted" style={{ fontSize: 12 }}>Todos los movimientos con categoría Retiro, agrupados por cuenta</span>
+              <span className="muted text-xs">Todos los movimientos con categoría Retiro, agrupados por cuenta</span>
             </div>
             {(agregados.retirosPorSocio ?? []).length === 0 ? (
-              <div className="muted" style={{ padding: "8px 0" }}>Todavía no hay retiros cargados.</div>
+              <div className="muted py-2 px-0">Todavía no hay retiros cargados.</div>
             ) : (
               (agregados.retirosPorSocio ?? []).map((g: any) => (
                 <div key={g.accountId} className="cs-ret-g">
@@ -291,7 +291,7 @@ export default function CuentasSocios() {
             }
           />
           {cuentas.length === 0 ? (
-            <div className="muted" style={{ padding: "12px 0" }}>Todavía no hay ninguna cuenta cargada — creá una con "+ Nueva cuenta" (ej. "Uriel", "Juan").</div>
+            <div className="muted py-3 px-0">Todavía no hay ninguna cuenta cargada — creá una con "+ Nueva cuenta" (ej. "Uriel", "Juan").</div>
           ) : (
             <>
               <div className="cs-th">
@@ -331,7 +331,7 @@ export default function CuentasSocios() {
                   </div>
                 );
               })}
-              {cuentasVisibles.length === 0 && <div className="muted" style={{ padding: "16px 8px" }}>Ninguna cuenta coincide con la búsqueda.</div>}
+              {cuentasVisibles.length === 0 && <div className="muted py-4 px-2">Ninguna cuenta coincide con la búsqueda.</div>}
               <div className="wm-pie">
                 <div className="wm-tot">
                   <span>Le deben a la empresa <b className="out">{usd(cuentasVisibles.filter((c) => c.kind !== "OPERATIVA").reduce((a, c) => a + Math.max(Number(c.saldo), 0), 0))}</b></span>
@@ -440,14 +440,14 @@ export default function CuentasSocios() {
 
       {cuentaMovimientos && (
         <Modal title={`Movimientos — ${cuentaMovimientos.name}`} onClose={() => setShowMovimientosDe(null)} wide>
-          <div className="topbar" style={{ marginBottom: 14, alignItems: "center" }}>
+          <div className="topbar mb-4 items-center">
             <div>
-              <div style={{ fontSize: 13 }} className="muted">
+              <div className="muted text-sm">
                 {cuentaMovimientos.kind === "OPERATIVA" ? "Total acumulado" : labelDebeFavor(cuentaMovimientos.saldo)}
               </div>
               <div
-                className={`cuenta-card-saldo ${cuentaMovimientos.kind === "OPERATIVA" ? "" : claseDebeFavor(cuentaMovimientos.saldo)}`}
-                style={{ fontSize: 26 }}
+                className={`cuenta-card-saldo ${cuentaMovimientos.kind === "OPERATIVA" ? "" : claseDebeFavor(cuentaMovimientos.saldo)} text-3xl`}
+               
               >
                 {usd(cuentaMovimientos.saldo)}
               </div>
@@ -489,7 +489,7 @@ export default function CuentasSocios() {
                           Wallet
                         </span>
                       )}
-                      <span className="muted" style={{ fontSize: 12 }}>{dateShort(m.entry_date)}</span>
+                      <span className="muted text-xs">{dateShort(m.entry_date)}</span>
                     </div>
                     <div className="movimiento-row-concept">{m.concept}</div>
                     {m.notes && <div className="muted movimiento-row-notes" title={m.notes}>{m.notes}</div>}
@@ -621,7 +621,7 @@ function CuentaForm({ cuenta, onDone }: { cuenta?: any; onDone: () => void }) {
           <option value="SOCIO">Socio (persona) — el saldo es debe/a favor</option>
           <option value="OPERATIVA">Categoría operativa (gastos, retiros) — solo un total, no es una deuda</option>
         </select>
-        <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        <div className="muted text-xs mt-1">
           Usá "Categoría operativa" para cuentas como "Gastos operativo" o "Retiros de socios": ahí no hay una persona
           a la que se le deba o se le deba plata, solo un total acumulado.
         </div>
@@ -684,7 +684,7 @@ function MovimientoForm({ accountId, movimiento, onDone }: { accountId: string; 
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         El monto es libre (positivo o negativo) — vos decidís el signo para el saldo de la cuenta. En los totales de "Retiros de socios" y
         "Gastos operativos" siempre cuenta como plata que salió, con cualquier signo.
       </div>
@@ -713,11 +713,11 @@ function MovimientoForm({ accountId, movimiento, onDone }: { accountId: string; 
         <input value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
       <div className="field">
-        <label style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 400 }}>
+        <label className="flex items-center gap-2" style={{ fontWeight: 400 }}>
           <input type="checkbox" checked={moveWallet} onChange={(e) => setMoveWallet(e.target.checked)} style={{ width: "auto" }} />
           Esto también mueve la Wallet (USDT real)
         </label>
-        <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        <div className="muted text-xs mt-1">
           {moveWallet ? (
             montoPreview ? (
               <>
@@ -784,12 +784,12 @@ function RetiroSocioForm({ cuenta, cuentaRetiros, retirosActuales, onDone }: { c
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Lo que el socio se lleva de la ganancia. Cuenta como retiro y baja el Saldo después de retiros; no cambia lo que le debe a la empresa.
       </div>
       <div className="field">
         <label>Monto (USD)</label>
-        <input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" step="0.01" min="0" autoFocus style={{ fontSize: 20, fontWeight: 800 }} />
+        <input className="text-2xl" value={amount} onChange={(e) => setAmount(e.target.value)} type="number" step="0.01" min="0" autoFocus style={{ fontWeight: 800 }} />
       </div>
       <div className="form-grid">
         <div className="field">
@@ -806,22 +806,22 @@ function RetiroSocioForm({ cuenta, cuentaRetiros, retirosActuales, onDone }: { c
         <input value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
       <div className="field">
-        <label style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 400 }}>
+        <label className="flex items-center gap-2" style={{ fontWeight: 400 }}>
           <input type="checkbox" checked={moveWallet} onChange={(e) => setMoveWallet(e.target.checked)} style={{ width: "auto" }} />
           Esto también mueve la Wallet (USDT real)
         </label>
-        <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        <div className="muted text-xs mt-1">
           {moveWallet
             ? <>Al guardar se va a registrar en Wallet un <strong>EGRESO</strong> real{monto ? <> de {usd(monto)}</> : null}.</>
             : "Tildalo solo si esta plata de verdad salió de la Wallet."}
         </div>
       </div>
       <div className="field">
-        <label style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 400 }}>
+        <label className="flex items-center gap-2" style={{ fontWeight: 400 }}>
           <input type="checkbox" checked={compensa} onChange={(e) => setCompensa(e.target.checked)} style={{ width: "auto" }} />
           Compensación: descontarlo también de lo que {cuenta.name} le debe a la empresa
         </label>
-        <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        <div className="muted text-xs mt-1">
           {compensa
             ? <>Se carga además una <strong>Compensación</strong> de {monto ? usd(monto) : "este monto"} en negativo en la cuenta de {cuenta.name}.</>
             : "Sin tildar, el retiro no cambia la deuda del socio."}
@@ -875,7 +875,7 @@ function GananciaHistoricaForm({ ajuste, onDone }: { ajuste?: any; onDone: () =>
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Esto se suma (o resta, si cargás un monto negativo) directo a "Ganancia operativa histórica" en Cuentas de
         socios — no toca el cálculo de Resumen ejecutivo, Resumen por club ni Resumen financiero, que siguen siendo
         100% los cierres reales cargados en el sistema.
