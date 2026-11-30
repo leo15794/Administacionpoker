@@ -21,7 +21,7 @@ const fechaCorta = (s: string) => dateShort(s).slice(0, 5);
 
 function Semanas({ a }: { a: any }) {
   const sem: any[] = a.semanas ?? [];
-  if (sem.length === 0) return <div className="muted" style={{ padding: "12px 0" }}>Sin semanas con rodeo cargadas.</div>;
+  if (sem.length === 0) return <div className="muted py-3 px-0">Sin semanas con rodeo cargadas.</div>;
   return (
     <>
       <div className="rd-tabla">
@@ -50,7 +50,7 @@ function Semanas({ a }: { a: any }) {
                 <td className="num">
                   {w.memoriaDespues === null ? <span className="muted">—</span> : <b style={{ color: w.memoriaDespues > 0 ? "var(--red)" : "var(--text-dim)" }}>{usdCents(w.memoriaDespues)}</b>}
                 </td>
-                <td className="muted" style={{ fontSize: 12.5 }}>
+                <td className="muted text-sm">
                   {w.jugadores.map((j: any, i: number) => (
                     <Fragment key={j.id}>
                       {i > 0 && " · "}{j.nombre} <span style={{ color: j.base < 0 ? "var(--red)" : "var(--text-dim)" }}>{signo(j.base)}</span>
@@ -61,7 +61,7 @@ function Semanas({ a }: { a: any }) {
             ))}
           </tbody>
           <tfoot>
-            <tr style={{ fontWeight: 700 }}>
+            <tr className="fw-bold">
               <td>Total ({sem.length} sem.)</td><td></td><td></td><td></td>
               <td className="num">{usdCents(a.rodeoPagadoAgenteTotal)}</td><td className="num">{usdCents(a.rodeoClubTotal)}</td><td className="num">{usdCents(a.memoriaActual)}</td><td></td>
             </tr>
@@ -71,16 +71,16 @@ function Semanas({ a }: { a: any }) {
       <div className="rd-lista">
         {sem.map((w) => (
           <div key={w.weekStart} className="rd-sem">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+            <div className="flex justify-between" style={{ alignItems: "baseline" }}>
               <b>{fechaCorta(w.weekStart)} al {dateShort(w.weekEnd).slice(0, 5)}</b>
               <b style={{ color: w.rodeoAgente > 0 ? "var(--green)" : "var(--text-dim)" }}>{usdCents(w.rodeoAgente)}</b>
             </div>
-            <div className="saldo-sub" style={{ margin: "2px 0 0" }}>
+            <div className="saldo-sub m-0 mt-05">
               {w.manual
                 ? `Rodeo cargado a mano · club ${usdCents(w.rodeoClub)}`
                 : `Bruto ${signo(w.rodeoBruto)} · memoria ${usdCents(w.memoriaAntes)} → ${usdCents(w.memoriaDespues)} · club ${usdCents(w.rodeoClub)}`}
             </div>
-            {w.jugadores.length > 0 && <div className="saldo-sub" style={{ margin: "2px 0 0" }}>{w.jugadores.map((j: any) => `${j.nombre} ${signo(j.base)}`).join(" · ")}</div>}
+            {w.jugadores.length > 0 && <div className="saldo-sub m-0 mt-05">{w.jugadores.map((j: any) => `${j.nombre} ${signo(j.base)}`).join(" · ")}</div>}
           </div>
         ))}
       </div>
@@ -124,16 +124,16 @@ export default function Rodeo() {
         </div>
       </div>
 
-      {error && <div className="error" style={{ marginTop: 14 }}>{error}</div>}
+      {error && <div className="error mt-4">{error}</div>}
 
-      <div style={{ marginTop: 16 }}>
+      <div className="mt-4">
         {!rows ? (
           <div className="panel"><Loading /></div>
         ) : rows.length === 0 ? (
           <div className="panel"><div className="muted">Todavía no hay ningún agente con Rodeo cargado.</div></div>
         ) : (
           <>
-            <div className="stat-row" style={{ marginBottom: 14 }}>
+            <div className="stat-row mb-4">
               <div className="stat-card">
                 <div className="l">Rodeo pagado a agentes</div>
                 <div className="v pos">{usdCents(totAgente)}</div>
@@ -150,7 +150,7 @@ export default function Rodeo() {
                 <div className="s">{conMemoria.length === 0 ? "ningún agente" : `${conMemoria.length} agente${conMemoria.length === 1 ? "" : "s"} (${conMemoria.map((r) => r.agentName).join(", ")})`}</div>
               </div>
             </div>
-            <div className="muted" style={{ margin: "0 0 10px" }}>Tocá un agente para ver el rodeo semana por semana.</div>
+            <div className="muted m-0 mb-3">Tocá un agente para ver el rodeo semana por semana.</div>
             {ordenadas.map((r) => {
               const k = `${r.agentId}_${r.clubId}`;
               const ab = !!abiertos[k];
@@ -162,26 +162,26 @@ export default function Rodeo() {
                     <span className={`chev${ab ? " on" : ""}`}>
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
                     </span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                        <b style={{ fontSize: 15 }}>{r.agentName}</b>
+                    <div className="flex-1" style={{ minWidth: 0 }}>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <b className="text-lg">{r.agentName}</b>
                         <span className="pill">{r.clubName}</span>
                         {mem > 0.004 ? <span className="pill r">Memoria {usdCents(mem)}</span> : <span className="pill g">Sin memoria</span>}
                       </div>
-                      <div className="saldo-sub" style={{ margin: "3px 0 0" }}>
+                      <div className="saldo-sub m-0 mt-1">
                         {r.semanasConRodeo} semana{r.semanasConRodeo === 1 ? "" : "s"} con rodeo · última {r.ultimaSemana ? dateShort(r.ultimaSemana) : "-"}
                       </div>
                     </div>
                     <div className="rd-nums">
-                      <div><div className="saldo-sub" style={{ margin: 0 }}>Pagado a agente</div><b style={{ color: pag > 0 ? "var(--green)" : "var(--text-dim)" }}>{usdCents(pag)}</b></div>
-                      <div><div className="saldo-sub" style={{ margin: 0 }}>Club (info.)</div><b>{usdCents(Number(r.rodeoClubTotal))}</b></div>
+                      <div><div className="saldo-sub m-0">Pagado a agente</div><b style={{ color: pag > 0 ? "var(--green)" : "var(--text-dim)" }}>{usdCents(pag)}</b></div>
+                      <div><div className="saldo-sub m-0">Club (info.)</div><b>{usdCents(Number(r.rodeoClubTotal))}</b></div>
                     </div>
                   </div>
                   {ab && (
                     <div className="rd-det">
                       <Semanas a={r} />
                       {mem > 0.004 && (
-                        <div className="saldo-sub" style={{ margin: "10px 0 0" }}>
+                        <div className="saldo-sub m-0 mt-3">
                           La memoria de {usdCents(mem)} se descuenta del rodeo que genere {r.agentName} en las próximas semanas, antes de repartir nada.
                         </div>
                       )}
