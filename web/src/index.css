@@ -3930,26 +3930,58 @@ body.dp-dragging-menu .dock-fichas.df-arrastrable { cursor: grabbing; }
    Llevan !important a propósito: un utilitario tiene que ganarle a la regla del componente
    (ej. ".panel h3 { margin: ... }"), igual que lo hacía el style inline al que reemplaza.
    ========================================================================== */
+/* Tamaños de letra: --fs-3xs (10) … --fs-4xl (36). En celular 3xs/2xs suben a 12px. */
+.text-3xs { font-size: var(--fs-3xs) !important; }
 .text-2xs { font-size: var(--fs-2xs) !important; }
 .text-xs { font-size: var(--fs-xs) !important; }
 .text-sm { font-size: var(--fs-sm) !important; }
 .text-md { font-size: var(--fs-md) !important; }
+.text-lg { font-size: var(--fs-lg) !important; }
+.text-xl { font-size: var(--fs-xl) !important; }
+.text-2xl { font-size: var(--fs-2xl) !important; }
+.text-3xl { font-size: var(--fs-3xl) !important; }
+.text-4xl { font-size: var(--fs-4xl) !important; }
 .lh-relaxed { line-height: var(--lh-relaxed) !important; }
+.fw-semibold { font-weight: 600 !important; }
 .fw-bold { font-weight: 700 !important; }
+.text-right { text-align: right !important; }
+.text-center { text-align: center !important; }
+.cursor-pointer { cursor: pointer !important; }
 .d-block { display: block !important; }
 .is-hidden { display: none !important; }
+.flex { display: flex !important; }
+.flex-col { flex-direction: column !important; }
+.flex-wrap { flex-wrap: wrap !important; }
+.flex-1 { flex: 1 !important; }
 .items-center { align-items: center !important; }
-.m-0 { margin: 0 !important; }
-.mt-05 { margin-top: var(--sp-05) !important; }
-.mt-2 { margin-top: var(--sp-2) !important; }
-.mt-3 { margin-top: var(--sp-3) !important; }
-.mt-4 { margin-top: var(--sp-4) !important; }
-.mt-5 { margin-top: var(--sp-5) !important; }
-.mt-8 { margin-top: var(--sp-8) !important; }
-.mb-1 { margin-bottom: var(--sp-1) !important; }
-.mb-3 { margin-bottom: var(--sp-3) !important; }
-.mb-4 { margin-bottom: var(--sp-4) !important; }
-.ml-2 { margin-left: var(--sp-2) !important; }
+.justify-between { justify-content: space-between !important; }
+/* Espaciado: sufijo = token --sp-* (05=2px, 1=4, 2=8, 3=12, 4=16, 5=20, 6=24, 8=32, 10=40).
+   Orden a propósito: primero todo el lado (m-, p-), después ejes (mx/my), después cada lado,
+   así "m-0 mb-2" deja margin 0 salvo abajo. */
+.gap-0 { gap: 0 !important; }
+.gap-05 { gap: var(--sp-05) !important; }
+.gap-1 { gap: var(--sp-1) !important; }
+.gap-2 { gap: var(--sp-2) !important; }
+.gap-3 { gap: var(--sp-3) !important; }
+.gap-4 { gap: var(--sp-4) !important; }
+.gap-5 { gap: var(--sp-5) !important; }
+.gap-6 { gap: var(--sp-6) !important; }
+.gap-8 { gap: var(--sp-8) !important; }
+.gap-10 { gap: var(--sp-10) !important; }
+.m-0 { margin: 0 !important; } .m-05 { margin: var(--sp-05) !important; } .m-1 { margin: var(--sp-1) !important; } .m-2 { margin: var(--sp-2) !important; } .m-3 { margin: var(--sp-3) !important; } .m-4 { margin: var(--sp-4) !important; } .m-5 { margin: var(--sp-5) !important; } .m-6 { margin: var(--sp-6) !important; } .m-8 { margin: var(--sp-8) !important; } .m-10 { margin: var(--sp-10) !important; }
+.p-0 { padding: 0 !important; } .p-05 { padding: var(--sp-05) !important; } .p-1 { padding: var(--sp-1) !important; } .p-2 { padding: var(--sp-2) !important; } .p-3 { padding: var(--sp-3) !important; } .p-4 { padding: var(--sp-4) !important; } .p-5 { padding: var(--sp-5) !important; } .p-6 { padding: var(--sp-6) !important; } .p-8 { padding: var(--sp-8) !important; } .p-10 { padding: var(--sp-10) !important; }
+.mx-0 { margin-left: 0 !important; margin-right: 0 !important; } .mx-05 { margin-left: var(--sp-05) !important; margin-right: var(--sp-05) !important; } .mx-1 { margin-left: var(--sp-1) !important; margin-right: var(--sp-1) !important; } .mx-2 { margin-left: var(--sp-2) !important; margin-right: var(--sp-2) !important; } .mx-3 { margin-left: var(--sp-3) !important; margin-right: var(--sp-3) !important; } .mx-4 { margin-left: var(--sp-4) !important; margin-right: var(--sp-4) !important; } .mx-5 { margin-left: var(--sp-5) !important; margin-right: var(--sp-5) !important; } .mx-6 { margin-left: var(--sp-6) !important; margin-right: var(--sp-6) !important; } .mx-8 { margin-left: var(--sp-8) !important; margin-right: var(--sp-8) !important; } .mx-10 { margin-left: var(--sp-10) !important; margin-right: var(--sp-10) !important; }
+.my-0 { margin-top: 0 !important; margin-bottom: 0 !important; } .my-05 { margin-top: var(--sp-05) !important; margin-bottom: var(--sp-05) !important; } .my-1 { margin-top: var(--sp-1) !important; margin-bottom: var(--sp-1) !important; } .my-2 { margin-top: var(--sp-2) !important; margin-bottom: var(--sp-2) !important; } .my-3 { margin-top: var(--sp-3) !important; margin-bottom: var(--sp-3) !important; } .my-4 { margin-top: var(--sp-4) !important; margin-bottom: var(--sp-4) !important; } .my-5 { margin-top: var(--sp-5) !important; margin-bottom: var(--sp-5) !important; } .my-6 { margin-top: var(--sp-6) !important; margin-bottom: var(--sp-6) !important; } .my-8 { margin-top: var(--sp-8) !important; margin-bottom: var(--sp-8) !important; } .my-10 { margin-top: var(--sp-10) !important; margin-bottom: var(--sp-10) !important; }
+.px-0 { padding-left: 0 !important; padding-right: 0 !important; } .px-05 { padding-left: var(--sp-05) !important; padding-right: var(--sp-05) !important; } .px-1 { padding-left: var(--sp-1) !important; padding-right: var(--sp-1) !important; } .px-2 { padding-left: var(--sp-2) !important; padding-right: var(--sp-2) !important; } .px-3 { padding-left: var(--sp-3) !important; padding-right: var(--sp-3) !important; } .px-4 { padding-left: var(--sp-4) !important; padding-right: var(--sp-4) !important; } .px-5 { padding-left: var(--sp-5) !important; padding-right: var(--sp-5) !important; } .px-6 { padding-left: var(--sp-6) !important; padding-right: var(--sp-6) !important; } .px-8 { padding-left: var(--sp-8) !important; padding-right: var(--sp-8) !important; } .px-10 { padding-left: var(--sp-10) !important; padding-right: var(--sp-10) !important; }
+.py-0 { padding-top: 0 !important; padding-bottom: 0 !important; } .py-05 { padding-top: var(--sp-05) !important; padding-bottom: var(--sp-05) !important; } .py-1 { padding-top: var(--sp-1) !important; padding-bottom: var(--sp-1) !important; } .py-2 { padding-top: var(--sp-2) !important; padding-bottom: var(--sp-2) !important; } .py-3 { padding-top: var(--sp-3) !important; padding-bottom: var(--sp-3) !important; } .py-4 { padding-top: var(--sp-4) !important; padding-bottom: var(--sp-4) !important; } .py-5 { padding-top: var(--sp-5) !important; padding-bottom: var(--sp-5) !important; } .py-6 { padding-top: var(--sp-6) !important; padding-bottom: var(--sp-6) !important; } .py-8 { padding-top: var(--sp-8) !important; padding-bottom: var(--sp-8) !important; } .py-10 { padding-top: var(--sp-10) !important; padding-bottom: var(--sp-10) !important; }
+.mt-0 { margin-top: 0 !important; } .mt-05 { margin-top: var(--sp-05) !important; } .mt-1 { margin-top: var(--sp-1) !important; } .mt-2 { margin-top: var(--sp-2) !important; } .mt-3 { margin-top: var(--sp-3) !important; } .mt-4 { margin-top: var(--sp-4) !important; } .mt-5 { margin-top: var(--sp-5) !important; } .mt-6 { margin-top: var(--sp-6) !important; } .mt-8 { margin-top: var(--sp-8) !important; } .mt-10 { margin-top: var(--sp-10) !important; }
+.mr-0 { margin-right: 0 !important; } .mr-05 { margin-right: var(--sp-05) !important; } .mr-1 { margin-right: var(--sp-1) !important; } .mr-2 { margin-right: var(--sp-2) !important; } .mr-3 { margin-right: var(--sp-3) !important; } .mr-4 { margin-right: var(--sp-4) !important; } .mr-5 { margin-right: var(--sp-5) !important; } .mr-6 { margin-right: var(--sp-6) !important; } .mr-8 { margin-right: var(--sp-8) !important; } .mr-10 { margin-right: var(--sp-10) !important; }
+.mb-0 { margin-bottom: 0 !important; } .mb-05 { margin-bottom: var(--sp-05) !important; } .mb-1 { margin-bottom: var(--sp-1) !important; } .mb-2 { margin-bottom: var(--sp-2) !important; } .mb-3 { margin-bottom: var(--sp-3) !important; } .mb-4 { margin-bottom: var(--sp-4) !important; } .mb-5 { margin-bottom: var(--sp-5) !important; } .mb-6 { margin-bottom: var(--sp-6) !important; } .mb-8 { margin-bottom: var(--sp-8) !important; } .mb-10 { margin-bottom: var(--sp-10) !important; }
+.ml-0 { margin-left: 0 !important; } .ml-05 { margin-left: var(--sp-05) !important; } .ml-1 { margin-left: var(--sp-1) !important; } .ml-2 { margin-left: var(--sp-2) !important; } .ml-3 { margin-left: var(--sp-3) !important; } .ml-4 { margin-left: var(--sp-4) !important; } .ml-5 { margin-left: var(--sp-5) !important; } .ml-6 { margin-left: var(--sp-6) !important; } .ml-8 { margin-left: var(--sp-8) !important; } .ml-10 { margin-left: var(--sp-10) !important; }
+.pt-0 { padding-top: 0 !important; } .pt-05 { padding-top: var(--sp-05) !important; } .pt-1 { padding-top: var(--sp-1) !important; } .pt-2 { padding-top: var(--sp-2) !important; } .pt-3 { padding-top: var(--sp-3) !important; } .pt-4 { padding-top: var(--sp-4) !important; } .pt-5 { padding-top: var(--sp-5) !important; } .pt-6 { padding-top: var(--sp-6) !important; } .pt-8 { padding-top: var(--sp-8) !important; } .pt-10 { padding-top: var(--sp-10) !important; }
+.pr-0 { padding-right: 0 !important; } .pr-05 { padding-right: var(--sp-05) !important; } .pr-1 { padding-right: var(--sp-1) !important; } .pr-2 { padding-right: var(--sp-2) !important; } .pr-3 { padding-right: var(--sp-3) !important; } .pr-4 { padding-right: var(--sp-4) !important; } .pr-5 { padding-right: var(--sp-5) !important; } .pr-6 { padding-right: var(--sp-6) !important; } .pr-8 { padding-right: var(--sp-8) !important; } .pr-10 { padding-right: var(--sp-10) !important; }
+.pb-0 { padding-bottom: 0 !important; } .pb-05 { padding-bottom: var(--sp-05) !important; } .pb-1 { padding-bottom: var(--sp-1) !important; } .pb-2 { padding-bottom: var(--sp-2) !important; } .pb-3 { padding-bottom: var(--sp-3) !important; } .pb-4 { padding-bottom: var(--sp-4) !important; } .pb-5 { padding-bottom: var(--sp-5) !important; } .pb-6 { padding-bottom: var(--sp-6) !important; } .pb-8 { padding-bottom: var(--sp-8) !important; } .pb-10 { padding-bottom: var(--sp-10) !important; }
+.pl-0 { padding-left: 0 !important; } .pl-05 { padding-left: var(--sp-05) !important; } .pl-1 { padding-left: var(--sp-1) !important; } .pl-2 { padding-left: var(--sp-2) !important; } .pl-3 { padding-left: var(--sp-3) !important; } .pl-4 { padding-left: var(--sp-4) !important; } .pl-5 { padding-left: var(--sp-5) !important; } .pl-6 { padding-left: var(--sp-6) !important; } .pl-8 { padding-left: var(--sp-8) !important; } .pl-10 { padding-left: var(--sp-10) !important; }
 /* Fila de elementos chicos (leyendas, chips, botones) que se envuelve en celular. */
 .cluster { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 /* Columna apretada (sub-líneas de una KPI). */

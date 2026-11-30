@@ -84,7 +84,7 @@ export function AdelantosPanel({ clubes }: { clubes: any[] }) {
     return (
       <div className="error">
         No se pudo cargar Adelantos: {error}
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-3">
           <button className="btn secondary small" onClick={refresh}>Reintentar</button>
         </div>
       </div>
@@ -99,7 +99,7 @@ export function AdelantosPanel({ clubes }: { clubes: any[] }) {
 
   return (
     <div>
-      <h3 style={{ marginTop: 0 }}>Adelantos de rakeback <Ayuda>Por agente (no por club) — un agente sigue generando rake en varios clubes a la vez, el adelanto se compensa contra cualquiera.
+      <h3 className="mt-0">Adelantos de rakeback <Ayuda>Por agente (no por club) — un agente sigue generando rake en varios clubes a la vez, el adelanto se compensa contra cualquiera.
         Un mismo agente puede tener varios adelantos activos a la vez (en momentos y clubes distintos): cada uno es independiente.
         Separado del saldo operativo. Cada alta, aumento, reducción, consumo, baja o corrección queda registrado en el historial. Para
         dar de alta uno nuevo, usá "Adelanto de rakeback" en el tipo de movimiento de arriba.</Ayuda></h3>
@@ -120,7 +120,7 @@ export function AdelantosPanel({ clubes }: { clubes: any[] }) {
         <div className="kpi-card">
           <div className="label">Adelantos activos</div>
           <div className="value">{adelantos.length}</div>
-          <div className="muted" style={{ fontSize: 12 }}>{agentesDistintos} agente{agentesDistintos === 1 ? "" : "s"}</div>
+          <div className="muted text-xs">{agentesDistintos} agente{agentesDistintos === 1 ? "" : "s"}</div>
         </div>
       </div>
 
@@ -161,7 +161,7 @@ export function AdelantosPanel({ clubes }: { clubes: any[] }) {
                   <td className="num money">{usd(a.amount)}</td>
                   <td className="num money">{usd(a.consumed)}</td>
                   <td className="num"><span className="badge neutral">{usd(Number(a.amount) - Number(a.consumed))}</span></td>
-                  <td className="muted" style={{ fontSize: 12 }} title={a.notes || undefined}>{a.notes || "—"}</td>
+                  <td className="muted text-xs" title={a.notes || undefined}>{a.notes || "—"}</td>
                   <td className="muted">{dateShort(a.updated_at)}</td>
                   <td className="row-actions">
                     <button className="btn secondary small" onClick={() => setShowAjuste(a)}>
@@ -214,7 +214,7 @@ export function AdelantosPanel({ clubes }: { clubes: any[] }) {
                       <td className="num money">{m.type === "BAJA" || m.type === "CORRECCION" ? "—" : usd(m.amount)}</td>
                       <td className="num money">{usd(m.resulting_amount)}</td>
                       <td className="num money">{usd(m.resulting_consumed)}</td>
-                      <td className="muted" style={{ fontSize: 12 }} title={m.notes || undefined}>{m.notes || "—"}</td>
+                      <td className="muted text-xs" title={m.notes || undefined}>{m.notes || "—"}</td>
                       <td>
                         {esElMasReciente && m.type !== "ALTA" && (
                           <button
@@ -293,7 +293,7 @@ function AjusteForm({ adelanto, onDone }: { adelanto: any; onDone: () => void })
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Adelantado {usd(adelanto.amount)} · consumido {usd(adelanto.consumed)} · pendiente {usd(Number(adelanto.amount) - Number(adelanto.consumed))}.
         {adelanto.medio && (
           esFichasPendiente ? (
@@ -377,7 +377,7 @@ function CorreccionForm({ adelanto, clubes, onDone }: { adelanto: any; clubes: a
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Esto pisa el monto/consumido/club directamente — usalo solo para arreglar un error de carga, no para un movimiento real (para eso está "Ajustar").
       </div>
       <div className="form-grid">
