@@ -32,51 +32,256 @@ function fichasTotal(b: any): number {
 }
 
 dashboardRouter.get("/resumen", requireAuth, requireAdmin, async (_req, res) => {
-  // 21/10/2026 (pedido de Leo: las tablas del Resumen tienen que reflejar los saldos de Supervisores y Agentes): los agentes que
-  // están dentro de la cuenta de un supervisor ya no se cuentan por separado -- su saldo es el de la cuenta, que va en
-  // "cuentas" y en la fila "Supervisores" de Saldo neto por club. Los agentes con cuenta propia siguen acá: sus fichas
-  // por club se reflejan en balances, así que coinciden con su cuenta.
-  const enCuentaSup = await agentesEnCuentasDeSupervisor();
-  const cuentas = await listCuentasParaResumen();
-  const balances = (await listAllBalances()).filter((b: any) => !enCuentaSup.includes(b.agent_id));
+  // RENDIMIENTO (30/11/2026): las lecturas de este endpoint se hacían una tras otra (~15 awaits
+  // en serie). Ahora van en dos tandas con Promise.all: (1) todo lo que no depende de nada, y
+  // (2) lo que necesita algo de la tanda 1 (enCuentaSup, la semana de gananciaSemana, las
+  // semanas limpias). Son las mismas queries con los mismos parámetros, así que la respuesta es
+  // idéntica; solo cambia que no se esperan entre sí. El pool tiene max 3 conexiones en
+  // producción: lo que no entra espera turno en la cola del pool, no se pierde.
+  const [
+    enCuentaSup,
+    cuentas,
+    todosLosBalances,
+    saldoFinanciero,
+    clubsCount,
+    agentsCount,
+    garantias,
+    adelantos,
+    gananciaSemana,
+    wallet,
+    semanasLimpiasHistorico,
+  ] = await Promise.all([
+    // 21/10/2026 (pedido de Leo: las tablas del Resumen tienen que reflejar los saldos de Supervisores y Agentes): los agentes que
+    // están dentro de la cuenta de un supervisor ya no se cuentan por separado -- su saldo es el de la cuenta, que va en
+    // "cuentas" y en la fila "Supervisores" de Saldo neto por club. Los agentes con cuenta propia siguen acá: sus fichas
+    // por club se reflejan en balances, así que coinciden con su cuenta.
+    agentesEnCuentasDeSupervisor(),
+    listCuentasParaResumen(),
+    listAllBalances(),
 
-  // KPI financiero "Agentes nos deben"/"Debemos a agentes" (30/09/2026, corrección confirmada
-  // por Leo -- ver repo/ledger.ts listSaldoFinancieroPorAgenteClub): YA NO se calcula con
-  // fichasTotal(balances) -- ese cálculo mezclaba fichas operativas de WIN_LOSE (que no son del
-  // agente) con lo que de verdad se le debe. Ahora se arma primero el saldo financiero NETO por
-  // agente+club (PREPAGO: fichas reales + pendiente; WIN_LOSE: solo pendiente) y RECIÉN
-  // DESPUÉS se clasifica en nos deben / debemos -- nunca sumar positivos y negativos por
-  // separado antes de netear. web/src/pages/Resumen.tsx usa el mismo array (saldoFinanciero,
-  // más abajo en la respuesta) para su desglose Win/Lose vs Prepago, así los dos lados
-  // (backend y frontend) muestran siempre el mismo total -- no hay una segunda fórmula del
-  // lado del cliente que se pueda desincronizar.
-  const saldoFinanciero = await listSaldoFinancieroPorAgenteClub();
+    // KPI financiero "Agentes nos deben"/"Debemos a agentes" (30/09/2026, corrección confirmada
+    // por Leo -- ver repo/ledger.ts listSaldoFinancieroPorAgenteClub): YA NO se calcula con
+    // fichasTotal(balances) -- ese cálculo mezclaba fichas operativas de WIN_LOSE (que no son del
+    // agente) con lo que de verdad se le debe. Ahora se arma primero el saldo financiero NETO por
+    // agente+club (PREPAGO: fichas reales + pendiente; WIN_LOSE: solo pendiente) y RECIÉN
+    // DESPUÉS se clasifica en nos deben / debemos -- nunca sumar positivos y negativos por
+    // separado antes de netear. web/src/pages/Resumen.tsx usa el mismo array (saldoFinanciero,
+    // más abajo en la respuesta) para su desglose Win/Lose vs Prepago, así los dos lados
+    // (backend y frontend) muestran siempre el mismo total -- no hay una segunda fórmula del
+    // lado del cliente que se pueda desincronizar.
+    listSaldoFinancieroPorAgenteClub(),
+
+    pool.query(`SELECT COUNT(*)::int as n FROM clubs WHERE active = true`),
+    pool.query(`SELECT COUNT(*)::int as n FROM agents WHERE active = true`),
+
+    // Garantías: monto activo pendiente (amount - consumed) por agente. Se muestran aparte
+    // del saldo de fichas/saldo-pendiente (igual que en la planilla, que las separa por
+    // "Concepto") para poder comparar el total general contra la planilla sin mezclar cosas.
+    pool.query(
+      `SELECT COALESCE(SUM(amount - consumed), 0) as pendiente, COUNT(*)::int as cantidad
+       FROM guarantees WHERE active = true`
+    ),
+
+    // Adelantos de rakeback: mismo criterio que garantías (separados del saldo operativo,
+    // BIT-034), pero por agente+club — ver repo/advances.ts. kind='RAKEBACK' (01/10/2026, caso
+    // cajerouy): un adelanto kind='FICHAS_PENDIENTE' ya está restado de balances.amount (ver
+    // deltaParaBalance en repo/ledger.ts, y la nota en catalog.ts /agents/:id/cuenta) -- sin este
+    // filtro este KPI sumaba esa deuda DE NUEVO sobre "agentesNosDeben" (que ya la trae adentro
+    // del balance negativo), inflando "porCobrar" más abajo.
+    pool.query(
+      `SELECT COALESCE(SUM(amount - consumed), 0) as pendiente, COUNT(*)::int as cantidad
+       FROM rakeback_advances WHERE active = true AND kind = 'RAKEBACK'`
+    ),
+
+    // Ganancia / rake de la última semana con cierre REAL cargado (no de los cierres
+    // "RECONSTRUIDO_SIN_DESGLOSE" — esos tienen rake_total/rakeback en 0 porque no son datos
+    // reales, así que si se los dejara entrar acá la ganancia mostrada sería falsa). Ganancia =
+    // lo que efectivamente nos quedó del rake, después de devolver rakeback y rebate a los
+    // agentes — equivalente a "GANANCIA SEMANAL" de la planilla, pero calculado en vivo desde
+    // nuestros propios cierres en vez de una celda pegada a mano.
+    pool.query(
+      `SELECT wc.week_start, wc.week_end,
+              COALESCE(SUM(wc.rake_total), 0) as rake_total,
+              COALESCE(SUM(wc.rake_total - wc.rakeback - wc.rebate), 0) as ganancia
+       FROM weekly_closings wc
+       WHERE wc.status <> 'REVERTIDO'
+         AND NOT EXISTS (
+           SELECT 1 FROM weekly_closings wc2
+           WHERE wc2.week_start = wc.week_start AND wc2.status <> 'REVERTIDO'
+             AND wc2.rule_applied = 'RECONSTRUIDO_SIN_DESGLOSE'
+         )
+       GROUP BY wc.week_start, wc.week_end
+       ORDER BY wc.week_end DESC
+       LIMIT 1`
+    ),
+
+    // Wallet (tesorería) neta: mismo cálculo que /tesoreria, para poder mostrar el saldo de
+    // wallet junto al resto de los KPIs ejecutivos sin tener que ir a otra pantalla.
+    pool.query(
+      `SELECT COALESCE(SUM(CASE WHEN direction='INGRESO' THEN amount ELSE -amount END), 0) as neto
+       FROM (
+         SELECT direction, amount FROM treasury_entries WHERE ledger = 'WALLET_MANOS'
+         UNION ALL
+         SELECT direction, amount FROM treasury_adjustments WHERE ledger = 'WALLET_MANOS'
+       ) t`
+    ),
+
+    // Últimas 8 semanas "limpias" (mismo criterio que arriba: si una semana tiene algún cierre
+    // RECONSTRUIDO_SIN_DESGLOSE se descarta entera, no solo esa fila) — para el gráfico de
+    // tendencia del Resumen. Chico a propósito: es un vistazo rápido, no reemplaza Cierres.
+    // FIX 05/10/2026 (item 1 del análisis de Resumen, confirmado por Leo): esta query calculaba
+    // la ganancia de cada semana con la fórmula genérica rake-rakeback-rebate -- la misma fórmula
+    // "vieja" que "Ganancia de la semana" tenía antes del fix del 24/09/2026, que no respeta el
+    // ratio de plataforma propio de cada club y que ignora lo que aporta Bancado esa semana. Por
+    // eso el gráfico de tendencia y la variación semana a semana podían no coincidir con la
+    // "Ganancia de la semana" de los KPIs de arriba. Ahora usa la misma fórmula oficial que ya
+    // usan el período de ganancias (profitPeriods.ts) y el resto de Resumen --
+    // computeGananciaCierresYBancadosPorSemanas -- semana por semana (la función suma TODO el
+    // array de semanas que recibe junto, así que para tener el desglose por semana hay que
+    // llamarla una vez por cada una).
+    pool.query(
+      `SELECT DISTINCT wc.week_start, wc.week_end
+       FROM weekly_closings wc
+       WHERE wc.status <> 'REVERTIDO'
+         AND NOT EXISTS (
+           SELECT 1 FROM weekly_closings wc2
+           WHERE wc2.week_start = wc.week_start AND wc2.status <> 'REVERTIDO'
+             AND wc2.rule_applied = 'RECONSTRUIDO_SIN_DESGLOSE'
+         )
+       ORDER BY wc.week_start DESC
+       LIMIT 8`
+    ),
+  ]);
+
+  const balances = todosLosBalances.filter((b: any) => !enCuentaSup.includes(b.agent_id));
   const totalAFavorAgentes = saldoFinanciero.filter((f) => f.saldoFinanciero > 0).reduce((s, f) => s + f.saldoFinanciero, 0);
   const totalAFavorNuestro = saldoFinanciero.filter((f) => f.saldoFinanciero < 0).reduce((s, f) => s + f.saldoFinanciero, 0);
 
-  // FIX 05/10/2026 (bug encontrado en análisis, confirmado por Leo): esta query sumaba
-  // balances.amount crudo -- para un agente PREPAGO eso es INCOMPLETO, falta sumarle
-  // total_fichas_ganadas_mesas (el resultado de mesas de sus cierres semanales, que a propósito
-  // nunca toca balances.amount -- ver repo/ledger.ts listAllBalances y fichasTotal() en
-  // web/src/pages/Resumen.tsx). Antes de este fix, un club con agentes Prepago con fichas
-  // ganadas en mesa mostraba acá un "saldo neto" que no coincidía con sumar a mano la columna
-  // Fichas de la tabla "Saldos por agente y club" de la misma pantalla -- mismo tipo de bug que
-  // Leo encontró el 30/09/2026 en Agentes (saldo_total), corregido ahí pero no acá. Mismo patrón
-  // de JOIN LATERAL que listAllBalances, para no reimplementar la fórmula con otra forma.
-  const porClub = await pool.query(
-    `SELECT c.id as club_id, c.name as club, COUNT(DISTINCT b.agent_id) as agentes,
-            COALESCE(SUM(b.amount + COALESCE(mesas.total_fichas_ganadas_mesas, 0)),0) as saldo_neto
-     FROM clubs c
-     LEFT JOIN balances b ON b.club_id = c.id AND NOT (b.agent_id = ANY($1::text[]))
-     LEFT JOIN LATERAL (
-       SELECT COALESCE(SUM(wc.result), 0) as total_fichas_ganadas_mesas
-       FROM weekly_closings wc
-       WHERE wc.agent_id = b.agent_id AND wc.club_id = b.club_id AND wc.status <> 'REVERTIDO'
-         AND wc.system = 'PREPAGO'
-     ) mesas ON true
-     GROUP BY c.id, c.name ORDER BY c.name`,
-    [enCuentaSup]
-  );
+  const semanaGanancia = gananciaSemana.rows[0];
+
+  // Tanda 2: lo que depende de la tanda 1, también en paralelo entre sí.
+  const [porClub, porClubPorSistema, resultadoPorClub, historicoSemanal] = await Promise.all([
+    // FIX 05/10/2026 (bug encontrado en análisis, confirmado por Leo): esta query sumaba
+    // balances.amount crudo -- para un agente PREPAGO eso es INCOMPLETO, falta sumarle
+    // total_fichas_ganadas_mesas (el resultado de mesas de sus cierres semanales, que a propósito
+    // nunca toca balances.amount -- ver repo/ledger.ts listAllBalances y fichasTotal() en
+    // web/src/pages/Resumen.tsx). Antes de este fix, un club con agentes Prepago con fichas
+    // ganadas en mesa mostraba acá un "saldo neto" que no coincidía con sumar a mano la columna
+    // Fichas de la tabla "Saldos por agente y club" de la misma pantalla -- mismo tipo de bug que
+    // Leo encontró el 30/09/2026 en Agentes (saldo_total), corregido ahí pero no acá. Mismo patrón
+    // de JOIN LATERAL que listAllBalances, para no reimplementar la fórmula con otra forma.
+    pool.query(
+      `SELECT c.id as club_id, c.name as club, COUNT(DISTINCT b.agent_id) as agentes,
+              COALESCE(SUM(b.amount + COALESCE(mesas.total_fichas_ganadas_mesas, 0)),0) as saldo_neto
+       FROM clubs c
+       LEFT JOIN balances b ON b.club_id = c.id AND NOT (b.agent_id = ANY($1::text[]))
+       LEFT JOIN LATERAL (
+         SELECT COALESCE(SUM(wc.result), 0) as total_fichas_ganadas_mesas
+         FROM weekly_closings wc
+         WHERE wc.agent_id = b.agent_id AND wc.club_id = b.club_id AND wc.status <> 'REVERTIDO'
+           AND wc.system = 'PREPAGO'
+       ) mesas ON true
+       GROUP BY c.id, c.name ORDER BY c.name`,
+      [enCuentaSup]
+    ),
+
+    // Mismo "Saldo neto por club", pero separado por sistema (24/09/2026, pedido de Leo). El
+    // sistema de un balance no se guarda en la tabla balances (no es un dato snapshot -- un
+    // balance es la foto ACTUAL, no de un momento puntual), así que se resuelve en vivo con el
+    // mismo criterio que en todo el resto del sistema: el deal vigente agente↔club si existe, si
+    // no el default_system del agente (ver repo/catalog.ts resolverConfigVigente / repo/
+    // accountStock.ts listRaw). Solo entran clubes que SÍ tienen algún balance distinto de 0 con
+    // ese sistema -- un club sin nada no aparece en ninguna de las dos listas, igual que ya hace
+    // Stock consolidado con "Sin cuentas con este sistema".
+    // FIX 05/10/2026 (item 2/3 del análisis de Resumen, mismo bug y mismo fix que porClub arriba):
+    // sumaba b.amount crudo, así que un agente PREPAGO con fichas ganadas en mesa pero
+    // balances.amount = 0 quedaba afuera de las dos listas (ni nos debe ni le debemos) y además
+    // el saldo neto por sistema no coincidía con porClub. Mismo JOIN LATERAL que arriba, y el
+    // WHERE ahora filtra por el total YA sumado (amount + mesas), no por amount solo -- si no,
+    // seguía desapareciendo ese caso.
+    pool.query(
+      `SELECT c.id as club_id, c.name as club,
+              COALESCE(
+                (SELECT d.system FROM agent_club_deals d
+                 WHERE d.agent_id = b.agent_id AND d.club_id = b.club_id AND d.valid_to IS NULL
+                 ORDER BY d.valid_from DESC LIMIT 1),
+                a.default_system
+              ) as system,
+              COUNT(DISTINCT b.agent_id) as agentes,
+              COALESCE(SUM(b.amount + COALESCE(mesas.total_fichas_ganadas_mesas, 0)),0) as saldo_neto
+       FROM balances b
+       JOIN clubs c ON c.id = b.club_id
+       JOIN agents a ON a.id = b.agent_id
+       LEFT JOIN LATERAL (
+         SELECT COALESCE(SUM(wc.result), 0) as total_fichas_ganadas_mesas
+         FROM weekly_closings wc
+         WHERE wc.agent_id = b.agent_id AND wc.club_id = b.club_id AND wc.status <> 'REVERTIDO'
+           AND wc.system = 'PREPAGO'
+       ) mesas ON true
+       WHERE (b.amount + COALESCE(mesas.total_fichas_ganadas_mesas, 0)) <> 0
+         AND NOT (b.agent_id = ANY($1::text[]))
+       GROUP BY c.id, c.name, system
+       ORDER BY c.name, system`,
+      [enCuentaSup]
+    ),
+
+    // "Resultado por club" (equivalente a la tabla del mismo nombre en DASHBOARD_EJECUTIVO de la
+    // planilla) — misma semana "limpia" de arriba, pero desglosado por club en vez de sumado en
+    // un total único. A diferencia de la planilla (que arma esto pegando valores a mano en
+    // RESUMEN_GENERAL — encontramos que ese pegado se olvidó del todo del club TINY y dejó una
+    // fila de X-Poker vieja/inconsistente), esto sale en vivo de nuestros propios cierres, así
+    // que nunca le puede faltar un club ni quedar con un número de otra semana.
+    //
+    // "ganancia" de cada fila es la GANANCIA NETA real del club (misma fórmula que "Resumen por
+    // club": rake × ratio de plataforma del club − rakeback, más Rodeo Club + Ingreso por ventas
+    // + tasa semanal fija) — no el cálculo genérico rake−rakeback−rebate de antes, que ignoraba
+    // el ratio propio de cada club y esos tres datos. La "Ganancia de la semana" de los KPIs de
+    // arriba es la suma de esta ganancia neta de todos los clubes de la semana (ver más abajo).
+    // Los clubes se resuelven en paralelo (getResumenClubSemanal es solo lectura) y se mantiene
+    // el orden de clubesSemana antes del sort final, igual que el for en serie de antes.
+    (async () => {
+      if (!semanaGanancia) return [] as any[];
+      const clubesSemana = await pool.query(
+        `SELECT DISTINCT wc.club_id FROM weekly_closings wc
+         WHERE wc.status <> 'REVERTIDO' AND wc.week_start = $1 AND wc.week_end = $2`,
+        [semanaGanancia.week_start, semanaGanancia.week_end]
+      );
+      const resumenes = await Promise.all(
+        clubesSemana.rows.map(({ club_id }) => getResumenClubSemanal(club_id, semanaGanancia.week_start))
+      );
+      const filas: any[] = [];
+      for (const r of resumenes) {
+        if (!r) continue;
+        filas.push({
+          club_id: r.clubId,
+          club_name: r.clubName,
+          rake_total: r.rakeTotal,
+          ganancia: r.gananciaNeta,
+          cierre_agentes: r.cierreTotalAgentes,
+          // Desglose por sistema (24/09/2026, pedido de Leo: "necesito que separemos los
+          // win/lose de los prepagos", también en el Resumen de Operación) -- ver el comentario
+          // en repo/clubResumen.ts sobre qué SÍ se puede separar (rake/ganancia por
+          // rake/cierre, por agente) y qué no (rodeo del club, ventas, tasa fija, y el
+          // override de Tiny, que quedan como "otros ingresos del club" sin dividir).
+          rake_total_win_lose: r.rakeTotalWinLose,
+          rake_total_prepago: r.rakeTotalPrepago,
+          ganancia_win_lose: r.gananciaPorRakeWinLose,
+          ganancia_prepago: r.gananciaPorRakePrepago,
+          cierre_agentes_win_lose: r.cierreTotalAgentesWinLose,
+          cierre_agentes_prepago: r.cierreTotalAgentesPrepago,
+        });
+      }
+      return filas;
+    })(),
+
+    Promise.all(
+      semanasLimpiasHistorico.rows.map(async (r) => {
+        const { gananciaOperativa } = await computeGananciaCierresYBancadosPorSemanas([r.week_start]);
+        return { week_start: r.week_start, week_end: r.week_end, ganancia: gananciaOperativa };
+      })
+    ),
+  ]);
+
   const supPrepago = cuentas.filter((c) => c.tipo === "SUPERVISOR" && c.system === "PREPAGO");
   const fichasSupervisores = Math.round(supPrepago.reduce((s, c) => s + c.fichas, 0) * 100) / 100;
   const filasSupervisores =
@@ -84,181 +289,12 @@ dashboardRouter.get("/resumen", requireAuth, requireAdmin, async (_req, res) => 
       ? [{ club_id: CLUB_CUENTAS_SUPERVISORES, club: "Supervisores (cuentas, sin club)", agentes: supPrepago.length, saldo_neto: fichasSupervisores }]
       : [];
 
-  // Mismo "Saldo neto por club", pero separado por sistema (24/09/2026, pedido de Leo). El
-  // sistema de un balance no se guarda en la tabla balances (no es un dato snapshot -- un
-  // balance es la foto ACTUAL, no de un momento puntual), así que se resuelve en vivo con el
-  // mismo criterio que en todo el resto del sistema: el deal vigente agente↔club si existe, si
-  // no el default_system del agente (ver repo/catalog.ts resolverConfigVigente / repo/
-  // accountStock.ts listRaw). Solo entran clubes que SÍ tienen algún balance distinto de 0 con
-  // ese sistema -- un club sin nada no aparece en ninguna de las dos listas, igual que ya hace
-  // Stock consolidado con "Sin cuentas con este sistema".
-  // FIX 05/10/2026 (item 2/3 del análisis de Resumen, mismo bug y mismo fix que porClub arriba):
-  // sumaba b.amount crudo, así que un agente PREPAGO con fichas ganadas en mesa pero
-  // balances.amount = 0 quedaba afuera de las dos listas (ni nos debe ni le debemos) y además
-  // el saldo neto por sistema no coincidía con porClub. Mismo JOIN LATERAL que arriba, y el
-  // WHERE ahora filtra por el total YA sumado (amount + mesas), no por amount solo -- si no,
-  // seguía desapareciendo ese caso.
-  const porClubPorSistema = await pool.query(
-    `SELECT c.id as club_id, c.name as club,
-            COALESCE(
-              (SELECT d.system FROM agent_club_deals d
-               WHERE d.agent_id = b.agent_id AND d.club_id = b.club_id AND d.valid_to IS NULL
-               ORDER BY d.valid_from DESC LIMIT 1),
-              a.default_system
-            ) as system,
-            COUNT(DISTINCT b.agent_id) as agentes,
-            COALESCE(SUM(b.amount + COALESCE(mesas.total_fichas_ganadas_mesas, 0)),0) as saldo_neto
-     FROM balances b
-     JOIN clubs c ON c.id = b.club_id
-     JOIN agents a ON a.id = b.agent_id
-     LEFT JOIN LATERAL (
-       SELECT COALESCE(SUM(wc.result), 0) as total_fichas_ganadas_mesas
-       FROM weekly_closings wc
-       WHERE wc.agent_id = b.agent_id AND wc.club_id = b.club_id AND wc.status <> 'REVERTIDO'
-         AND wc.system = 'PREPAGO'
-     ) mesas ON true
-     WHERE (b.amount + COALESCE(mesas.total_fichas_ganadas_mesas, 0)) <> 0
-       AND NOT (b.agent_id = ANY($1::text[]))
-     GROUP BY c.id, c.name, system
-     ORDER BY c.name, system`,
-    [enCuentaSup]
-  );
-
-  const clubsCount = await pool.query(`SELECT COUNT(*)::int as n FROM clubs WHERE active = true`);
-  const agentsCount = await pool.query(`SELECT COUNT(*)::int as n FROM agents WHERE active = true`);
-
-  // Garantías: monto activo pendiente (amount - consumed) por agente. Se muestran aparte
-  // del saldo de fichas/saldo-pendiente (igual que en la planilla, que las separa por
-  // "Concepto") para poder comparar el total general contra la planilla sin mezclar cosas.
-  const garantias = await pool.query(
-    `SELECT COALESCE(SUM(amount - consumed), 0) as pendiente, COUNT(*)::int as cantidad
-     FROM guarantees WHERE active = true`
-  );
-
-  // Adelantos de rakeback: mismo criterio que garantías (separados del saldo operativo,
-  // BIT-034), pero por agente+club — ver repo/advances.ts. kind='RAKEBACK' (01/10/2026, caso
-  // cajerouy): un adelanto kind='FICHAS_PENDIENTE' ya está restado de balances.amount (ver
-  // deltaParaBalance en repo/ledger.ts, y la nota en catalog.ts /agents/:id/cuenta) -- sin este
-  // filtro este KPI sumaba esa deuda DE NUEVO sobre "agentesNosDeben" (que ya la trae adentro
-  // del balance negativo), inflando "porCobrar" más abajo.
-  const adelantos = await pool.query(
-    `SELECT COALESCE(SUM(amount - consumed), 0) as pendiente, COUNT(*)::int as cantidad
-     FROM rakeback_advances WHERE active = true AND kind = 'RAKEBACK'`
-  );
-
-  // Ganancia / rake de la última semana con cierre REAL cargado (no de los cierres
-  // "RECONSTRUIDO_SIN_DESGLOSE" — esos tienen rake_total/rakeback en 0 porque no son datos
-  // reales, así que si se los dejara entrar acá la ganancia mostrada sería falsa). Ganancia =
-  // lo que efectivamente nos quedó del rake, después de devolver rakeback y rebate a los
-  // agentes — equivalente a "GANANCIA SEMANAL" de la planilla, pero calculado en vivo desde
-  // nuestros propios cierres en vez de una celda pegada a mano.
-  const gananciaSemana = await pool.query(
-    `SELECT wc.week_start, wc.week_end,
-            COALESCE(SUM(wc.rake_total), 0) as rake_total,
-            COALESCE(SUM(wc.rake_total - wc.rakeback - wc.rebate), 0) as ganancia
-     FROM weekly_closings wc
-     WHERE wc.status <> 'REVERTIDO'
-       AND NOT EXISTS (
-         SELECT 1 FROM weekly_closings wc2
-         WHERE wc2.week_start = wc.week_start AND wc2.status <> 'REVERTIDO'
-           AND wc2.rule_applied = 'RECONSTRUIDO_SIN_DESGLOSE'
-       )
-     GROUP BY wc.week_start, wc.week_end
-     ORDER BY wc.week_end DESC
-     LIMIT 1`
-  );
-
-  // "Resultado por club" (equivalente a la tabla del mismo nombre en DASHBOARD_EJECUTIVO de la
-  // planilla) — misma semana "limpia" de arriba, pero desglosado por club en vez de sumado en
-  // un total único. A diferencia de la planilla (que arma esto pegando valores a mano en
-  // RESUMEN_GENERAL — encontramos que ese pegado se olvidó del todo del club TINY y dejó una
-  // fila de X-Poker vieja/inconsistente), esto sale en vivo de nuestros propios cierres, así
-  // que nunca le puede faltar un club ni quedar con un número de otra semana.
-  //
-  // "ganancia" de cada fila es la GANANCIA NETA real del club (misma fórmula que "Resumen por
-  // club": rake × ratio de plataforma del club − rakeback, más Rodeo Club + Ingreso por ventas
-  // + tasa semanal fija) — no el cálculo genérico rake−rakeback−rebate de antes, que ignoraba
-  // el ratio propio de cada club y esos tres datos. La "Ganancia de la semana" de los KPIs de
-  // arriba es la suma de esta ganancia neta de todos los clubes de la semana (ver más abajo).
-  let resultadoPorClub: any[] = [];
-  if (gananciaSemana.rows[0]) {
-    const clubesSemana = await pool.query(
-      `SELECT DISTINCT wc.club_id FROM weekly_closings wc
-       WHERE wc.status <> 'REVERTIDO' AND wc.week_start = $1 AND wc.week_end = $2`,
-      [gananciaSemana.rows[0].week_start, gananciaSemana.rows[0].week_end]
-    );
-    for (const { club_id } of clubesSemana.rows) {
-      const r = await getResumenClubSemanal(club_id, gananciaSemana.rows[0].week_start);
-      if (!r) continue;
-      resultadoPorClub.push({
-        club_id: r.clubId,
-        club_name: r.clubName,
-        rake_total: r.rakeTotal,
-        ganancia: r.gananciaNeta,
-        cierre_agentes: r.cierreTotalAgentes,
-        // Desglose por sistema (24/09/2026, pedido de Leo: "necesito que separemos los
-        // win/lose de los prepagos", también en el Resumen de Operación) -- ver el comentario
-        // en repo/clubResumen.ts sobre qué SÍ se puede separar (rake/ganancia por
-        // rake/cierre, por agente) y qué no (rodeo del club, ventas, tasa fija, y el
-        // override de Tiny, que quedan como "otros ingresos del club" sin dividir).
-        rake_total_win_lose: r.rakeTotalWinLose,
-        rake_total_prepago: r.rakeTotalPrepago,
-        ganancia_win_lose: r.gananciaPorRakeWinLose,
-        ganancia_prepago: r.gananciaPorRakePrepago,
-        cierre_agentes_win_lose: r.cierreTotalAgentesWinLose,
-        cierre_agentes_prepago: r.cierreTotalAgentesPrepago,
-      });
-    }
-    resultadoPorClub.sort((a, b) => a.club_name.localeCompare(b.club_name));
-  }
+  resultadoPorClub.sort((a, b) => a.club_name.localeCompare(b.club_name));
   const gananciaNetaSemana = resultadoPorClub.reduce((s, c) => s + Number(c.ganancia), 0);
   const gananciaNetaSemanaWinLose = resultadoPorClub.reduce((s, c) => s + Number(c.ganancia_win_lose), 0);
   const gananciaNetaSemanaPrepago = resultadoPorClub.reduce((s, c) => s + Number(c.ganancia_prepago), 0);
   const rakeSemanaWinLose = resultadoPorClub.reduce((s, c) => s + Number(c.rake_total_win_lose), 0);
   const rakeSemanaPrepago = resultadoPorClub.reduce((s, c) => s + Number(c.rake_total_prepago), 0);
-
-  // Wallet (tesorería) neta: mismo cálculo que /tesoreria, para poder mostrar el saldo de
-  // wallet junto al resto de los KPIs ejecutivos sin tener que ir a otra pantalla.
-  const wallet = await pool.query(
-    `SELECT COALESCE(SUM(CASE WHEN direction='INGRESO' THEN amount ELSE -amount END), 0) as neto
-     FROM (
-       SELECT direction, amount FROM treasury_entries WHERE ledger = 'WALLET_MANOS'
-       UNION ALL
-       SELECT direction, amount FROM treasury_adjustments WHERE ledger = 'WALLET_MANOS'
-     ) t`
-  );
-
-  // Últimas 8 semanas "limpias" (mismo criterio que arriba: si una semana tiene algún cierre
-  // RECONSTRUIDO_SIN_DESGLOSE se descarta entera, no solo esa fila) — para el gráfico de
-  // tendencia del Resumen. Chico a propósito: es un vistazo rápido, no reemplaza Cierres.
-  // FIX 05/10/2026 (item 1 del análisis de Resumen, confirmado por Leo): esta query calculaba
-  // la ganancia de cada semana con la fórmula genérica rake-rakeback-rebate -- la misma fórmula
-  // "vieja" que "Ganancia de la semana" tenía antes del fix del 24/09/2026, que no respeta el
-  // ratio de plataforma propio de cada club y que ignora lo que aporta Bancado esa semana. Por
-  // eso el gráfico de tendencia y la variación semana a semana podían no coincidir con la
-  // "Ganancia de la semana" de los KPIs de arriba. Ahora usa la misma fórmula oficial que ya
-  // usan el período de ganancias (profitPeriods.ts) y el resto de Resumen --
-  // computeGananciaCierresYBancadosPorSemanas -- semana por semana (la función suma TODO el
-  // array de semanas que recibe junto, así que para tener el desglose por semana hay que
-  // llamarla una vez por cada una).
-  const semanasLimpiasHistorico = await pool.query(
-    `SELECT DISTINCT wc.week_start, wc.week_end
-     FROM weekly_closings wc
-     WHERE wc.status <> 'REVERTIDO'
-       AND NOT EXISTS (
-         SELECT 1 FROM weekly_closings wc2
-         WHERE wc2.week_start = wc.week_start AND wc2.status <> 'REVERTIDO'
-           AND wc2.rule_applied = 'RECONSTRUIDO_SIN_DESGLOSE'
-       )
-     ORDER BY wc.week_start DESC
-     LIMIT 8`
-  );
-  const historicoSemanal = await Promise.all(
-    semanasLimpiasHistorico.rows.map(async (r) => {
-      const { gananciaOperativa } = await computeGananciaCierresYBancadosPorSemanas([r.week_start]);
-      return { week_start: r.week_start, week_end: r.week_end, ganancia: gananciaOperativa };
-    })
-  );
 
   res.json({
     kpis: {
