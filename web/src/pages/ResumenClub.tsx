@@ -351,7 +351,7 @@ export default function ResumenClub() {
     : [];
   // Desglose que antes eran columnas sueltas de la tabla (Ring Game/MTT/SNG/Spin/comisión plataforma/rodeo/rebate).
   const desgloseAgenteRc = (f: any) => (
-    <div style={{ display: "flex", gap: 22, flexWrap: "wrap", padding: "6px 2px", fontSize: 13 }}>
+    <div className="flex gap-6 flex-wrap py-2 px-05 text-sm">
       {resumen.clubFamily === "SUPREMA" ? (
         <>
           <span className="muted">Ring Game <b>{f.ringGame !== null ? usd(f.ringGame) : "-"}</b></span>
@@ -372,9 +372,9 @@ export default function ResumenClub() {
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 12, flexWrap: "wrap" }}>
+      <div className="topbar mb-3 flex-wrap">
         <div>
-          <h2 style={{ margin: 0 }}>Resumen por club</h2>
+          <h2 className="m-0">Resumen por club</h2>
           <Contexto chips={[resumen && { texto: `${resumen.clubName} · ${dateShort(resumen.weekStart)} – ${dateShort(resumen.weekEnd ?? resumen.weekStart)}`, tono: "fuerte", icono: IconoSemana }, { texto: `${clubes.length} clubes` }]} />
         </div>
         {resumen && (
@@ -401,17 +401,17 @@ export default function ResumenClub() {
       </div>
 
       {clubes.length > 0 && clubes.length <= 8 ? (
-        <div className="tb-week-chips" style={{ justifyContent: "flex-start", marginBottom: 8 }}>
+        <div className="tb-week-chips mb-2" style={{ justifyContent: "flex-start" }}>
           {clubes.map((c) => (
             <button key={c.id} className={`chip${clubId === c.id ? " chip-active" : ""}`} onClick={() => setClubId(c.id)}>{c.name}</button>
           ))}
         </div>
       ) : (
-        <div style={{ marginBottom: 8 }}>
+        <div className="mb-2">
           <ClubPicker clubes={clubes} value={clubId} onChange={setClubId} />
         </div>
       )}
-      <div className="tb-week-chips" style={{ justifyContent: "flex-start", marginBottom: 14, alignItems: "center" }}>
+      <div className="tb-week-chips mb-4 items-center" style={{ justifyContent: "flex-start" }}>
         {semanas.length === 0 && <span className="muted">Sin cierres cargados</span>}
         {semanas.slice(0, 8).map((s) => (
           <button key={s.week_start} className={`chip${weekStart === s.week_start ? " chip-active" : ""}`} onClick={() => setWeekStart(s.week_start)}>
@@ -437,8 +437,8 @@ export default function ResumenClub() {
 
       {resumen && (
         <>
-          <div className="panel" style={{ padding: 16 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+          <div className="panel p-4">
+            <div className="flex justify-between gap-3 flex-wrap" style={{ alignItems: "flex-start" }}>
               <div>
                 <div className="deals-eyebrow">Ganancia neta · {resumen.clubName}</div>
                 <div className={`saldo-big ${cls(Number(resumen.gananciaNeta))}`} style={{ fontSize: 32 }}><Cifra texto={usdCents(Number(resumen.gananciaNeta))} /></div>
@@ -478,30 +478,30 @@ export default function ResumenClub() {
           </div>
 
           {resumen.clubFamily === "TINY" ? (
-            <div className="muted" style={{ margin: "0 0 14px" }}>
+            <div className="muted m-0 mb-4">
               Tiny no reparte un % fijo del rake como los demás clubes: la Ganancia Neta sale del Settlement (lo que nos liquida la
               Unión/GG) menos lo que le pagamos a los agentes — ver el desglose completo en el panel "Tiny · Cierre semanal" más abajo.
             </div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14, marginBottom: 14 }}>
-              <div className="panel" style={{ margin: 0, padding: "14px 16px" }}>
+            <div className="gap-4 mb-4" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+              <div className="panel m-0 p-4">
                 <div className="deals-eyebrow">Qué nos hizo ganar</div>
                 {ingresosRc.map((f) => (
-                  <div key={f.label} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderBottom: "1px solid var(--border)" }}>
+                  <div className="flex justify-between gap-3 py-2 px-0" key={f.label} style={{ borderBottom: "1px solid var(--border)" }}>
                     <span>{f.label}</span><b className={f.monto >= 0 ? "pos" : "neg"}>{usd(f.monto)}</b>
                   </div>
                 ))}
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0" }}><b>Total ingresos</b><b className="pos">{usd(totalIngresosRc)}</b></div>
+                <div className="flex justify-between p-0 pt-2"><b>Total ingresos</b><b className="pos">{usd(totalIngresosRc)}</b></div>
               </div>
-              <div className="panel" style={{ margin: 0, padding: "14px 16px" }}>
+              <div className="panel m-0 p-4">
                 <div className="deals-eyebrow">Qué nos hizo perder</div>
                 {egresosRc.map((f) => (
-                  <div key={f.label} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderBottom: "1px solid var(--border)" }}>
+                  <div className="flex justify-between gap-3 py-2 px-0" key={f.label} style={{ borderBottom: "1px solid var(--border)" }}>
                     <span>{f.label}</span><b className={f.monto >= 0 ? "neg" : "pos"}>{usd(f.monto)}</b>
                   </div>
                 ))}
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0" }}><b>Total egresos</b><b className="neg">{usd(totalEgresosRc)}</b></div>
-                <div className="saldo-sub" style={{ marginTop: 10 }}>
+                <div className="flex justify-between p-0 pt-2"><b>Total egresos</b><b className="neg">{usd(totalEgresosRc)}</b></div>
+                <div className="saldo-sub mt-3">
                   La comisión del club/plataforma ({usd(resumen.comisionPlataformaTotal)}) no entra: nunca fue plata nuestra.
                 </div>
               </div>
@@ -509,8 +509,8 @@ export default function ResumenClub() {
           )}
 
           <div className="panel">
-            <div className="ag-toolbar" style={{ marginBottom: 10 }}>
-              <h3 style={{ margin: 0, fontSize: 15 }}>Cierres de la semana</h3>
+            <div className="ag-toolbar mb-3">
+              <h3 className="m-0 text-lg">Cierres de la semana</h3>
               <span className="ag-toolbar-spacer" />
               {sinMovimientoRc > 0 && (
                 <label className="switch">
@@ -548,7 +548,7 @@ export default function ResumenClub() {
                               <td className="num"><b>{usd(f.rakebackAgente)}</b><div className="saldo-sub">{pct(f.rakebackPct)}</div></td>
                               <td className="num money">{usd(f.gananciaPorRake)}</td>
                               <td className="num"><span className={`saldo-big ${cls(cierre)}`}>{usdSigno(cierre)}</span></td>
-                              <td style={{ width: 40, textAlign: "right", color: "var(--text-faint)" }}>{abierto ? "▴" : "▾"}</td>
+                              <td className="text-right" style={{ width: 40, color: "var(--text-faint)" }}>{abierto ? "▴" : "▾"}</td>
                             </tr>
                             {abierto && (
                               <tr>
@@ -575,18 +575,18 @@ export default function ResumenClub() {
                           <div className="saldo-card-mid">
                             <div className="saldo-sub">{f.jugadores ?? "-"} jugadores{f.system ? ` · ${f.system === "PREPAGO" ? "Prepago" : "Win/Lose"}` : ""} · {pct(f.rakebackPct)} rakeback</div>
                           </div>
-                          <div className="saldo-card-foot" style={{ gap: 14 }}>
+                          <div className="saldo-card-foot gap-4">
                             <span>Resultado <b style={{ color: Number(f.resultado) < 0 ? "var(--red)" : undefined }}>{usdSigno(Number(f.resultado))}</b></span>
                             <span>Rake <b>{usd(f.rakeTotal)}</b></span>
                             <span>Rakeback <b>{usd(f.rakebackAgente)}</b></span>
                           </div>
-                          {abierto && <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 8 }}>{desgloseAgenteRc(f)}</div>}
+                          {abierto && <div className="mt-2" onClick={(e) => e.stopPropagation()}>{desgloseAgenteRc(f)}</div>}
                         </div>
                       </div>
                     );
                   })}
                 </div>
-                <div className="muted" style={{ fontSize: 11.5, marginTop: 10 }}>
+                <div className="muted text-xs mt-3">
                   Mostrando {filasRc.length} de {resumen.filas.length} · tocá una fila para ver el desglose
                   {resumen.clubFamily === "SUPREMA" ? " (Ring Game, MTT, SNG, Spin, comisión plataforma y rodeo)" : " (comisión plataforma y rebate)"}.
                 </div>
@@ -595,32 +595,32 @@ export default function ResumenClub() {
           </div>
 
           <div className="panel">
-            <div
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
+            <div className="flex justify-between items-center cursor-pointer"
+             
               onClick={() => setDetalleAbierto((v) => !v)}
             >
               <b>Detalle del cálculo</b>
               <span style={{ color: "var(--text-faint)" }}>{detalleAbierto ? "▴" : "▾"}</span>
             </div>
             {!detalleAbierto && (
-              <div className="saldo-sub" style={{ marginTop: 4 }}>
+              <div className="saldo-sub mt-1">
                 Ventas/VIP, ajuste manual, cargas de fichas de la semana ({usd(resumen.cargasTesoreriaTotal)}), tasa semanal fija, rodeo pagado ({usd(resumen.rodeoPagadoAgentes)}).
               </div>
             )}
             {detalleAbierto && (
-              <div style={{ marginTop: 10 }}>
+              <div className="mt-3">
                 {Number(resumen.rebateTotal) !== 0 && (
-                  <div className="muted" style={{ marginBottom: 10 }}>
+                  <div className="muted mb-3">
                     Rebate total de la semana: {usd(resumen.rebateTotal)} — informativo, no está restado de la Ganancia Neta.
                   </div>
                 )}
                 {Number(resumen.rodeoPagadoAgentes) !== 0 && (
-                  <div className="muted" style={{ marginBottom: 10 }}>
+                  <div className="muted mb-3">
                     Rodeo pagado a agentes: {usd(resumen.rodeoPagadoAgentes)} — ya incluido en el cierre final de cada agente, no es un costo aparte del club.
                   </div>
                 )}
                 {editandoExtras && (
-                  <table style={{ marginBottom: 10 }}>
+                  <table className="mb-3">
                     <tbody>
                       <tr>
                         <td>Ajuste manual Promociones</td>
@@ -666,7 +666,7 @@ export default function ResumenClub() {
                   </tbody>
                 </table>
                 {editandoExtras && (
-                  <div style={{ marginTop: 10, display: "flex", gap: 8 }}>
+                  <div className="mt-3 flex gap-2">
                     <button className="btn small" disabled={guardando} onClick={guardarExtras}>
                       {guardando ? "Guardando..." : "Guardar"}
                     </button>
@@ -685,7 +685,7 @@ export default function ResumenClub() {
               {!tinyExtra ? (
                 <div className="muted">Sin datos de Rebate Union/Settlement guardados para esta semana todavia.</div>
               ) : (
-                <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+                <div className="flex gap-4 flex-wrap">
                   <div style={{ flex: "1 1 320px" }}>
                     <table>
                       <tbody>
@@ -737,7 +737,7 @@ export default function ResumenClub() {
                     </table>
                   </div>
                   <div style={{ flex: "1 1 320px" }}>
-                    <div className="muted" style={{ fontWeight: 700, marginBottom: 6 }}>Resumen Tiny</div>
+                    <div className="muted fw-bold mb-2">Resumen Tiny</div>
                     <table>
                       <tbody>
                         <tr><td className="muted">Semana activa</td><td className="muted">{dateShort(resumen.weekStart)} al {dateShort(resumen.weekEnd ?? resumen.weekStart)}</td></tr>

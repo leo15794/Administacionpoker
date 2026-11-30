@@ -321,7 +321,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
     return (
       <div className="error">
         No se pudo cargar {agentesModo ? "Agentes" : "Supervisores"}: {error}
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-3">
           <button className="btn secondary small" onClick={refresh}>Reintentar</button>
         </div>
       </div>
@@ -384,16 +384,16 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
   const movsVisibles = (movimientos ?? []).filter((m) => verRevertidos || m.status !== "REVERTIDO");
   const detalleClubesAgente = (s: any) => (
     <>
-      <div className="muted" style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".04em", color: "var(--gold)" }}>
+      <div className="muted text-2xs fw-bold" style={{ textTransform: "uppercase", letterSpacing: ".04em", color: "var(--gold)" }}>
         {s.agentName} -- saldo actual por club (informativo, en vivo)
       </div>
-      <div className="muted" style={{ fontSize: 12, margin: "6px 0 10px", maxWidth: 820 }}>
+      <div className="muted text-xs m-0 mt-2 mb-3" style={{ maxWidth: 820 }}>
         Esto es lo que {s.agentName} tiene AHORA en cada club (balance propio + resultado de mesas + rakeback pendiente activo) -- es
         de referencia, no se suma a la cuenta de {seleccionado?.name}: la cuenta consolidada solo cambia con
         Carga/Descarga/Ajuste/Cierre semanal. Por eso el total de acá abajo no tiene por qué coincidir con la fila de arriba.
       </div>
       <div style={{ overflowX: "auto" }}>
-        <table style={{ margin: 0 }}>
+        <table className="m-0">
           <thead>
             <tr><th>Club</th><th className="num">Fichas (balance + mesas)</th><th className="num">Rakeback pendiente activo</th><th className="num">Saldo</th></tr>
           </thead>
@@ -403,12 +403,12 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                 <td>{c.clubName}</td>
                 <td className="num">{usd(Number(c.fichas))}</td>
                 <td className="num">{usd(Number(c.pendiente))}</td>
-                <td className="num" style={{ fontWeight: 600 }}>{usd(Number(c.saldo))}</td>
+                <td className="num fw-semibold">{usd(Number(c.saldo))}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
-            <tr style={{ fontWeight: 700 }}>
+            <tr className="fw-bold">
               <td>Total individual hoy</td>
               <td className="num">{usd(s.detallePorClub.reduce((acc: number, c: any) => acc + Number(c.fichas), 0))}</td>
               <td className="num">{usd(s.detallePorClub.reduce((acc: number, c: any) => acc + Number(c.pendiente), 0))}</td>
@@ -422,7 +422,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
 
   return (
     <div>
-      <div className="topbar" style={{ flexWrap: "wrap", gap: 10 }}>
+      <div className="topbar flex-wrap gap-3">
         <div>
           <h2>{agentesModo ? "Agentes" : "Supervisores"} <Ayuda>{agentesModo
               ? "Cuenta de cada agente individual: el cierre completo de cada semana, los descuentos del cierre, y los pagos y cobros en USDT. Reemplaza a Liquidaciones para los agentes que se activan acá."
@@ -440,7 +440,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
           />
         </div>
         {agentesModo && (
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div className="flex gap-2 flex-wrap">
             <button className="btn secondary" onClick={() => setPdfPara("todos")}>Descargar PDF</button>
             <button className="btn" onClick={() => setShowActivar(true)}>+ Activar cuenta de un agente</button>
           </div>
@@ -525,7 +525,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
             />
 
             {verBaja && (
-              <div className="ag-table-wrap" style={{ display: "block" }}>
+              <div className="ag-table-wrap d-block">
                 <table className="saldos-table">
                   <thead><tr><th>{quien}</th><th>Sistema</th><th>Baja</th><th></th></tr></thead>
                   <tbody>
@@ -534,12 +534,12 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                         <td className="bj-baja"><b>{x.name}</b><span className="bj-tag">de baja</span></td>
                         <td className="bj-baja">{esWinLose(x) ? "Win/Lose" : "Prepago"}</td>
                         <td className="bj-baja">{x.baja_at ? dateShort(x.baja_at) : "—"}</td>
-                        <td style={{ textAlign: "right" }}><button className="btn small secondary" onClick={() => reactivar(x)}>Reactivar</button></td>
+                        <td className="text-right"><button className="btn small secondary" onClick={() => reactivar(x)}>Reactivar</button></td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                {deBaja.length === 0 && <div className="muted" style={{ padding: "16px 8px" }}>No hay cuentas dadas de baja.</div>}
+                {deBaja.length === 0 && <div className="muted py-4 px-2">No hay cuentas dadas de baja.</div>}
               </div>
             )}
 
@@ -571,7 +571,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                     {win ? (
                       <>
                         <span className={`t ${cc > 0.004 ? "p" : cc < -0.004 ? "r" : ""}`}><BarraSaldo valor={cc} max={maxSaldoLista}>{montoSignoSup(cc)}</BarraSaldo></span>
-                        <span className="muted" style={{ fontSize: 12.5 }}>{estadoWinLose(cc)}</span>
+                        <span className="muted text-sm">{estadoWinLose(cc)}</span>
                       </>
                     ) : (
                       <>
@@ -586,7 +586,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                   </div>
                 );
               })}
-              {listaVisible.length === 0 && <div className="muted" style={{ padding: "16px 8px" }}>Ninguna cuenta coincide con la búsqueda.</div>}
+              {listaVisible.length === 0 && <div className="muted py-4 px-2">Ninguna cuenta coincide con la búsqueda.</div>}
             </div>
 
             <div className="ag-cards">
@@ -610,7 +610,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                         <div className="saldo-sub">{subTxt(x)}{win ? ` · ${estadoWinLose(cc)}` : ""}</div>
                       </div>
                       {!win && (
-                        <div className="saldo-card-foot" style={{ gap: 16 }}>
+                        <div className="saldo-card-foot gap-4">
                           <span>Fichas reales <b>{montoSignoSup(Number(x.fichas_reales))}</b></span>
                           <span>Cuenta corriente <b>{montoSignoSup(cc)}</b></span>
                         </div>
@@ -662,17 +662,17 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
 
       {seleccionado && (
         <div id="cuenta-supervisor">
-          <div className="panel" style={{ padding: 16 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
+          <div className="panel p-4">
+            <div className="flex justify-between gap-3 flex-wrap" style={{ alignItems: "flex-start" }}>
               <div>
                 <div className="deals-eyebrow">{agentesModo ? "Cuenta del agente" : "Cuenta consolidada"}</div>
-                <div style={{ fontSize: 22, fontWeight: 750, letterSpacing: "-0.01em" }}>{seleccionado.name}</div>
+                <div className="text-2xl" style={{ fontWeight: 750, letterSpacing: "-0.01em" }}>{seleccionado.name}</div>
                 <div className="saldo-sub">
                   {esWinLose(seleccionado) ? "Win/Lose" : seleccionado.modelo_cuenta === "PREPAGO" ? "Prepago" : seleccionado.modelo_cuenta ?? "—"}
                   {!agentesModo && subordinados ? ` · ${subordinados.length} agente${subordinados.length === 1 ? "" : "s"} a cargo` : ""}
                 </div>
               </div>
-              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <div className="flex gap-2 items-center flex-wrap">
                 <button className="btn" onClick={() => setPagoCobro("PAGO")}>Pagar</button>
                 <button className="btn" onClick={() => setPagoCobro("COBRO")}>Cobrar</button>
                 {agentesModo && !esWinLose(seleccionado) && (
@@ -703,36 +703,36 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
               </div>
             </div>
             {esWinLose(seleccionado) ? (
-              <div style={{ marginTop: 14 }}>
-                <div className="saldo-sub" style={{ margin: 0 }}>
+              <div className="mt-4">
+                <div className="saldo-sub m-0">
                   {Number(seleccionado.cuenta_corriente) < -0.004 ? (agentesModo ? "Cuenta corriente · el agente nos debe" : "Cuenta corriente · el grupo nos debe") : Number(seleccionado.cuenta_corriente) > 0.004 ? "Cuenta corriente · le debemos" : "Cuenta corriente"}
                 </div>
-                <div className={`saldo-big ${Number(seleccionado.cuenta_corriente) > 0 ? "pos" : Number(seleccionado.cuenta_corriente) < 0 ? "neg" : "neutral"}`} style={{ fontSize: 30 }}>
+                <div className={`saldo-big ${Number(seleccionado.cuenta_corriente) > 0 ? "pos" : Number(seleccionado.cuenta_corriente) < 0 ? "neg" : "neutral"} text-3xl`}>
                   <Cifra texto={montoSignoSup(Number(seleccionado.cuenta_corriente), true)} />
                 </div>
               </div>
             ) : (
             <div className="sp-kp">
               <div>
-                <div className="saldo-sub" style={{ margin: 0 }}>Saldo total</div>
-                <div className={`saldo-big ${saldoTotalSup(seleccionado) > 0 ? "pos" : saldoTotalSup(seleccionado) < 0 ? "neg" : "neutral"}`} style={{ fontSize: 30 }}>
+                <div className="saldo-sub m-0">Saldo total</div>
+                <div className={`saldo-big ${saldoTotalSup(seleccionado) > 0 ? "pos" : saldoTotalSup(seleccionado) < 0 ? "neg" : "neutral"} text-3xl`}>
                   <Cifra texto={montoSignoSup(saldoTotalSup(seleccionado), true)} />
                 </div>
               </div>
               <div>
-                <div className="saldo-sub" style={{ margin: 0 }}>Fichas reales</div>
-                <div className="saldo-big" style={{ fontSize: 20 }}><Cifra texto={montoSignoSup(Number(seleccionado.fichas_reales), true)} /></div>
+                <div className="saldo-sub m-0">Fichas reales</div>
+                <div className="saldo-big text-2xl"><Cifra texto={montoSignoSup(Number(seleccionado.fichas_reales), true)} /></div>
               </div>
               <div>
-                <div className="saldo-sub" style={{ margin: 0 }}>Cuenta corriente</div>
-                <div className={`saldo-big ${Number(seleccionado.cuenta_corriente) < -0.004 ? "neg" : ""}`} style={{ fontSize: 20 }}><Cifra texto={montoSignoSup(Number(seleccionado.cuenta_corriente), true)} /></div>
+                <div className="saldo-sub m-0">Cuenta corriente</div>
+                <div className={`saldo-big ${Number(seleccionado.cuenta_corriente) < -0.004 ? "neg" : ""} text-2xl`}><Cifra texto={montoSignoSup(Number(seleccionado.cuenta_corriente), true)} /></div>
               </div>
             </div>
             )}
           </div>
 
           <div className="panel">
-            <div className="ag-toolbar" style={{ marginBottom: 12 }}>
+            <div className="ag-toolbar mb-3">
               <WmTabs
                 actual={tabDet}
                 onChange={setTabDet}
@@ -765,11 +765,11 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                   const desfasado = Math.abs(totalClubes - Number(seleccionado.fichas_reales)) > 0.01;
                   return (
                     <>
-                      <h4 style={{ margin: "0 0 4px" }}>Fichas por club <Ayuda>Lo que el agente tiene en cada club: cargas y descargas + resultado de mesas. Suman el total de Fichas reales de arriba.</Ayuda></h4>
+                      <h4 className="m-0 mb-1">Fichas por club <Ayuda>Lo que el agente tiene en cada club: cargas y descargas + resultado de mesas. Suman el total de Fichas reales de arriba.</Ayuda></h4>
                       {!saldosPorAgente ? <Loading /> : clubesAg.length === 0 ? (
-                        <div className="muted" style={{ marginBottom: 14 }}>Todavía no tiene fichas en ningún club.</div>
+                        <div className="muted mb-4">Todavía no tiene fichas en ningún club.</div>
                       ) : (
-                        <div className="ag-table-wrap" style={{ marginBottom: 14 }}>
+                        <div className="ag-table-wrap mb-4">
                           <table className="saldos-table">
                             <thead><tr><th>Club</th><th className="num">Cargas y descargas</th><th className="num">Resultado de mesas</th><th className="num">Fichas en el club</th></tr></thead>
                             <tbody>
@@ -783,7 +783,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                               ))}
                             </tbody>
                             <tfoot>
-                              <tr style={{ fontWeight: 700 }}>
+                              <tr className="fw-bold">
                                 <td>Total</td>
                                 <td className="num">{montoSignoSup(clubesAg.reduce((acc, c) => acc + Number(c.balance), 0), true)}</td>
                                 <td className="num">{montoSignoSup(clubesAg.reduce((acc, c) => acc + Number(c.mesas), 0), true)}</td>
@@ -794,7 +794,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                         </div>
                       )}
                       {saldosPorAgente && desfasado && (
-                        <div className="warnbox" style={{ marginBottom: 14 }}>
+                        <div className="warnbox mb-4">
                           El total por club ({montoSignoSup(totalClubes, true)}) no coincide con Fichas reales de la cuenta ({montoSignoSup(Number(seleccionado.fichas_reales), true)}).
                           Si la cuenta es nueva, falta traer el saldo con "Importar saldo".
                         </div>
@@ -802,7 +802,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                     </>
                   );
                 })()}
-                <h4 style={{ margin: "0 0 4px" }}>{agentesModo ? "Saldo de la cuenta" : esWinLose(seleccionado) ? "Cuenta corriente por agente" : "Fichas en tiempo real por agente"} <Ayuda>{agentesModo
+                <h4 className="m-0 mb-1">{agentesModo ? "Saldo de la cuenta" : esWinLose(seleccionado) ? "Cuenta corriente por agente" : "Fichas en tiempo real por agente"} <Ayuda>{agentesModo
                     ? "Saldo importado + cierres semanales aplicados + descuentos, pagos, cobros y ajustes. Coincide, centavo a centavo, con el saldo de arriba."
                     : `Cada Carga/Descarga/Ajuste que se registre con un agente elegido se suma o resta acá, en su fila. El total coincide, centavo a centavo, con el saldo de arriba: es el mismo saldo de ${seleccionado.name}, repartido por agente.`}</Ayuda></h4>
                 {!saldosPorAgente ? (
@@ -831,8 +831,8 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                                   <td>
                                     <div className="saldo-name">
                                       {s.agentName}
-                                      {multiClub && <span className="muted" style={{ fontSize: 11, fontWeight: 400 }}> · {s.detallePorClub.length} clubes {expandido ? "▾" : "▸"}</span>}
-                                      {s.oculto && <span className="muted" style={{ fontSize: 11, fontWeight: 400 }}> (oculto)</span>}
+                                      {multiClub && <span className="muted text-2xs" style={{ fontWeight: 400 }}> · {s.detallePorClub.length} clubes {expandido ? "▾" : "▸"}</span>}
+                                      {s.oculto && <span className="muted text-2xs" style={{ fontWeight: 400 }}> (oculto)</span>}
                                     </div>
                                   </td>
                                   {!esWinLose(seleccionado) && <td className="num money">{montoSignoSup(Number(s.fichasTiempoReal), true)}</td>}
@@ -845,7 +845,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                                 </tr>
                                 {multiClub && expandido && (
                                   <tr>
-                                    <td colSpan={esWinLose(seleccionado) ? 2 : 4} style={{ background: "var(--panel-2)", padding: "10px 16px 14px 36px", borderLeft: "3px solid var(--gold)" }}>
+                                    <td className="pt-3 pr-4 pb-4 pl-10" colSpan={esWinLose(seleccionado) ? 2 : 4} style={{ background: "var(--panel-2)", borderLeft: "3px solid var(--gold)" }}>
                                       {detalleClubesAgente(s)}
                                     </td>
                                   </tr>
@@ -855,7 +855,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                           })}
                         </tbody>
                         <tfoot>
-                          <tr style={{ fontWeight: 700 }}>
+                          <tr className="fw-bold">
                             <td>Total (coincide con el saldo de arriba)</td>
                             {!esWinLose(seleccionado) && <td className="num">{montoSignoSup(saldosPorAgente.reduce((s, a) => s + Number(a.fichasTiempoReal), 0), true)}</td>}
                             <td className="num">{montoSignoSup(saldosPorAgente.reduce((s, a) => s + Number(a.cuentaCorriente), 0), true)}</td>
@@ -880,21 +880,21 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                               <div className="saldo-card-top">
                                 <div className="saldo-name">
                                   {s.agentName}
-                                  {multiClub && <span className="muted" style={{ fontSize: 11, fontWeight: 400 }}> · {s.detallePorClub.length} clubes {expandido ? "▾" : "▸"}</span>}
-                                  {s.oculto && <span className="muted" style={{ fontSize: 11, fontWeight: 400 }}> (oculto)</span>}
+                                  {multiClub && <span className="muted text-2xs" style={{ fontWeight: 400 }}> · {s.detallePorClub.length} clubes {expandido ? "▾" : "▸"}</span>}
+                                  {s.oculto && <span className="muted text-2xs" style={{ fontWeight: 400 }}> (oculto)</span>}
                                 </div>
                                 <div className={`saldo-big ${saldo > 0.004 ? "pos" : saldo < -0.004 ? "neg" : "neutral"}`}>{montoSignoSup(saldo)}</div>
                               </div>
-                              <div className="saldo-card-foot" style={{ gap: 16 }}>
+                              <div className="saldo-card-foot gap-4">
                                 {!esWinLose(seleccionado) && <span>Fichas <b>{montoSignoSup(Number(s.fichasTiempoReal))}</b></span>}
                                 <span>Cuenta corriente <b>{montoSignoSup(Number(s.cuentaCorriente))}</b></span>
                               </div>
-                              {multiClub && expandido && <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 10 }}>{detalleClubesAgente(s)}</div>}
+                              {multiClub && expandido && <div className="mt-3" onClick={(e) => e.stopPropagation()}>{detalleClubesAgente(s)}</div>}
                             </div>
                           </div>
                         );
                       })}
-                      <div className="muted" style={{ fontSize: 12 }}>
+                      <div className="muted text-xs">
                         Total: {esWinLose(seleccionado) ? null : <>fichas {montoSignoSup(saldosPorAgente.reduce((s, a) => s + Number(a.fichasTiempoReal), 0), true)} · </>}cuenta corriente {montoSignoSup(saldosPorAgente.reduce((s, a) => s + Number(a.cuentaCorriente), 0), true)}
                       </div>
                     </div>
@@ -905,7 +905,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
 
             {tabDet === "cierre" && (
               <>
-                <h4 style={{ margin: "0 0 4px" }}>{agentesModo ? "Cierre semanal" : "Cierre semanal de agentes a cargo"} <Ayuda>{esWinLose(seleccionado)
+                <h4 className="m-0 mb-1">{agentesModo ? "Cierre semanal" : "Cierre semanal de agentes a cargo"} <Ayuda>{esWinLose(seleccionado)
                     ? "Trae el cierre semanal ya cargado de cada agente a cargo: el cierre COMPLETO (resultado de mesas + rakeback + rebate) se suma a Cuenta corriente -- esta cuenta es Win/Lose y no tiene fichas reales. El saldo propio del agente no se toca, esto es un espejo automático aparte. Se puede aplicar una sola vez por semana."
                     : "Trae el cierre semanal ya cargado de cada agente a cargo: las fichas ganadas en mesas se suman a Fichas reales, y el rakeback generado se suma a Cuenta corriente -- el saldo propio del agente sigue acumulando igual que siempre, esto es un espejo automático aparte. Se puede aplicar una sola vez por semana."}</Ayuda></h4>
                 {!semanasCierre ? (
@@ -914,7 +914,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                   <div className="muted">Todavía no hay ningún cierre semanal cargado para los agentes a cargo.</div>
                 ) : (
                   <>
-                    <div className="tb-week-chips" style={{ justifyContent: "flex-start", marginBottom: 10 }}>
+                    <div className="tb-week-chips mb-3" style={{ justifyContent: "flex-start" }}>
                       {semanasCierre.map((s) => {
                         const ws = String(s.week_start).slice(0, 10);
                         return (
@@ -933,11 +933,11 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                       })}
                     </div>
                     {cierreSemana?.agentesYaIncluidosEnSaldo?.length > 0 && (
-                      <div className="warnbox" style={{ marginBottom: 10 }}>
+                      <div className="warnbox mb-3">
                         Esta semana no suma el cierre de {cierreSemana.agentesYaIncluidosEnSaldo.join(", ")}: ya está dentro del saldo que se importó de {cierreSemana.agentesYaIncluidosEnSaldo.length === 1 ? "ese agente" : "esos agentes"}.
                       </div>
                     )}
-                    <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 12, flexWrap: "wrap" }}>
+                    <div className="flex gap-3 items-center mb-3 flex-wrap">
                       {cierreSemana?.aplicado ? (
                         <>
                           <span className="pill g">Aplicada el {dateShort(cierreSemana.aplicado.created_at)}</span>
@@ -953,10 +953,10 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                       ) : (
                         <span className="pill">Todavía no aplicada</span>
                       )}
-                      <span style={{ flex: 1 }} />
+                      <span className="flex-1" />
                       {cierreSemana?.lineas?.length > 0 && (
-                        <a
-                          style={{ fontSize: 12.5, color: "var(--accent)", cursor: "pointer" }}
+                        <a className="text-sm cursor-pointer"
+                          style={{ color: "var(--accent)" }}
                           onClick={() => {
                             const todas = cierreSemana.lineas.every((l: any) => cierreAbiertos.has(l.agent_id));
                             setCierreAbiertos(todas ? new Set() : new Set(cierreSemana.lineas.map((l: any) => l.agent_id)));
@@ -1006,7 +1006,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                                         })
                                       }
                                     >
-                                      <td><div className="saldo-name"><span style={{ color: "var(--text-faint)", marginRight: 6 }}>{abierto ? "▾" : "▸"}</span>{l.agent_name}</div></td>
+                                      <td><div className="saldo-name"><span className="mr-2" style={{ color: "var(--text-faint)" }}>{abierto ? "▾" : "▸"}</span>{l.agent_name}</div></td>
                                       <td className={`num ${Number(l.result) >= 0 ? "pos" : "neg"}`}>{montoSignoSup(Number(l.result), true)}</td>
                                       <td className="num">{esWinLose(seleccionado) ? usd(Number(l.rakeback)) : montoSignoSup(Number(l.a_cuenta_corriente), true)}</td>
                                       {esWinLose(seleccionado) && (
@@ -1018,12 +1018,12 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                                     </tr>
                                     {abierto && (
                                       <tr>
-                                        <td colSpan={esWinLose(seleccionado) ? 5 : 3} style={{ background: "var(--panel-2)", padding: "10px 16px 14px 36px" }}>
+                                        <td className="pt-3 pr-4 pb-4 pl-10" colSpan={esWinLose(seleccionado) ? 5 : 3} style={{ background: "var(--panel-2)" }}>
                                           {(l.detalle ?? []).length === 0 ? (
                                             <div className="saldo-sub">Sin cierres cargados para este agente en esta semana.</div>
                                           ) : (
                                             <div style={{ overflowX: "auto" }}>
-                                              <table style={{ margin: 0 }}>
+                                              <table className="m-0">
                                                 <thead>
                                                   <tr><th>Club</th><th>Sistema</th><th className="num">Jugadores</th><th className="num">Resultado de mesas</th><th className="num">Rake generado</th><th className="num">% rakeback</th><th className="num">Rakeback</th><th className="num">Rebate</th>{esWinLose(seleccionado) && <th className="num">Total</th>}</tr>
                                                 </thead>
@@ -1047,7 +1047,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                                               </table>
                                             </div>
                                           )}
-                                          <div className="saldo-sub" style={{ marginTop: 8 }}>
+                                          <div className="saldo-sub mt-2">
                                             {esWinLose(seleccionado) ? (
                                               <>Se suma a la cuenta corriente: <b>{montoSignoSup(Number(l.total), true)}</b></>
                                             ) : (
@@ -1062,7 +1062,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                               })}
                             </tbody>
                             <tfoot>
-                              <tr style={{ fontWeight: 700 }}>
+                              <tr className="fw-bold">
                                 <td>Total de la semana</td>
                                 <td className="num">{usd(cierreSemana.resultadoTotal)}</td>
                                 <td className="num">{esWinLose(seleccionado) ? usd(cierreSemana.rakebackTotal) : montoSignoSup(Number(cierreSemana.efectoCuentaCorriente), true)}</td>
@@ -1076,7 +1076,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                             </tfoot>
                           </table>
                         </div>
-                        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
+                        <div className="flex mt-3" style={{ justifyContent: "flex-end" }}>
                           <button
                             className="btn"
                             disabled={!!cierreSemana.aplicado || aplicandoCierre}
@@ -1095,7 +1095,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
 
             {tabDet === "agentes" && (
               <>
-                <h4 style={{ margin: "0 0 4px" }}>Agentes a cargo (sin saldo propio)</h4>
+                <h4 className="m-0 mb-1">Agentes a cargo (sin saldo propio)</h4>
                 {!subordinados ? (
                   <Loading />
                 ) : subordinados.length === 0 ? (
@@ -1107,9 +1107,9 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                     const visibles = subordinados.filter((a) => !a.oculto_en_supervisor);
                     const ocultos = subordinados.filter((a) => a.oculto_en_supervisor);
                     const fila = (a: any, oculto: boolean) => (
-                      <div
+                      <div className="flex items-center justify-between gap-3 py-2 px-05"
                         key={a.id}
-                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "9px 2px", borderTop: "1px solid var(--border)", opacity: oculto ? 0.6 : 1 }}
+                        style={{ borderTop: "1px solid var(--border)", opacity: oculto ? 0.6 : 1 }}
                       >
                         <div>
                           <div className="saldo-name">{a.name}</div>
@@ -1127,14 +1127,14 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                     );
                     return (
                       <>
-                        <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
+                        <div className="muted text-xs mb-2">
                           Ocultar a un agente le resta a la cuenta su saldo actual (no lo da de baja); se puede volver a mostrar cuando quieras.
                         </div>
                         {visibles.length === 0 && <div className="muted">Todos los agentes están ocultos ahora mismo.</div>}
                         {visibles.map((a) => fila(a, false))}
                         {ocultos.length > 0 && (
                           <>
-                            <label className="switch" style={{ margin: "12px 0 4px" }}>
+                            <label className="switch m-0 mt-3 mb-1">
                               <input type="checkbox" checked={mostrarOcultos} onChange={(e) => setMostrarOcultos(e.target.checked)} />
                               <i />
                               Mostrar ocultos ({ocultos.length})
@@ -1168,11 +1168,11 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                               <td className="muted">{dateShort(m.occurred_at)}</td>
                               <td><span className={`pill ${esSalidaSup(m) ? "a" : m.type === "CARGA" || m.type === "COBRO" ? "g" : ""}`}>{TIPO_LABEL[m.type] ?? m.type}</span><ComisionMov m={m} /></td>
                               <td>
-                                <div className="saldo-name" style={{ fontWeight: 600 }}>{m.club_name}</div>
+                                <div className="saldo-name fw-semibold">{m.club_name}</div>
                                 <div className="saldo-sub">{m.agent_name ?? "sin agente"}{m.usdt_real ? " · USDT real" : ""}</div>
                               </td>
                               <td className="num"><span className={`saldo-big ${esSalidaSup(m) ? "neg" : Number(m.amount) < 0 ? "neg" : "pos"}`}>{montoMovSup(m)}</span></td>
-                              <td className="muted" style={{ fontSize: 12, maxWidth: 260 }} title={m.notes || undefined}>
+                              <td className="muted text-xs" style={{ maxWidth: 260 }} title={m.notes || undefined}>
                                 {m.notes ? (m.notes.length > 70 ? `${m.notes.slice(0, 70)}…` : m.notes) : "—"}
                                 {m.edited_at && <span className="em-ed" title={`Editado${m.edited_by ? ` por ${m.edited_by}` : ""}${m.edited_at ? ` el ${dateShort(m.edited_at)}` : ""}${m.reemplaza_a ? " · corrige un movimiento revertido" : ""}`}>{m.reemplaza_a ? "corregido" : "editado"}</span>}
                               </td>
@@ -1180,7 +1180,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                                 {m.status === "REVERTIDO" ? <span className="pill r">Revertido</span> : <span className="pill g">Aplicado</span>}
                                 {m.payment_link && <> <a className="link-pago" href={m.payment_link} target="_blank" rel="noreferrer">Ver pago ↗</a></>}
                               </td>
-                              <td style={{ width: 60, textAlign: "right" }}>
+                              <td className="text-right" style={{ width: 60 }}>
                                 <ActionsMenu items={accionesMovimiento(m)} />
                               </td>
                             </tr>
@@ -1197,19 +1197,19 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                               <div className={`saldo-big ${esSalidaSup(m) || Number(m.amount) < 0 ? "neg" : "pos"}`}>{montoMovSup(m)}</div>
                             </div>
                             <div className="saldo-card-mid">
-                              <div className="saldo-sub" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                              <div className="saldo-sub flex gap-2 items-center flex-wrap">
                                 {m.status === "REVERTIDO" ? <span className="pill r">Revertido</span> : <span className="pill g">Aplicado</span>}
                                 {dateShort(m.occurred_at)} · {m.club_name}{m.agent_name ? ` · ${m.agent_name}` : ""}
                                 {m.edited_at && <span className="em-ed" title={`Editado${m.edited_by ? ` por ${m.edited_by}` : ""}${m.edited_at ? ` el ${dateShort(m.edited_at)}` : ""}${m.reemplaza_a ? " · corrige un movimiento revertido" : ""}`}>{m.reemplaza_a ? "corregido" : "editado"}</span>}
                               </div>
                               <ActionsMenu items={accionesMovimiento(m)} />
                             </div>
-                            {m.notes && <div className="saldo-card-foot"><span style={{ fontSize: 12 }}>{m.notes.length > 90 ? `${m.notes.slice(0, 90)}…` : m.notes}</span></div>}
+                            {m.notes && <div className="saldo-card-foot"><span className="text-xs">{m.notes.length > 90 ? `${m.notes.slice(0, 90)}…` : m.notes}</span></div>}
                           </div>
                         </div>
                       ))}
                     </div>
-                    <div className="muted" style={{ fontSize: 11.5, marginTop: 10 }}>
+                    <div className="muted text-xs mt-3">
                       Mostrando {movsVisibles.length} de {movimientos.length}
                       {!verRevertidos && movimientos.length > movsVisibles.length ? ` · ${movimientos.length - movsVisibles.length} revertido${movimientos.length - movsVisibles.length === 1 ? "" : "s"} oculto${movimientos.length - movsVisibles.length === 1 ? "" : "s"}` : ""}.
                     </div>
@@ -1220,14 +1220,14 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
 
             {tabDet === "origen" && (
               <>
-                <h4 style={{ margin: "0 0 4px" }}>Cómo se compone el saldo</h4>
+                <h4 className="m-0 mb-1">Cómo se compone el saldo</h4>
                 {!migracion ? (
                   <Loading />
                 ) : migracion.length === 0 ? (
                   <div className="muted">Todavía no se migró ningún saldo histórico a esta cuenta.</div>
                 ) : (
                   <>
-                    <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+                    <div className="muted text-xs mb-2">
                       Saldo histórico que se trajo de cada agente al activar la cuenta consolidada (una sola vez, al arrancar) --
                       de acá en más el saldo solo cambia con "+ Carga / Descarga / Ajuste" y con el cierre semanal.
                     </div>
@@ -1246,7 +1246,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                           ))}
                         </tbody>
                         <tfoot>
-                          <tr style={{ fontWeight: 600 }}>
+                          <tr className="fw-semibold">
                             <td colSpan={2}>Total</td>
                             <td className="num">{usd(migracion.reduce((s, m) => s + Number(m.fichas_migradas), 0))}</td>
                             <td className="num">{usd(migracion.reduce((s, m) => s + Number(m.pendiente_migrado), 0))}</td>
@@ -1413,7 +1413,7 @@ function deltasMovSup(type: string, amount: number, usdtReal: boolean, campoFich
 function ComisionMov({ m }: { m: any }) {
   if (!(Number(m.comision_monto) > 0)) return null;
   return (
-    <span style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--amber)", marginTop: 3 }}>
+    <span className="d-block text-2xs fw-bold mt-1" style={{ color: "var(--amber)" }}>
       comisión {String(Number(m.comision_pct)).replace(".", ",")}% · {fmtPc(Number(m.comision_monto))} ({m.comision_quien === "ELLOS" ? "nos la pagan" : "nosotros"})
     </span>
   );
@@ -1752,7 +1752,7 @@ function PagoCobroForm({
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="saldo-sub" style={{ marginBottom: 12 }}>
+      <div className="saldo-sub mb-3">
         {tipo === "PAGO"
           ? "Le mandamos USDT: se resta de su cuenta corriente y sale de Wallet Manos."
           : "Nos manda USDT: se suma a su cuenta corriente y entra a Wallet Manos."}
@@ -1815,7 +1815,7 @@ function PagoCobroForm({
         <div className="field">
           <label>% comisión (opcional)</label>
           <input value={comisionPct} onChange={(e) => setComisionPct(e.target.value)} inputMode="decimal" placeholder="Ej. 2" />
-          {comisionTotal > 0 && <div className="saldo-sub" style={{ marginTop: 4 }}>= <b>{fmt(comisionTotal)}</b></div>}
+          {comisionTotal > 0 && <div className="saldo-sub mt-1">= <b>{fmt(comisionTotal)}</b></div>}
         </div>
         <div className="field">
           <label>¿Quién paga la comisión?</label>
@@ -1850,12 +1850,12 @@ function PagoCobroForm({
         ]}
       />
       {montoValido && ccNuevo < -0.004 && (
-        <div className="warnbox" style={{ marginBottom: 10 }}>
+        <div className="warnbox mb-3">
           {tipo === "PAGO" ? "Supera su cuenta corriente: queda en negativo." : "La cuenta corriente queda en negativo."}
         </div>
       )}
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+      <div className="flex gap-2" style={{ justifyContent: "flex-end" }}>
         <button type="button" className="btn secondary" onClick={onCancel}>Cancelar</button>
         <button className="btn" disabled={loading || !montoValido}>
           {loading ? "Guardando..." : `${tipo === "PAGO" ? "Pagar" : "Cobrar"}${montoValido ? " " + fmt(monto) : ""}${comisionTotal > 0 ? " · comisión " + fmt(comisionTotal) : ""}${tildados.length > 1 ? " (" + tildados.length + " agentes)" : ""}`}
@@ -1913,9 +1913,9 @@ function DescargarPdfForm({ soloId, onClose }: { soloId: string | null; onClose:
   }
 
   const opcion = (v: ContenidoPdf, t: string, d: string) => (
-    <label style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "6px 0", cursor: "pointer" }}>
-      <input type="radio" name="contenidoPdf" checked={contenido === v} onChange={() => setContenido(v)} style={{ marginTop: 3 }} />
-      <span><b>{t}</b><div className="muted" style={{ fontSize: 12 }}>{d}</div></span>
+    <label className="flex gap-2 py-2 px-0 cursor-pointer" style={{ alignItems: "flex-start" }}>
+      <input className="mt-1" type="radio" name="contenidoPdf" checked={contenido === v} onChange={() => setContenido(v)} />
+      <span><b>{t}</b><div className="muted text-xs">{d}</div></span>
     </label>
   );
 
@@ -1942,22 +1942,22 @@ function DescargarPdfForm({ soloId, onClose }: { soloId: string | null; onClose:
           <div className="field">
             <label>
               Agentes ({sel.length} de {lista.length}){" "}
-              <a style={{ cursor: "pointer", fontSize: 12, color: "var(--accent)" }} onClick={() => setElegidos(Object.fromEntries(lista.map((c: any) => [c.agentId, sel.length !== lista.length])))}>
+              <a className="cursor-pointer text-xs" style={{ color: "var(--accent)" }} onClick={() => setElegidos(Object.fromEntries(lista.map((c: any) => [c.agentId, sel.length !== lista.length])))}>
                 {sel.length === lista.length ? "Ninguno" : "Todos"}
               </a>
             </label>
-            <div style={{ display: "grid", gap: 4, maxHeight: 200, overflowY: "auto" }}>
+            <div className="gap-1" style={{ display: "grid", maxHeight: 200, overflowY: "auto" }}>
               {lista.map((c: any) => (
-                <label key={c.agentId} style={{ display: "flex", gap: 8, alignItems: "center", cursor: "pointer" }}>
+                <label className="flex gap-2 items-center cursor-pointer" key={c.agentId}>
                   <input type="checkbox" checked={!!elegidos[c.agentId]} onChange={(e) => setElegidos({ ...elegidos, [c.agentId]: e.target.checked })} />
-                  {c.name} <span className="muted" style={{ fontSize: 12 }}>· {c.sistema === "WIN_LOSE" ? "Win/Lose" : "Prepago"}</span>
+                  {c.name} <span className="muted text-xs">· {c.sistema === "WIN_LOSE" ? "Win/Lose" : "Prepago"}</span>
                 </label>
               ))}
             </div>
           </div>
           <div className="field">
             <label>Formato</label>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <div className="flex gap-2 flex-wrap">
               <button type="button" className={`chip ${formato === "UNO" ? "chip-active" : ""}`} onClick={() => setFormato("UNO")}>Un solo PDF con todos</button>
               <button type="button" className={`chip ${formato === "POR_AGENTE" ? "chip-active" : ""}`} onClick={() => setFormato("POR_AGENTE")}>Un PDF por agente</button>
             </div>
@@ -1965,7 +1965,7 @@ function DescargarPdfForm({ soloId, onClose }: { soloId: string | null; onClose:
         </>
       )}
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+      <div className="flex gap-2" style={{ justifyContent: "flex-end" }}>
         <button type="button" className="btn secondary" onClick={onClose}>Cerrar</button>
         <button className="btn" disabled={loading || sel.length === 0} onClick={descargar}>{loading ? "Generando..." : "Descargar PDF"}</button>
       </div>
@@ -2000,7 +2000,7 @@ function ActivarCuentaForm({ onDone, onCancel }: { onDone: (cuenta: any) => void
   }
   return (
     <div>
-      <div className="saldo-sub" style={{ marginBottom: 12 }}>
+      <div className="saldo-sub mb-3">
         Elegí el agente. Su cuenta arranca en cero y no cambia nada de lo que ya tiene; después, con "Importar saldo", se trae lo que tiene hoy.
         Los agentes que dependen de un supervisor no aparecen: ya están en la cuenta de su supervisor.
       </div>
@@ -2015,7 +2015,7 @@ function ActivarCuentaForm({ onDone, onCancel }: { onDone: (cuenta: any) => void
         </select>
       </div>
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+      <div className="flex gap-2" style={{ justifyContent: "flex-end" }}>
         <button type="button" className="btn secondary" onClick={onCancel}>Cancelar</button>
         <button className="btn" disabled={loading || !agentId} onClick={activar}>{loading ? "Activando..." : "Activar cuenta"}</button>
       </div>
@@ -2074,7 +2074,7 @@ function DescuentoForm({
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="saldo-sub" style={{ marginBottom: 12 }}>
+      <div className="saldo-sub mb-3">
         Lo que se le dio al agente a cuenta (adelanto de fichas, venta, ticket...): se resta de su cuenta corriente y no mueve Wallet.
       </div>
       <div className="field">
@@ -2085,7 +2085,7 @@ function DescuentoForm({
       </div>
       <div className="field">
         <label>Importe (USD)</label>
-        <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" inputMode="decimal" autoFocus style={{ fontSize: 24, fontWeight: 750 }} />
+        <input className="text-2xl" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" inputMode="decimal" autoFocus style={{ fontWeight: 750 }} />
       </div>
       <div className="field">
         <label>Semana del cierre (opcional)</label>
@@ -2101,14 +2101,14 @@ function DescuentoForm({
         <label>{concepto === "Otro" ? "Detalle del concepto" : "Observación"}</label>
         <input value={detalle} onChange={(e) => setDetalle(e.target.value)} placeholder="Opcional" />
       </div>
-      <div className="panel" style={{ margin: "6px 0 12px", padding: "12px 14px", background: "var(--panel-2)" }}>
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
+      <div className="panel m-0 mt-2 mb-3 py-3 px-4" style={{ background: "var(--panel-2)" }}>
+        <div className="flex justify-between">
           <span className="muted">Cuenta corriente</span>
           <span>{fmt(cc)} → <b className={ccNuevo < -0.004 ? "neg" : ""}>{fmt(ccNuevo)}</b></span>
         </div>
       </div>
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+      <div className="flex gap-2" style={{ justifyContent: "flex-end" }}>
         <button type="button" className="btn secondary" onClick={onCancel}>Cancelar</button>
         <button className="btn" disabled={loading || !montoValido}>{loading ? "Guardando..." : "Confirmar descuento"}</button>
       </div>
@@ -2164,15 +2164,15 @@ function ImportarSaldosForm({
 
   return (
     <div>
-      <div className="saldo-sub" style={{ marginBottom: 12 }}>
+      <div className="saldo-sub mb-3">
         {winLose
           ? "Cada agente entra con lo que hoy figura en su Resumen por agente (negativo = el agente nos debe). Los cierres semanales ya cargados quedan incluidos en ese saldo y no se vuelven a sumar."
           : "Cada agente entra con sus fichas (balance + mesas Prepago) y su rakeback pendiente de hoy. Los cierres semanales ya cargados quedan incluidos y no se vuelven a sumar."}
       </div>
       {filas.length === 0 ? (
-        <div className="muted" style={{ padding: "12px 0" }}>Este supervisor no tiene agentes activos a cargo.</div>
+        <div className="muted py-3 px-0">Este supervisor no tiene agentes activos a cargo.</div>
       ) : (
-        <div className="ag-table-wrap" style={{ marginBottom: 12 }}>
+        <div className="ag-table-wrap mb-3">
           <table className="ag-table">
             <thead>
               <tr>
@@ -2214,13 +2214,13 @@ function ImportarSaldosForm({
         </div>
       )}
       {sel.length > 0 && (
-        <div className="panel" style={{ margin: "6px 0 12px", padding: "12px 14px", background: "var(--panel-2)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}>
+        <div className="panel m-0 mt-2 mb-3 py-3 px-4" style={{ background: "var(--panel-2)" }}>
+          <div className="flex justify-between py-1 px-0">
             <span className="muted">Cuenta corriente</span>
             <span>{fmt(ccAntes)} → <b className={ccAntes + totalCc < -0.004 ? "neg" : ""}>{fmt(Math.round((ccAntes + totalCc) * 100) / 100)}</b></span>
           </div>
           {!winLose && (
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}>
+            <div className="flex justify-between py-1 px-0">
               <span className="muted">Fichas reales</span>
               <span>{fmt(fichasAntes)} → <b>{fmt(Math.round((fichasAntes + totalFichas) * 100) / 100)}</b></span>
             </div>
@@ -2228,12 +2228,12 @@ function ImportarSaldosForm({
         </div>
       )}
       {filas.some((f) => f.estado === "OPERA_EN_CUENTA") && (
-        <div className="warnbox" style={{ marginBottom: 10 }}>
+        <div className="warnbox mb-3">
           Los agentes marcados "Ya opera en la cuenta" ya tienen cierres o movimientos acá: importarlos duplicaría su saldo.
         </div>
       )}
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+      <div className="flex gap-2" style={{ justifyContent: "flex-end" }}>
         <button type="button" className="btn secondary" onClick={onCancel}>{hayNuevos ? "Cancelar" : "Cerrar"}</button>
         {hayNuevos && (
           <button className="btn" disabled={loading || sel.length === 0} onClick={confirmar}>
@@ -2335,7 +2335,7 @@ function MovimientoForm({
               <option value="">{supervisor.exigir_agente_en_movimientos ? "Elegir..." : "— Ninguno —"}</option>
               {subordinados.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
-            <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+            <div className="muted text-xs mt-1">
               Nunca genera saldo propio para ese agente -- solo queda como dato de a quién correspondía el movimiento.
             </div>
           </div>
@@ -2355,10 +2355,10 @@ function MovimientoForm({
         </div>
         <div className="field">
           <label>
-            <input type="checkbox" checked={usdtReal} onChange={(e) => setUsdtReal(e.target.checked)} style={{ marginRight: 6 }} />
+            <input className="mr-2" type="checkbox" checked={usdtReal} onChange={(e) => setUsdtReal(e.target.checked)} />
             Hubo transferencia real de USDT
           </label>
-          <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+          <div className="muted text-xs mt-1">
             {type === "AJUSTE"
               ? "Sin tildar, el ajuste no toca Wallet Manos. Tildado, además entró o salió USDT de verdad: importe positivo = ingreso en Wallet Manos, negativo = egreso."
               : `Esto es solo una reclasificación interna entre fichas y cuenta corriente -- NO toca Wallet Manos salvo que tildes esto (además existió una entrada/salida real de USDT: ${type === "CARGA" ? "ingreso" : "egreso"} en Wallet Manos por el mismo importe).`}
@@ -2382,27 +2382,27 @@ function MovimientoForm({
         const ccAntes = Number(supervisor.cuenta_corriente);
         const club = clubes.find((c) => c.id === clubId);
         return (
-          <div className="panel" style={{ margin: "6px 0 12px", padding: "12px 14px", background: "var(--panel-2)" }}>
+          <div className="panel m-0 mt-2 mb-3 py-3 px-4" style={{ background: "var(--panel-2)" }}>
             {dFichas !== 0 && (
               <>
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}>
+                <div className="flex justify-between py-1 px-0">
                   <span className="muted">Fichas reales</span>
                   <span>{fmtUsd(fichasAntes)} → <b>{fmtUsd(fichasAntes + dFichas)}</b></span>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}>
+                <div className="flex justify-between py-1 px-0">
                   <span className="muted">{club?.name}</span>
                   <span>{fmtUsd(fichasClub(clubId))} → <b>{fmtUsd(fichasClub(clubId) + dFichas)}</b></span>
                 </div>
               </>
             )}
             {dCc !== 0 && (
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}>
+              <div className="flex justify-between py-1 px-0">
                 <span className="muted">Cuenta corriente</span>
                 <span>{fmtUsd(ccAntes)} → <b>{fmtUsd(ccAntes + dCc)}</b></span>
               </div>
             )}
             {usdtReal && (
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}>
+              <div className="flex justify-between py-1 px-0">
                 <span className="muted">Wallet Manos</span>
                 <span><b>{type === "CARGA" || (type === "AJUSTE" && montoNum > 0) ? "+" : "−"}{fmtUsd(Math.abs(montoNum))}</b></span>
               </div>
@@ -2486,29 +2486,29 @@ function SolicitudRetiroRow({
 
   return (
     <tr className="fila-pendiente">
-      <td style={{ fontWeight: 600 }}>{solicitud.supervisor_name}</td>
+      <td className="fw-semibold">{solicitud.supervisor_name}</td>
       <td><span className="badge neutral">{usd(Number(solicitud.amount))}</span></td>
-      <td className="muted" style={{ fontSize: 12.5 }}>{solicitud.nota || "—"}</td>
+      <td className="muted text-sm">{solicitud.nota || "—"}</td>
       <td className="muted">{dateShort(solicitud.requested_at)}</td>
       <td style={{ minWidth: 380 }}>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <div className="flex gap-2 flex-wrap items-center">
           {!esWL && (
-            <select value={clubId} onChange={(e) => setClubId(e.target.value)} style={{ fontSize: 12.5 }}>
+            <select className="text-sm" value={clubId} onChange={(e) => setClubId(e.target.value)}>
               <option value="">Club...</option>
               {clubes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           )}
           {solicitud.exigir_agente_en_movimientos && !esWL && (
-            <select value={agentId} onChange={(e) => setAgentId(e.target.value)} style={{ fontSize: 12.5 }}>
+            <select className="text-sm" value={agentId} onChange={(e) => setAgentId(e.target.value)}>
               <option value="">Agente...</option>
               {(subordinados ?? []).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
           )}
-          <input
+          <input className="flex-1 text-sm"
             placeholder="Pegá el link de pago (tx) acá..."
             value={paymentLink}
             onChange={(e) => setPaymentLink(e.target.value)}
-            style={{ flex: 1, minWidth: 160, fontSize: 12.5 }}
+            style={{ minWidth: 160 }}
           />
           <button className="btn small" disabled={enviando} onClick={onEnviar}>
             {enviando ? "..." : "Marcar como enviado"}
@@ -2517,7 +2517,7 @@ function SolicitudRetiroRow({
             {rechazando ? "..." : "Rechazar"}
           </button>
         </div>
-        {msg && <div className={msg.ok ? "success" : "error"} style={{ fontSize: 12, marginTop: 4 }}>{msg.text}</div>}
+        {msg && <div className={`${msg.ok ? "success" : "error"} text-xs mt-1`}>{msg.text}</div>}
       </td>
     </tr>
   );

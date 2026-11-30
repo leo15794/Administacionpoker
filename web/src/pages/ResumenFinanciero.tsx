@@ -147,7 +147,7 @@ export default function ResumenFinanciero() {
 
   return (
     <div>
-      <div className="topbar" style={{ flexWrap: "wrap", gap: 10 }}>
+      <div className="topbar flex-wrap gap-3">
         <div>
           <h2>Resumen financiero <Ayuda>Todas las ganancias generadas y todos los ingresos/egresos que se contabilizan en el sistema — Wallet/Caja,
             cierres semanales de agentes, jugadores bancados y comisiones por referido — filtrable por día, semana o mes.</Ayuda></h2>
@@ -170,7 +170,7 @@ export default function ResumenFinanciero() {
         )}
       </div>
 
-      <div className="ag-toolbar" style={{ marginBottom: 10 }}>
+      <div className="ag-toolbar mb-3">
         <span className="seg">
           <button className={tab === "resumen" ? "on" : ""} onClick={() => setTab("resumen")}>Resumen</button>
           <button className={tab === "periodos" ? "on" : ""} onClick={() => setTab("periodos")}>Ganancias por período</button>
@@ -199,8 +199,8 @@ export default function ResumenFinanciero() {
       {tab === "resumen" && (
       <>
       {rangoCustom && (
-        <div className="panel" style={{ marginBottom: 14 }}>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
+        <div className="panel mb-4">
+          <div className="flex gap-3 flex-wrap" style={{ alignItems: "flex-end" }}>
             <div className="field">
               <label>Desde</label>
               <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
@@ -216,7 +216,7 @@ export default function ResumenFinanciero() {
       {error && (
         <div className="error">
           No se pudo cargar el resumen: {error}
-          <div style={{ marginTop: 10 }}>
+          <div className="mt-3">
             <button className="btn secondary small" onClick={refresh}>Reintentar</button>
           </div>
         </div>
@@ -227,8 +227,8 @@ export default function ResumenFinanciero() {
       ) : data ? (
         <>
           <div
-            className="panel row-click"
-            style={{ padding: 16 }}
+            className="panel row-click p-4"
+           
             onClick={() => nav("/dashboard/cierres")}
             title="Ver el historial de Cierres"
           >
@@ -289,28 +289,28 @@ export default function ResumenFinanciero() {
 
           {data.desgloseCierres && (data.desgloseCierres.ingresos.length > 0 || data.desgloseCierres.egresos.length > 0) && (
             <>
-              <div className="muted" style={{ marginBottom: 8, fontSize: 12 }}>
+              <div className="muted mb-2 text-xs">
                 Cómo se compone la ganancia de cierres: todo lo que sumó y todo lo que restó, sumado entre todos los clubes y semanas del
                 rango elegido. Para el desglose de un club y una semana puntual, tocá esa fila en "Detalle de cada movimiento".
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14, marginBottom: 14 }}>
-                <div className="panel" style={{ margin: 0, padding: "14px 16px" }}>
+              <div className="gap-4 mb-4" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+                <div className="panel m-0 p-4">
                   <div className="deals-eyebrow">Qué generó ingresos</div>
                   {data.desgloseCierres.ingresos.map((f: any) => (
-                    <div key={f.label} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderBottom: "1px solid var(--border)" }}>
+                    <div className="flex justify-between gap-3 py-2 px-0" key={f.label} style={{ borderBottom: "1px solid var(--border)" }}>
                       <span>{f.label}</span><b className="pos">{usd(f.monto)}</b>
                     </div>
                   ))}
-                  <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0" }}><b>Total ingresos</b><b className="pos">{usd(data.desgloseCierres.totalIngresos)}</b></div>
+                  <div className="flex justify-between p-0 pt-2"><b>Total ingresos</b><b className="pos">{usd(data.desgloseCierres.totalIngresos)}</b></div>
                 </div>
-                <div className="panel" style={{ margin: 0, padding: "14px 16px" }}>
+                <div className="panel m-0 p-4">
                   <div className="deals-eyebrow">Qué generó egresos</div>
                   {data.desgloseCierres.egresos.map((f: any) => (
-                    <div key={f.label} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderBottom: "1px solid var(--border)" }}>
+                    <div className="flex justify-between gap-3 py-2 px-0" key={f.label} style={{ borderBottom: "1px solid var(--border)" }}>
                       <span>{f.label}</span><b className="neg">{usd(f.monto)}</b>
                     </div>
                   ))}
-                  <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0" }}><b>Total egresos</b><b className="neg">{usd(data.desgloseCierres.totalEgresos)}</b></div>
+                  <div className="flex justify-between p-0 pt-2"><b>Total egresos</b><b className="neg">{usd(data.desgloseCierres.totalEgresos)}</b></div>
                 </div>
               </div>
             </>
@@ -318,8 +318,8 @@ export default function ResumenFinanciero() {
 
           <div className="rf-grid">
             {data.porClub && data.porClub.length > 0 && (
-              <div className="panel" style={{ margin: 0 }}>
-                <h3 style={{ margin: "0 0 4px", fontSize: 15 }}>Ganancia por club <Ayuda>Cierres + bancados, sumada en el rango. No incluye Wallet/Caja ni comisiones por referido porque no están atadas a un club. Tocá un club para ver su resumen.</Ayuda></h3>
+              <div className="panel m-0">
+                <h3 className="m-0 mb-1 text-lg">Ganancia por club <Ayuda>Cierres + bancados, sumada en el rango. No incluye Wallet/Caja ni comisiones por referido porque no están atadas a un club. Tocá un club para ver su resumen.</Ayuda></h3>
                 <div className="ag-table-wrap">
                   <table className="saldos-table">
                     <thead>
@@ -362,9 +362,9 @@ export default function ResumenFinanciero() {
               </div>
             )}
 
-            <div className="panel" style={{ margin: 0 }}>
-              <div className="ag-toolbar" style={{ marginBottom: 8 }}>
-                <h3 style={{ margin: 0, fontSize: 15 }}>Desglose por período</h3>
+            <div className="panel m-0">
+              <div className="ag-toolbar mb-2">
+                <h3 className="m-0 text-lg">Desglose por período</h3>
                 <span className="ag-toolbar-spacer" />
                 <span className="seg">
                   <button className={granularidad === "dia" ? "on" : ""} onClick={() => setGranularidad("dia")}>Día</button>
@@ -413,7 +413,7 @@ export default function ResumenFinanciero() {
                               <div className="saldo-name">{labelPeriodo(f.periodo, granularidad)}</div>
                               <div className={`saldo-big ${cls(neto)}`}>{usdSigno(neto)}</div>
                             </div>
-                            <div className="saldo-card-foot" style={{ gap: 14 }}>
+                            <div className="saldo-card-foot gap-4">
                               <span>Ingresos <b className="pos">{usd(f.walletIngresos)}</b></span>
                               <span>Egresos <b className="neg">{usd(f.walletEgresos)}</b></span>
                               {f.gananciaCierres !== 0 && <span>Cierres <b>{usd(f.gananciaCierres)}</b></span>}
@@ -425,9 +425,9 @@ export default function ResumenFinanciero() {
                     })}
                   </div>
                   {serie.length > 7 && (
-                    <div className="muted" style={{ fontSize: 11.5, marginTop: 8 }}>
+                    <div className="muted text-xs mt-2">
                       Mostrando {serieVisible.length} de {serie.length} ·{" "}
-                      <a style={{ cursor: "pointer" }} onClick={() => setVerTodosPeriodos((v) => !v)}>{verTodosPeriodos ? "ver menos" : "ver todos"}</a>
+                      <a className="cursor-pointer" onClick={() => setVerTodosPeriodos((v) => !v)}>{verTodosPeriodos ? "ver menos" : "ver todos"}</a>
                     </div>
                   )}
                 </>
@@ -435,9 +435,9 @@ export default function ResumenFinanciero() {
             </div>
           </div>
 
-          <div className="panel" style={{ marginTop: 14 }}>
-            <div className="ag-toolbar" style={{ marginBottom: 10 }}>
-              <h3 style={{ margin: 0, fontSize: 15 }}>Detalle de cada movimiento</h3>
+          <div className="panel mt-4">
+            <div className="ag-toolbar mb-3">
+              <h3 className="m-0 text-lg">Detalle de cada movimiento</h3>
               <span className="ag-toolbar-spacer" />
               <span className="seg tabs-scroll" style={{ overflowX: "auto", maxWidth: "100%" }}>
                 <button className={filtroCategoria === "TODAS" ? "on" : ""} onClick={() => { setFiltroCategoria("TODAS"); setLimiteEventos(25); }}>Todas<span className="n">{cantPorCategoria("TODAS")}</span></button>
@@ -467,7 +467,7 @@ export default function ResumenFinanciero() {
                           <td className="muted">{new Date(e.fecha + "T00:00:00").toLocaleDateString("es-AR")}</td>
                           <td><span className="pill">{CATEGORIA_LABEL[e.categoria] ?? e.categoria}</span></td>
                           <td>
-                            <div className="saldo-name" style={{ fontWeight: 600 }}>{e.subcategoria}</div>
+                            <div className="saldo-name fw-semibold">{e.subcategoria}</div>
                             <div className="saldo-sub" title={e.detalle}>{e.detalle}</div>
                           </td>
                           <td className="num"><span className={`saldo-big ${cls(Number(e.monto))}`}>{Number(e.monto) < 0 ? "−" : "+"}{e.categoria === "TEAMBACK_AFFILIATES" ? usdCents(Math.abs(Number(e.monto))) : usd(Math.abs(Number(e.monto)))}</span></td>
@@ -485,21 +485,21 @@ export default function ResumenFinanciero() {
                     >
                       <div className="saldo-card-body">
                         <div className="saldo-card-top">
-                          <div className="saldo-name" style={{ fontWeight: 600 }}>{String(e.subcategoria).replace("Ajuste manual — ", "")}</div>
+                          <div className="saldo-name fw-semibold">{String(e.subcategoria).replace("Ajuste manual — ", "")}</div>
                           <div className={`saldo-big ${cls(Number(e.monto))}`}>{Number(e.monto) < 0 ? "−" : "+"}{e.categoria === "TEAMBACK_AFFILIATES" ? usdCents(Math.abs(Number(e.monto))) : usd(Math.abs(Number(e.monto)))}</div>
                         </div>
                         <div className="saldo-card-mid">
                           <div className="saldo-sub">{new Date(e.fecha + "T00:00:00").toLocaleDateString("es-AR")} · {CATEGORIA_LABEL[e.categoria] ?? e.categoria}</div>
                         </div>
-                        {e.detalle && <div className="saldo-card-foot"><span style={{ fontSize: 12 }}>{e.detalle.length > 90 ? `${e.detalle.slice(0, 90)}…` : e.detalle}</span></div>}
+                        {e.detalle && <div className="saldo-card-foot"><span className="text-xs">{e.detalle.length > 90 ? `${e.detalle.slice(0, 90)}…` : e.detalle}</span></div>}
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="muted" style={{ fontSize: 11.5, marginTop: 10 }}>
+                <div className="muted text-xs mt-3">
                   Mostrando {eventosVisibles.length} de {eventosFiltrados.length}
                   {eventosFiltrados.length > limiteEventos && (
-                    <> · <a style={{ cursor: "pointer" }} onClick={() => setLimiteEventos((n) => n + 25)}>ver 25 más</a></>
+                    <> · <a className="cursor-pointer" onClick={() => setLimiteEventos((n) => n + 25)}>ver 25 más</a></>
                   )}
                 </div>
               </>
