@@ -251,7 +251,7 @@ export default function RakebackPendiente() {
           <td className="num money">{usd(p.amount)}</td>
           <td className="num muted">{usd(p.consumed)}</td>
           <td className="num"><strong className={pendiente >= 0 ? "pos" : "neg"}>{usd(pendiente)}</strong></td>
-          <td style={{ display: "flex", gap: 6 }}>
+          <td className="flex gap-2">
             <button className="btn secondary small" onClick={() => abrir(p, pendiente < -0.004 ? "cobrar" : "pagar")}>
               {pendiente < -0.004 ? "Cobrar" : "Pagar"}
             </button>
@@ -271,7 +271,7 @@ export default function RakebackPendiente() {
         {abierto === p.id && (
           <tr>
             <td colSpan={mostrarAgente ? 8 : 7}>
-              <div className="panel" style={{ margin: "8px 0", maxWidth: 460 }}>
+              <div className="panel my-2 mx-0" style={{ maxWidth: 460 }}>
                 <div className="field">
                   <label>Medio de {accion === "cobrar" ? "cobro" : "pago"}</label>
                   <select value={medio} onChange={(e) => setMedio(e.target.value as any)}>
@@ -296,7 +296,7 @@ export default function RakebackPendiente() {
                   <input value={nota} onChange={(e) => setNota(e.target.value)} />
                 </div>
                 {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-                <div style={{ display: "flex", gap: 8 }}>
+                <div className="flex gap-2">
                   <button className="btn" disabled={pagando} onClick={() => (accion === "cobrar" ? cobrar(p) : pagar(p))}>
                     {pagando ? "Registrando..." : accion === "cobrar" ? "Confirmar cobro" : "Confirmar pago"}
                   </button>
@@ -324,7 +324,7 @@ export default function RakebackPendiente() {
 
       {/* Sección en desuso (21/10/2026, pedido de Leo): todos los agentes se manejan desde Supervisores o Agentes. Se sacó del menú y queda
           accesible solo por URL, por si hay que volver a usarla. */}
-      <div className="warnbox" style={{ marginTop: 14 }}>
+      <div className="warnbox mt-4">
         <b>Esta sección ya no se usa.</b> Los agentes se manejan desde <b>Supervisores</b> y <b>Agentes</b> (y M CHOCO desde Proveedores). Lo que ves acá es el
         espejo viejo de los cierres: <b>pagar o cobrar desde esta pantalla puede duplicar</b> un pago que ya hiciste en la cuenta del supervisor o del agente.
       </div>
@@ -333,8 +333,8 @@ export default function RakebackPendiente() {
           que ancla el pendiente al sistema (ver crearRakebackPendienteManual en
           repo/rakebackPendiente.ts); afecta Saldo anterior/Liquidaciones igual que uno real. */}
       {manualAbierto && (
-        <div className="panel" style={{ marginTop: 14, maxWidth: 560 }}>
-          <h3 style={{ marginTop: 0 }}>Cargar rakeback pendiente viejo <Ayuda>Para un rakeback de una semana vieja que nunca se cargó en el sistema. Queda igual que un cierre real a
+        <div className="panel mt-4" style={{ maxWidth: 560 }}>
+          <h3 className="mt-0">Cargar rakeback pendiente viejo <Ayuda>Para un rakeback de una semana vieja que nunca se cargó en el sistema. Queda igual que un cierre real a
             todos los efectos (Saldo anterior, Liquidaciones) -- no mueve fichas ni genera ningún movimiento de
             tesorería, solo la deuda de rakeback en sí.</Ayuda></h3>
           <div className="form-grid">
@@ -388,7 +388,7 @@ export default function RakebackPendiente() {
             </div>
           </div>
           {manualMsg && <div className={manualMsg.ok ? "success" : "error"}>{manualMsg.text}</div>}
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+          <div className="flex gap-2 mt-2">
             <button className="btn" disabled={manualGuardando} onClick={crearManual}>
               {manualGuardando ? "Cargando..." : "Cargar"}
             </button>
@@ -397,11 +397,11 @@ export default function RakebackPendiente() {
         </div>
       )}
 
-      {error && <div className="error" style={{ marginTop: 14 }}>{error}</div>}
+      {error && <div className="error mt-4">{error}</div>}
 
       {/* Filtro + agrupado por agente (05/10/2026, pedido de Leo: "poner filtro" + "poder
           agrupar entre agentes") -- todo client-side sobre lo que ya trajo /rakeback-pendiente. */}
-      <div className="panel" style={{ marginTop: 16, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+      <div className="panel mt-4 flex gap-3 flex-wrap items-center">
         <input
           placeholder="Buscar agente o club..."
           value={filtro}
@@ -414,13 +414,13 @@ export default function RakebackPendiente() {
             <option key={c} value={c}>{c}</option>
           ))}
         </select>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }}>
+        <label className="flex items-center gap-2" style={{ marginLeft: "auto" }}>
           <input type="checkbox" checked={agrupar} onChange={(e) => setAgrupar(e.target.checked)} />
           Agrupar por agente
         </label>
       </div>
 
-      <div className="panel" style={{ marginTop: 10 }}>
+      <div className="panel mt-3">
         {!rows ? (
           <Loading />
         ) : rows.length === 0 ? (
@@ -428,22 +428,16 @@ export default function RakebackPendiente() {
         ) : filasFiltradas.length === 0 ? (
           <div className="muted">Ningún resultado con ese filtro.</div>
         ) : agrupar ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="flex flex-col gap-3">
             {gruposPorAgente.map((g) => {
               const colapsado = colapsados.has(g.agentName);
               return (
-                <div key={g.agentName} className="panel" style={{ padding: 0 }}>
-                  <div
+                <div key={g.agentName} className="panel p-0">
+                  <div className="flex items-center justify-between py-3 px-4 cursor-pointer"
                     onClick={() => toggleColapsado(g.agentName)}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: "10px 14px",
-                      cursor: "pointer",
-                    }}
+                   
                   >
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div className="flex items-center gap-2">
                       <span className="muted">{colapsado ? "▸" : "▾"}</span>
                       <strong>{g.agentName}</strong>
                       <span className="muted">({g.filas.length} {g.filas.length === 1 ? "fila" : "filas"})</span>
