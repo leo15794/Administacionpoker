@@ -104,7 +104,7 @@ export default function MiCuentaAgente({
 
   const cierresPane = (
     <PortalPane activa={tabActual === "cierres"} titulo="Mis cierres semanales">
-      <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+      <div className="muted text-xs mb-3">
         {winLose
           ? "Cada semana, el cierre completo se suma a tu cuenta corriente. Tocá una semana para ver el desglose por club y por jugador."
           : "Cada semana, tus fichas ganadas se suman a Fichas reales y tu rakeback a Cuenta corriente. Tocá una semana para ver el desglose por club y por jugador."}
@@ -117,48 +117,48 @@ export default function MiCuentaAgente({
           const estado = ESTADO_SEMANA[s.estado] ?? ESTADO_SEMANA.PENDIENTE;
           const descuentos = movs.filter((m) => m.type === "DESCUENTO" && m.semana === s.week_start);
           return (
-            <div key={s.week_start} className={`pt-card${Number(s.total) < 0 ? " ng" : ""}`} style={{ cursor: "pointer" }} onClick={() => toggle(s.week_start)}>
+            <div key={s.week_start} className={`pt-card${Number(s.total) < 0 ? " ng" : ""} cursor-pointer`} onClick={() => toggle(s.week_start)}>
               <div className="b">
                 <div className="t1">
-                  <span className="n"><span style={{ color: "var(--text-faint)", marginRight: 6 }}>{abierta ? "▾" : "▸"}</span>{dateShort(s.week_start).slice(0, 5)} al {dateShort(s.week_end).slice(0, 5)}</span>
+                  <span className="n"><span className="mr-2" style={{ color: "var(--text-faint)" }}>{abierta ? "▾" : "▸"}</span>{dateShort(s.week_start).slice(0, 5)} al {dateShort(s.week_end).slice(0, 5)}</span>
                   <span className="amt" style={{ color: colorSigno(Number(s.total)) }}>{montoSigno(Number(s.total))}</span>
                 </div>
                 <div className="t2">
-                  <span className={estado.clase} style={{ fontSize: 10.5 }}>{estado.texto}</span>
+                  <span className={`${estado.clase} text-2xs`}>{estado.texto}</span>
                   <span>Resultado {montoSigno(Number(s.resultado))} · Rakeback {usdCents(Number(s.rakeback))}</span>
                 </div>
                 {abierta && (
                   <div onClick={(e) => e.stopPropagation()} style={{ cursor: "default" }}>
                     {s.clubes.map((c: any) => (
-                      <div key={c.club} style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <div className="mt-3 pt-3" key={c.club} style={{ borderTop: "1px solid var(--border)" }}>
+                        <div className="flex justify-between items-center">
                           <div style={{ fontWeight: 650 }}>{c.club}</div>
                           <b style={{ color: colorSigno(Number(c.total)) }}>{montoSigno(Number(c.total))}</b>
                         </div>
-                        <div className="saldo-sub" style={{ margin: "2px 0 8px" }}>{(c.jugadores ?? c.jugadores_detalle.length)} {(c.jugadores ?? c.jugadores_detalle.length) === 1 ? "jugador" : "jugadores"}</div>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 14px", fontSize: 12.5 }}>
-                          <div><div className="saldo-sub" style={{ margin: 0 }}>Resultado de mesas</div><b style={{ color: colorSigno(Number(c.resultado)) }}>{montoSigno(Number(c.resultado))}</b></div>
-                          <div><div className="saldo-sub" style={{ margin: 0 }}>Rake generado</div><b>{usdCents(Number(c.rake))}</b></div>
-                          <div><div className="saldo-sub" style={{ margin: 0 }}>Rakeback ({pct(Number(c.rakeback_pct))})</div><b>{usdCents(Number(c.rakeback))}</b></div>
+                        <div className="saldo-sub m-0 mt-05 mb-2">{(c.jugadores ?? c.jugadores_detalle.length)} {(c.jugadores ?? c.jugadores_detalle.length) === 1 ? "jugador" : "jugadores"}</div>
+                        <div className="text-sm" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 14px" }}>
+                          <div><div className="saldo-sub m-0">Resultado de mesas</div><b style={{ color: colorSigno(Number(c.resultado)) }}>{montoSigno(Number(c.resultado))}</b></div>
+                          <div><div className="saldo-sub m-0">Rake generado</div><b>{usdCents(Number(c.rake))}</b></div>
+                          <div><div className="saldo-sub m-0">Rakeback ({pct(Number(c.rakeback_pct))})</div><b>{usdCents(Number(c.rakeback))}</b></div>
                           {Math.abs(Number(c.rebate)) > 0.004 && (
-                            <div><div className="saldo-sub" style={{ margin: 0 }}>Rebate</div><b style={{ color: colorSigno(Number(c.rebate)) }}>{montoSigno(Number(c.rebate))}</b></div>
+                            <div><div className="saldo-sub m-0">Rebate</div><b style={{ color: colorSigno(Number(c.rebate)) }}>{montoSigno(Number(c.rebate))}</b></div>
                           )}
                           {Math.abs(Number(c.rodeo)) > 0.004 && (
-                            <div><div className="saldo-sub" style={{ margin: 0 }}>Rodeo</div><b style={{ color: colorSigno(Number(c.rodeo)) }}>{montoSigno(Number(c.rodeo))}</b></div>
+                            <div><div className="saldo-sub m-0">Rodeo</div><b style={{ color: colorSigno(Number(c.rodeo)) }}>{montoSigno(Number(c.rodeo))}</b></div>
                           )}
                         </div>
                         {c.jugadores_detalle.length > 0 && (
-                          <div style={{ marginTop: 12 }}>
-                            <div className="saldo-sub" style={{ margin: "0 0 4px", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".04em", fontSize: 11 }}>
+                          <div className="mt-3">
+                            <div className="saldo-sub m-0 mb-1 fw-bold text-2xs" style={{ textTransform: "uppercase", letterSpacing: ".04em" }}>
                               Desglose por jugador
                             </div>
                             {c.jugadores_detalle.map((j: any) => (
-                              <div key={j.id ?? j.nombre} style={{ padding: "8px 0", borderTop: "1px dashed var(--border)" }}>
-                                <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                                  <span style={{ fontWeight: 600 }}>{j.nombre}{j.id ? <span className="muted" style={{ fontWeight: 400, fontSize: 11.5 }}> · {j.id}</span> : null}</span>
+                              <div className="py-2 px-0" key={j.id ?? j.nombre} style={{ borderTop: "1px dashed var(--border)" }}>
+                                <div className="flex justify-between gap-2">
+                                  <span className="fw-semibold">{j.nombre}{j.id ? <span className="muted text-xs" style={{ fontWeight: 400 }}> · {j.id}</span> : null}</span>
                                   <b style={{ color: colorSigno(Number(j.cierre)) }}>{montoSigno(Number(j.cierre))}</b>
                                 </div>
-                                <div className="saldo-sub" style={{ margin: "2px 0 0", display: "flex", gap: 12, flexWrap: "wrap" }}>
+                                <div className="saldo-sub m-0 mt-05 flex gap-3 flex-wrap">
                                   <span>Resultado {montoSigno(Number(j.resultado))}</span>
                                   <span>Rake {usdCents(Number(j.rake))}</span>
                                   <span>Rakeback {usdCents(Number(j.rakeback))} ({pct(Number(j.rakeback_pct))})</span>
@@ -171,17 +171,17 @@ export default function MiCuentaAgente({
                       </div>
                     ))}
                     {descuentos.length > 0 && (
-                      <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
-                        <div className="saldo-sub" style={{ margin: "0 0 4px", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".04em", fontSize: 11 }}>Descuentos de la semana</div>
+                      <div className="mt-3 pt-3" style={{ borderTop: "1px solid var(--border)" }}>
+                        <div className="saldo-sub m-0 mb-1 fw-bold text-2xs" style={{ textTransform: "uppercase", letterSpacing: ".04em" }}>Descuentos de la semana</div>
                         {descuentos.map((d: any) => (
-                          <div key={d.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "3px 0" }}>
+                          <div className="flex justify-between text-sm py-1 px-0" key={d.id}>
                             <span>{d.concepto ?? "Descuento"}{d.notes ? ` · ${d.notes}` : ""}</span>
                             <b style={{ color: "var(--red)" }}>{montoSigno(-Math.abs(Number(d.amount)))}</b>
                           </div>
                         ))}
                       </div>
                     )}
-                    <div className="saldo-sub" style={{ marginTop: 10 }}>
+                    <div className="saldo-sub mt-3">
                       {winLose ? (
                         <>El cierre completo se suma a tu cuenta corriente: <b style={{ color: colorSigno(Number(s.total)) }}>{montoSigno(Number(s.total))}</b></>
                       ) : (
@@ -229,14 +229,14 @@ export default function MiCuentaAgente({
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 14 }}>
+      <div className="topbar mb-4">
         <div>
           <h2>Hola, {data.agente.name}</h2>
           <div className="muted">Sistema: {winLose ? "Win/Lose" : "Prepago"}</div>
         </div>
         {misAgentes.length > 1 && (
-          <div className="field" style={{ margin: 0 }}>
-            <label className="muted" style={{ display: "block", fontSize: 12, marginBottom: 4 }}>Ver cuenta de</label>
+          <div className="field m-0">
+            <label className="muted d-block text-xs mb-1">Ver cuenta de</label>
             <select value={agentId || data.agente.id} onChange={(e) => setAgentId(e.target.value)}>
               {misAgentes.map((a) => (
                 <option key={a.id} value={a.id}>{a.name}</option>

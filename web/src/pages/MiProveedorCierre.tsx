@@ -35,32 +35,32 @@ function JugadoresPanel({ a, todos, setTodos, mobile }: { a: any; todos: boolean
     : null;
   if (mobile) {
     return (
-      <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-          <b style={{ fontSize: 13 }}>Jugadores de {a.agent_name}</b>
+      <div className="mt-3 pt-3" style={{ borderTop: "1px solid var(--border)" }}>
+        <div className="flex justify-between items-center gap-2 mb-2 flex-wrap">
+          <b className="text-sm">Jugadores de {a.agent_name}</b>
           {selector}
         </div>
         {lista.map((x, i) => (
-          <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "7px 0", borderTop: "1px solid var(--border)" }}>
+          <div className="flex justify-between py-2 px-0" key={i} style={{ alignItems: "baseline", borderTop: "1px solid var(--border)" }}>
             <div>
-              <div style={{ fontWeight: 650, fontSize: 13 }}>{x.nombre}</div>
-              <div className="saldo-sub" style={{ margin: 0 }}>ID {x.id} · rake {usdCents(Number(x.rake))}</div>
+              <div className="text-sm" style={{ fontWeight: 650 }}>{x.nombre}</div>
+              <div className="saldo-sub m-0">ID {x.id} · rake {usdCents(Number(x.rake))}</div>
             </div>
-            <div style={{ textAlign: "right" }}>
+            <div className="text-right">
               <b style={{ color: colorMonto(Number(x.cierre)) }}>{montoSigno(Number(x.cierre))}</b>
-              <div className="saldo-sub" style={{ margin: 0 }}>res. <span style={{ color: colorMonto(Number(x.resultado)) }}>{montoSigno(Number(x.resultado))}</span></div>
+              <div className="saldo-sub m-0">res. <span style={{ color: colorMonto(Number(x.resultado)) }}>{montoSigno(Number(x.resultado))}</span></div>
             </div>
           </div>
         ))}
-        <div className="saldo-sub" style={{ marginTop: 8 }}>Total {j.length} jugadores: <b>{montoSigno(tot.c)}</b></div>
-        {nota && <div className="saldo-sub" style={{ marginTop: 4 }}>{nota}</div>}
+        <div className="saldo-sub mt-2">Total {j.length} jugadores: <b>{montoSigno(tot.c)}</b></div>
+        {nota && <div className="saldo-sub mt-1">{nota}</div>}
       </div>
     );
   }
   return (
-    <div style={{ padding: "14px 16px 12px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 10 }}>
-        <div><b style={{ fontSize: 14 }}>Jugadores de {a.agent_name}</b> <span className="muted">· {conMov.length} con movimiento de {j.length} · rakeback al {pct}</span></div>
+    <div className="pt-4 pr-4 pb-3 pl-4">
+      <div className="flex justify-between items-center flex-wrap gap-3 mb-3">
+        <div><b className="text-md">Jugadores de {a.agent_name}</b> <span className="muted">· {conMov.length} con movimiento de {j.length} · rakeback al {pct}</span></div>
         {selector}
       </div>
       <table className="saldos-table" style={{ width: "100%" }}>
@@ -80,13 +80,13 @@ function JugadoresPanel({ a, todos, setTodos, mobile }: { a: any; todos: boolean
           ))}
         </tbody>
         <tfoot>
-          <tr style={{ fontWeight: 700 }}>
+          <tr className="fw-bold">
             <td>Total ({j.length} jugadores)</td><td></td>
             <td className="num">{montoSigno(tot.r)}</td><td className="num">{usdCents(tot.k)}</td><td className="num">{usdCents(tot.b)}</td><td className="num">{montoSigno(tot.c)}</td>
           </tr>
         </tfoot>
       </table>
-      {nota && <div className="saldo-sub" style={{ margin: "10px 0 0" }}>{nota}</div>}
+      {nota && <div className="saldo-sub m-0 mt-3">{nota}</div>}
     </div>
   );
 }
@@ -109,7 +109,7 @@ export default function MiProveedorCierre() {
     return (
       <div>
         <button className="btn secondary small" onClick={() => nav("/mi-proveedor")}>← Volver</button>
-        <div className="error" style={{ marginTop: 12 }}>No se pudo cargar: {error}</div>
+        <div className="error mt-3">No se pudo cargar: {error}</div>
       </div>
     );
   }
@@ -120,13 +120,13 @@ export default function MiProveedorCierre() {
   return (
     <div>
       <button className="btn secondary small" onClick={() => nav("/mi-proveedor")}>← Mis cierres</button>
-      <div className="panel" style={{ marginTop: 12, padding: 16 }}>
+      <div className="panel mt-3 p-4">
         <div className="deals-eyebrow">Cierre semanal</div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-          <div style={{ fontSize: 22, fontWeight: 750 }}>{dateShort(c.week_start)} al {dateShort(c.week_end)}</div>
-          <div className="saldo-big" style={{ fontSize: 26, color: colorSigno(monto) }}><Cifra texto={montoSigno(monto)} /></div>
+        <div className="flex justify-between gap-3 flex-wrap" style={{ alignItems: "baseline" }}>
+          <div className="text-2xl" style={{ fontWeight: 750 }}>{dateShort(c.week_start)} al {dateShort(c.week_end)}</div>
+          <div className="saldo-big text-3xl" style={{ color: colorSigno(monto) }}><Cifra texto={montoSigno(monto)} /></div>
         </div>
-        <div className="saldo-sub" style={{ marginTop: 4 }}>
+        <div className="saldo-sub mt-1">
           {c.status === "REVERTIDO" ? <span className="pill r">Revertido</span> : <span className="pill g">Aplicado</span>} · saldo antes {usdCents(Number(c.saldo_anterior))} → después {usdCents(Number(c.saldo_nuevo))}
         </div>
       </div>
@@ -140,30 +140,30 @@ export default function MiProveedorCierre() {
         const aplicado = Number(l.monto_aplicado);
         const ag: any[] = l.agentes ?? [];
         return (
-          <div key={l.id ?? i} className="panel" style={{ padding: 16 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              <div style={{ fontSize: 17, fontWeight: 750 }}>{l.club_name}{esAgente && l.agent_name ? ` · ${l.agent_name}` : ""}</div>
+          <div key={l.id ?? i} className="panel p-4">
+            <div className="flex justify-between items-center gap-2 flex-wrap">
+              <div className="text-xl" style={{ fontWeight: 750 }}>{l.club_name}{esAgente && l.agent_name ? ` · ${l.agent_name}` : ""}</div>
               <span className="pill">{l.tipo === "AJUSTE" ? "Ajuste" : esAgente ? "Agente" : "Club total"}</span>
             </div>
             {l.tipo === "AJUSTE" ? (
-              <div className="saldo-sub" style={{ margin: "12px 0 0" }}>
+              <div className="saldo-sub m-0 mt-3">
                 {l.notes || "Ajuste manual"} · Aplicado a tu saldo: <b style={{ color: colorSigno(aplicado) }}>{montoSigno(aplicado)}</b>
               </div>
             ) : (<>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "10px 16px", margin: "12px 0" }}>
-              <div><div className="saldo-sub" style={{ margin: 0 }}>Resultado</div><b>{dato(resultado) ? usdCents(Number(resultado)) : "—"}</b></div>
-              <div><div className="saldo-sub" style={{ margin: 0 }}>Rake</div><b>{dato(rake) ? usdCents(Number(rake)) : "—"}</b></div>
-              <div><div className="saldo-sub" style={{ margin: 0 }}>% rakeback</div><b>{dato(pctRb) ? `${Math.round(Number(pctRb) * 10000) / 100}%` : "—"}</b></div>
-              <div><div className="saldo-sub" style={{ margin: 0 }}>Rebate del club</div><b>{dato(l.club_rebate) ? usdCents(Number(l.club_rebate)) : "—"}</b></div>
-              <div><div className="saldo-sub" style={{ margin: 0 }}>Rodeo</div><b>{dato(rodeo) ? usdCents(Number(rodeo)) : "—"}</b></div>
-              <div><div className="saldo-sub" style={{ margin: 0 }}>Monto bruto</div><b>{usdCents(Number(l.monto_crudo))}</b></div>
+            <div className="my-3 mx-0" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "10px 16px" }}>
+              <div><div className="saldo-sub m-0">Resultado</div><b>{dato(resultado) ? usdCents(Number(resultado)) : "—"}</b></div>
+              <div><div className="saldo-sub m-0">Rake</div><b>{dato(rake) ? usdCents(Number(rake)) : "—"}</b></div>
+              <div><div className="saldo-sub m-0">% rakeback</div><b>{dato(pctRb) ? `${Math.round(Number(pctRb) * 10000) / 100}%` : "—"}</b></div>
+              <div><div className="saldo-sub m-0">Rebate del club</div><b>{dato(l.club_rebate) ? usdCents(Number(l.club_rebate)) : "—"}</b></div>
+              <div><div className="saldo-sub m-0">Rodeo</div><b>{dato(rodeo) ? usdCents(Number(rodeo)) : "—"}</b></div>
+              <div><div className="saldo-sub m-0">Monto bruto</div><b>{usdCents(Number(l.monto_crudo))}</b></div>
             </div>
-            {!esAgente && l.rodeo_detalle && <div style={{ marginBottom: 12, maxWidth: 380 }}><RodeoProveedorDesglose detalle={l.rodeo_detalle} /></div>}
-            <div className="saldo-sub" style={{ marginBottom: 12 }}>
+            {!esAgente && l.rodeo_detalle && <div className="mb-3" style={{ maxWidth: 380 }}><RodeoProveedorDesglose detalle={l.rodeo_detalle} /></div>}
+            <div className="saldo-sub mb-3">
               Aplicado a tu saldo: <b style={{ color: colorSigno(aplicado) }}>{montoSigno(aplicado)}</b>
             </div>
 
-            <h4 style={{ margin: "0 0 8px" }}>{esAgente ? "Agente" : `Agentes de ${l.club_name} esa semana`} <span className="muted" style={{ fontWeight: 400 }}>({ag.length})</span></h4>
+            <h4 className="m-0 mb-2">{esAgente ? "Agente" : `Agentes de ${l.club_name} esa semana`} <span className="muted" style={{ fontWeight: 400 }}>({ag.length})</span></h4>
             {ag.length === 0 ? (
               <div className="muted">Sin cierres de agentes cargados para esta línea.</div>
             ) : (
@@ -188,11 +188,11 @@ export default function MiProveedorCierre() {
                               style={{ cursor: conJug ? "pointer" : undefined, background: abierto ? "var(--accent-soft)" : undefined }}
                             >
                               <td>
-                                <div className="saldo-name" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                                  {conJug && <span style={{ color: abierto ? "var(--accent)" : "var(--text-faint)", fontSize: 11 }}>{abierto ? "▼" : "▶"}</span>}
+                                <div className="saldo-name flex items-center gap-2">
+                                  {conJug && <span className="text-2xs" style={{ color: abierto ? "var(--accent)" : "var(--text-faint)" }}>{abierto ? "▼" : "▶"}</span>}
                                   {a.agent_name}
                                 </div>
-                                {conJug && <div className="saldo-sub" style={{ margin: "2px 0 0 19px", color: abierto ? "var(--accent)" : undefined }}>{abierto ? "Ocultar jugadores" : `Ver jugadores (${a.jugadores_detalle.length})`}</div>}
+                                {conJug && <div className="saldo-sub m-0 mt-05 ml-5" style={{ color: abierto ? "var(--accent)" : undefined }}>{abierto ? "Ocultar jugadores" : `Ver jugadores (${a.jugadores_detalle.length})`}</div>}
                               </td>
                               <td className="muted">{SISTEMA[a.system] ?? a.system}</td>
                               <td className="num muted">{a.jugadores ?? "-"}</td>
@@ -205,7 +205,7 @@ export default function MiProveedorCierre() {
                             </tr>
                             {conJug && abierto && (
                               <tr>
-                                <td colSpan={9} style={{ padding: 0, background: "var(--panel-2)" }}>
+                                <td className="p-0" colSpan={9} style={{ background: "var(--panel-2)" }}>
                                   <JugadoresPanel a={a} todos={!!verTodos[k]} setTodos={(v) => setVerTodos((s) => ({ ...s, [k]: v }))} mobile={false} />
                                 </td>
                               </tr>
@@ -216,7 +216,7 @@ export default function MiProveedorCierre() {
                     </tbody>
                     {ag.length > 1 && (
                       <tfoot>
-                        <tr style={{ fontWeight: 700 }}>
+                        <tr className="fw-bold">
                           <td>Total</td><td></td><td className="num">{ag.some((a) => a.jugadores != null) ? ag.reduce((s, a) => s + (Number(a.jugadores) || 0), 0) : "-"}</td>
                           <td className="num">{montoSigno(ag.reduce((s, a) => s + Number(a.result), 0))}</td>
                           <td className="num">{usdCents(ag.reduce((s, a) => s + Number(a.rake_total), 0))}</td><td></td>
@@ -237,20 +237,20 @@ export default function MiProveedorCierre() {
                     <div key={j} className={`saldo-card ${Number(a.final_closing) > 0.004 ? "is-pos" : Number(a.final_closing) < -0.004 ? "is-neg" : ""}`}>
                       <div className="saldo-card-body">
                         <div className="saldo-card-top" onClick={conJug ? () => alternar(k) : undefined} style={{ cursor: conJug ? "pointer" : undefined }}>
-                          <div className="saldo-name">{conJug && <span style={{ color: abierto ? "var(--accent)" : "var(--text-faint)", fontSize: 11, marginRight: 6 }}>{abierto ? "▼" : "▶"}</span>}{a.agent_name}</div>
+                          <div className="saldo-name">{conJug && <span className="text-2xs mr-2" style={{ color: abierto ? "var(--accent)" : "var(--text-faint)" }}>{abierto ? "▼" : "▶"}</span>}{a.agent_name}</div>
                           <div className="saldo-big" style={{ color: colorSigno(Number(a.final_closing)) }}>{montoSigno(Number(a.final_closing))}</div>
                         </div>
                         <div className="saldo-card-mid">
                           <div className="saldo-sub">{SISTEMA[a.system] ?? a.system} · {a.jugadores ?? "-"} jugadores · {Math.round(Number(a.rakeback_pct) * 10000) / 100}% rakeback</div>
                         </div>
-                        <div className="saldo-card-foot" style={{ gap: 14, flexWrap: "wrap" }}>
+                        <div className="saldo-card-foot gap-4 flex-wrap">
                           <span>Resultado <b style={{ color: colorSigno(Number(a.result)) }}>{montoSigno(Number(a.result))}</b></span>
                           <span>Rake <b>{usdCents(Number(a.rake_total))}</b></span>
                           <span>Rakeback <b>{usdCents(Number(a.rakeback))}</b></span>
                           {Number(a.rodeo) !== 0 && <span>Rodeo <b>{usdCents(Number(a.rodeo))}</b></span>}
                         </div>
                         {conJug && !abierto && (
-                          <div className="saldo-sub" style={{ marginTop: 8, color: "var(--accent)", cursor: "pointer" }} onClick={() => alternar(k)}>Ver jugadores ({a.jugadores_detalle.length})</div>
+                          <div className="saldo-sub mt-2 cursor-pointer" style={{ color: "var(--accent)" }} onClick={() => alternar(k)}>Ver jugadores ({a.jugadores_detalle.length})</div>
                         )}
                         {conJug && abierto && <JugadoresPanel a={a} todos={!!verTodos[k]} setTodos={(v) => setVerTodos((s) => ({ ...s, [k]: v }))} mobile />}
                       </div>
