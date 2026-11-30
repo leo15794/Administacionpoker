@@ -738,7 +738,6 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
               <button
                 className="nav-link nav-restablecer"
                 onClick={restablecerNavOrder}
-                style={{ width: "100%", textAlign: "left", background: "transparent", cursor: "pointer", font: "inherit", border: "none", opacity: 0.6, fontSize: 12 }}
                 title="Vuelve el menú al orden original"
               >
                 Restablecer orden del menú
@@ -889,7 +888,7 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
         </>
       )}
       {role === "ADMIN" && avisosMontado && (
-        <aside className={`np ${avisosCompleto ? "full" : "dock"}`} style={{ display: avisosAbierto ? "flex" : "none" }} aria-label="Enviar avisos">
+        <aside className={`np ${avisosCompleto ? "full" : "dock"}${avisosAbierto ? "" : " is-hidden"}`} aria-label="Enviar avisos">
           <div className="np-h">
             <h3>Notificaciones</h3>
             <button type="button" className="np-ic" title={avisosCompleto ? "Volver al panel" : "Pantalla completa"} onClick={() => setAvisosCompleto((v) => !v)}>{avisosCompleto ? "⤡" : "⤢"}</button>
