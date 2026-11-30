@@ -239,8 +239,8 @@ export default function Agentes() {
       {a.external_id ? (
         <>ID {a.external_id}</>
       ) : (
-        <span
-          style={{ opacity: 0.75, cursor: "pointer" }}
+        <span className="cursor-pointer"
+          style={{ opacity: 0.75 }}
           title="Sin ID de plataforma cargado: si el nombre del archivo no matchea exacto, la importación puede no reconocer a este agente o crear uno duplicado. Click para cargarlo."
           onClick={(e) => {
             e.stopPropagation();
@@ -289,7 +289,7 @@ export default function Agentes() {
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 14 }}>
+      <div className="topbar mb-4">
         <div>
           <h2>Administración</h2>
           <Contexto
@@ -321,7 +321,7 @@ export default function Agentes() {
       </div>
 
       {tab !== "lista" && (
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+        <div className="flex items-center gap-3 mb-4">
           <button className="btn secondary small" onClick={() => setTab("lista")}>← Volver a la lista</button>
           <b>
             {tab === "clubes" ? "Configurar clubes" : tab === "deal" ? "Asignar % a agente" : tab === "reglas" ? "Reglas especiales" : tab === "arbol" ? "Árbol de clubes" : tab === "nuevo-club" ? "Nuevo club" : "Nuevo agente"}
@@ -415,8 +415,8 @@ export default function Agentes() {
                   <button type="button" className="wm-ord" onClick={() => ordenarPor("nombre")}>AGENTE{flecha("nombre")}</button>
                   <button type="button" className="wm-ord" onClick={() => ordenarPor("supervisor")}>SUPERVISOR{flecha("supervisor")}</button>
                   <span>DEALS</span>
-                  {hayGarantia && <span style={{ textAlign: "right" }}>GARANTÍA</span>}
-                  <button type="button" className="wm-ord" style={{ textAlign: "right" }} onClick={() => ordenarPor("saldo")}>SALDO TOTAL{flecha("saldo")}</button>
+                  {hayGarantia && <span className="text-right">GARANTÍA</span>}
+                  <button type="button" className="wm-ord text-right" onClick={() => ordenarPor("saldo")}>SALDO TOTAL{flecha("saldo")}</button>
                   <span />
                 </div>
                 {recorte.map((a) => {
@@ -429,7 +429,7 @@ export default function Agentes() {
                         <div>
                           <b>
                             {a.name}
-                            {a.active === false && <span className="pill" style={{ marginLeft: 8 }}>Dado de baja</span>}
+                            {a.active === false && <span className="pill ml-2">Dado de baja</span>}
                           </b>
                           <span>
                             {subLineaAgente(a, false)}
@@ -440,18 +440,18 @@ export default function Agentes() {
                       <span className={`sup ${a.supervisor ? "" : "no"}`}>{a.supervisor || "—"}</span>
                       <span><DealsChip n={dealsPorAgente[a.id]?.length ?? 0} /></span>
                       {hayGarantia && (
-                        <span className="muted" style={{ fontSize: 12.5, textAlign: "right" }}>
+                        <span className="muted text-sm text-right">
                           {a.garantia_monto != null ? `${usd(a.garantia_consumida)} / ${usd(a.garantia_monto)}` : "—"}
                         </span>
                       )}
                       <span className={`sl ${saldo > 0 ? "p" : saldo < 0 ? "n" : ""}`}><BarraSaldo valor={saldo} max={maxSaldoAg}>{usd(a.saldo_total)}</BarraSaldo></span>
-                      <div style={{ textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
+                      <div className="text-right" onClick={(e) => e.stopPropagation()}>
                         <ActionsMenu items={itemsAgente(a)} />
                       </div>
                     </div>
                   );
                 })}
-                {agentesFiltrados.length === 0 && <div className="muted" style={{ padding: "16px 8px" }}>Ningún agente coincide con estos filtros.</div>}
+                {agentesFiltrados.length === 0 && <div className="muted py-4 px-2">Ningún agente coincide con estos filtros.</div>}
               </div>
 
             <div className="ag-cards">
@@ -463,12 +463,12 @@ export default function Agentes() {
                       <div className="saldo-card-top">
                         <div className="saldo-name">
                           {a.name}
-                          {a.active === false && <span className="pill" style={{ marginLeft: 8 }}>Baja</span>}
+                          {a.active === false && <span className="pill ml-2">Baja</span>}
                         </div>
                         <div className={`saldo-big ${saldo > 0 ? "pos" : saldo < 0 ? "neg" : "neutral"}`}>{usd(a.saldo_total)}</div>
                       </div>
                       <div className="saldo-card-mid">
-                        <div className="saldo-sub" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                        <div className="saldo-sub flex gap-2 items-center flex-wrap">
                           <TipoDot a={a} />
                           <DealsChip n={dealsPorAgente[a.id]?.length ?? 0} />
                           {a.supervisor && <span>Sup. {a.supervisor}</span>}
@@ -504,7 +504,7 @@ export default function Agentes() {
                   <div>
                     <div className="deals-eyebrow">Deals de</div>
                     <div className="deals-name">{selected.name}</div>
-                    <div className="saldo-sub" style={{ marginTop: 3 }}>
+                    <div className="saldo-sub mt-1">
                       <TipoDot a={selected} />
                       {selected.external_id ? ` · ID ${selected.external_id}` : ""} · saldo{" "}
                       <b style={{ color: Number(selected.saldo_total) < 0 ? "var(--red)" : "var(--green)" }}>{usd(selected.saldo_total)}</b>
@@ -514,7 +514,7 @@ export default function Agentes() {
                 </div>
 
                 {editandoDeal && (
-                  <div style={{ marginBottom: 14 }}>
+                  <div className="mb-4">
                     <NuevoDeal
                       agentes={agentes}
                       clubes={clubes}
@@ -522,18 +522,18 @@ export default function Agentes() {
                       initial={editandoDeal === "new" ? undefined : editandoDeal}
                       onCreated={async () => { setEditandoDeal(null); await cargarDeals(selected.id); }}
                     />
-                    <button className="btn secondary small" style={{ marginTop: 6 }} onClick={() => setEditandoDeal(null)}>Cancelar</button>
+                    <button className="btn secondary small mt-2" onClick={() => setEditandoDeal(null)}>Cancelar</button>
                   </div>
                 )}
 
-                {cargandoDeals && <div className="pt-empty" style={{ marginBottom: 10 }}>Cargando deals…</div>}
+                {cargandoDeals && <div className="pt-empty mb-3">Cargando deals…</div>}
                 {errorDeals && !cargandoDeals && (
-                  <div className="error" style={{ marginBottom: 10 }}>
-                    ⚠ {errorDeals} <button className="btn secondary small" style={{ marginLeft: 8 }} onClick={() => cargarDeals(selected.id)}>Reintentar</button>
+                  <div className="error mb-3">
+                    ⚠ {errorDeals} <button className="btn secondary small ml-2" onClick={() => cargarDeals(selected.id)}>Reintentar</button>
                   </div>
                 )}
                 {deals.length === 0 && !editandoDeal && !cargandoDeals && !errorDeals && (
-                  <div className="pt-empty" style={{ marginBottom: 10 }}>Sin deal propio en ningún club: usa el default de cada club. Agregá uno con "+ Agregar deal".</div>
+                  <div className="pt-empty mb-3">Sin deal propio en ningún club: usa el default de cada club. Agregá uno con "+ Agregar deal".</div>
                 )}
                 {deals.map((d) => (
                   <div key={d.id} className="dealc">
@@ -544,26 +544,26 @@ export default function Agentes() {
                     <div className="p">
                       <div>Rakeback<b>{pct(d.rakeback_pct)}</b></div>
                       <div>Rebate<b style={Number(d.rebate_pct) < 0 ? { color: "var(--red)" } : undefined}>{pct(d.rebate_pct)}</b></div>
-                      <div>Sistema<b style={{ fontSize: 13, marginTop: 4 }}>{d.system === "PREPAGO" ? "Prepago" : "Win/Lose"}</b></div>
+                      <div>Sistema<b className="text-sm mt-1">{d.system === "PREPAGO" ? "Prepago" : "Win/Lose"}</b></div>
                     </div>
-                    {d.notes && <div className="muted" style={{ marginTop: 8, fontSize: 12 }}>{d.notes}</div>}
+                    {d.notes && <div className="muted mt-2 text-xs">{d.notes}</div>}
                   </div>
                 ))}
 
-                <div style={{ display: "flex", gap: 8, margin: "6px 0 4px" }}>
-                  <button className="btn small" style={{ flex: 1 }} onClick={() => setEditandoDeal("new")}>+ Agregar deal</button>
+                <div className="flex gap-2 m-0 mt-2 mb-1">
+                  <button className="btn small flex-1" onClick={() => setEditandoDeal("new")}>+ Agregar deal</button>
                   {historialDeals === null ? (
-                    <button className="btn secondary small" style={{ flex: 1 }} onClick={verHistorialDeals}>Ver historial completo</button>
+                    <button className="btn secondary small flex-1" onClick={verHistorialDeals}>Ver historial completo</button>
                   ) : (
-                    <button className="btn secondary small" style={{ flex: 1 }} onClick={() => setHistorialDeals(null)}>Ocultar historial</button>
+                    <button className="btn secondary small flex-1" onClick={() => setHistorialDeals(null)}>Ocultar historial</button>
                   )}
                 </div>
 
                 {historialDeals !== null && (
-                  <div style={{ marginTop: 16 }}>
-                    <h4 style={{ margin: "0 0 6px" }}>Historial completo</h4>
+                  <div className="mt-4">
+                    <h4 className="m-0 mb-2">Historial completo</h4>
                     {historialDeals.filter((d) => d.valid_to).length === 0 ? (
-                      <div className="muted" style={{ fontSize: 12.5 }}>Este agente no tiene deals cerrados anteriores -- el de arriba es el único que tuvo.</div>
+                      <div className="muted text-sm">Este agente no tiene deals cerrados anteriores -- el de arriba es el único que tuvo.</div>
                     ) : (
                       <div style={{ overflowX: "auto" }}>
                         <table>
@@ -572,7 +572,7 @@ export default function Agentes() {
                             {historialDeals.map((d) => (
                               <tr key={d.id} style={d.valid_to ? { opacity: 0.6 } : undefined}>
                                 <td>{d.club_name}</td>
-                                <td className="muted" style={{ fontSize: 12 }}>{d.system === "PREPAGO" ? "Prepago" : "Win/Lose"}</td>
+                                <td className="muted text-xs">{d.system === "PREPAGO" ? "Prepago" : "Win/Lose"}</td>
                                 <td>{pct(d.rakeback_pct)}</td>
                                 <td>{pct(d.rebate_pct)}</td>
                                 <td>{dateShort(d.valid_from)}</td>
@@ -708,7 +708,7 @@ function EditarAgente({
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Corrige los datos del agente. No borra ni recalcula nada del historial — para cambiar % de rakeback/rebate usá "Asignar % a agente".
       </div>
       <div className="form-grid">
@@ -723,7 +723,7 @@ function EditarAgente({
             <option value="PREPAGO">Prepago</option>
           </select>
           {dealsConOtroSistema.length > 0 && (
-            <div className="muted" style={{ fontSize: 12, marginTop: 4, color: "#b26a00" }}>
+            <div className="muted text-xs mt-1" style={{ color: "#b26a00" }}>
               ⚠ No coincide con el deal vigente en {dealsConOtroSistema.map((d) => `${d.club_name} (${d.system === "PREPAGO" ? "Prepago" : "Win/Lose"})`).join(", ")}.
               Es solo un dato de referencia -- los cierres y saldos de ese club siguen usando el sistema del deal, no este campo.
             </div>
@@ -755,7 +755,7 @@ function EditarAgente({
             onChange={(e) => setExternalId(e.target.value)}
             placeholder="Ej: 91 (Agent ID del reporte)"
           />
-          <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+          <div className="muted text-xs mt-1">
             El "Agent ID" que trae el archivo de la plataforma (Suprema, Tiny, etc.). Si se
             carga acá, la importación reconoce a este agente por ese ID aunque el nombre del
             archivo venga distinto, con typos o espacios de más — evita que se le asigne el %
@@ -770,7 +770,7 @@ function EditarAgente({
             onChange={(e) => setPersonKey(e.target.value)}
             placeholder="Ej: Juan"
           />
-          <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+          <div className="muted text-xs mt-1">
             Solo para identidades de un socio (ej. Juan y sus 4 mesas de club). Si se completa,
             los cierres de este agente dejan de tocarle balance propio y se rutean enteros a esa
             cuenta en "Cuentas de socios" (tiene que existir con ese mismo nombre).
@@ -778,36 +778,36 @@ function EditarAgente({
         </div>
       </div>
 
-      <div className="muted" style={{ marginTop: 18, marginBottom: 8, fontWeight: 600 }}>
+      <div className="muted mt-5 mb-2 fw-semibold">
         Solo referencia
       </div>
       <div className="field">
         <label>
-          <input type="checkbox" checked={soloReferencia} onChange={(e) => setSoloReferencia(e.target.checked)} style={{ marginRight: 6 }} />
+          <input className="mr-2" type="checkbox" checked={soloReferencia} onChange={(e) => setSoloReferencia(e.target.checked)} />
           Solo referencia (no suma ni resta saldo)
         </label>
-        <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        <div className="muted text-xs mt-1">
           Para agentes que se usan solo como referencia (por ejemplo, el sistema de referidos de TeamBack Afiliados). El cierre semanal se carga igual
           (queda la fila de la semana), pero con todos los importes en cero: no suma ni resta a ninguna ganancia, rake, saldo ni cuenta, y no genera pendiente.
           Los valores del reporte quedan anotados en la observación del cierre. No aparece para activarle una cuenta en Agentes.
         </div>
       </div>
 
-      <div className="muted" style={{ marginTop: 18, marginBottom: 8, fontWeight: 600 }}>
+      <div className="muted mt-5 mb-2 fw-semibold">
         Cuenta consolidada (supervisor)
       </div>
       <div className="form-grid">
         <div className="field">
           <label>
-            <input
+            <input className="mr-2"
               type="checkbox"
               checked={usaCuentaConsolidada}
               onChange={(e) => setUsaCuentaConsolidada(e.target.checked)}
-              style={{ marginRight: 6 }}
+             
             />
             Usa cuenta consolidada
           </label>
-          <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+          <div className="muted text-xs mt-1">
             Si se activa, este agente pasa a ser un supervisor con cuenta única: todos los
             agentes que tengan "Supervisor" = este nombre dejan de acumular saldo/cierre
             propio, y todo se aplica una sola vez acá.
@@ -824,15 +824,15 @@ function EditarAgente({
             </div>
             <div className="field">
               <label>
-                <input
+                <input className="mr-2"
                   type="checkbox"
                   checked={exigirAgenteEnMovimientos}
                   onChange={(e) => setExigirAgenteEnMovimientos(e.target.checked)}
-                  style={{ marginRight: 6 }}
+                 
                 />
                 Exigir agente en Cargas/Descargas
               </label>
-              <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+              <div className="muted text-xs mt-1">
                 Si está prendido, al cargar una carga/descarga manual sobre esta cuenta hay que
                 elegir cuál de sus agentes la originó (queda solo como dato informativo, nunca
                 genera saldo propio para ese agente). Si está apagado, ese campo es opcional.
@@ -840,15 +840,15 @@ function EditarAgente({
             </div>
             <div className="field">
               <label>
-                <input
+                <input className="mr-2"
                   type="checkbox"
                   checked={consolidarCierres}
                   onChange={(e) => setConsolidarCierres(e.target.checked)}
-                  style={{ marginRight: 6 }}
+                 
                 />
                 Consolidar cierres semanales
               </label>
-              <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+              <div className="muted text-xs mt-1">
                 Si está prendido, el cierre semanal de cada agente a cargo se suma automático al
                 cierre único de esta cuenta. Si está apagado, por ahora esta cuenta solo recibe
                 movimientos manuales (cargas/descargas), sin consolidar cierres todavía.
@@ -1026,13 +1026,13 @@ function ReglasAgente({ agentId, clubes }: { agentId: string; clubes: any[] }) {
 
   return (
     <div>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Reglas especiales versionadas: reemplazan la fórmula genérica de cierre para este agente (en un club específico, o global). Nunca
         se hardcodea en el código — esto es exactamente lo que hace que el cierre de Manzur (75% del rake) se aplique solo, sin que nadie
         tenga que calcularlo a mano.
       </div>
-      <div className="topbar" style={{ marginBottom: 12 }}>
-        <h4 style={{ margin: 0 }}>Historial de reglas</h4>
+      <div className="topbar mb-3">
+        <h4 className="m-0">Historial de reglas</h4>
         <button className="btn secondary small" onClick={() => setShowForm((v) => !v)}>{showForm ? "Cerrar" : "+ Nueva regla"}</button>
       </div>
 
@@ -1050,10 +1050,10 @@ function ReglasAgente({ agentId, clubes }: { agentId: string; clubes: any[] }) {
                 <tr key={r.id} style={vigente ? undefined : { opacity: 0.55 }}>
                   <td>{RULE_LABELS[r.rule_key] ?? r.rule_key}</td>
                   <td>{r.club_name ?? "Global (todos los clubes)"}</td>
-                  <td className="muted" style={{ fontSize: 12.5 }}>
+                  <td className="muted text-sm">
                     {new Date(r.valid_from).toLocaleDateString("es-AR")} — {vigente ? <strong>vigente</strong> : new Date(r.valid_to).toLocaleDateString("es-AR")}
                   </td>
-                  <td className="muted" style={{ fontSize: 12.5 }}>{r.description}</td>
+                  <td className="muted text-sm">{r.description}</td>
                   <td>
                     {vigente && (
                       <button className="btn secondary small" disabled={terminando === r.id} onClick={() => terminar(r)}>
@@ -1100,7 +1100,7 @@ function NuevaRegla({ agentId, clubes, onCreated }: { agentId: string; clubes: a
   }
 
   return (
-    <form onSubmit={onSubmit} className="panel" style={{ marginBottom: 16 }}>
+    <form onSubmit={onSubmit} className="panel mb-4">
       <div className="form-grid">
         <div className="field">
           <label>Regla</label>
@@ -1167,13 +1167,13 @@ function ReglasGlobal({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
 
   return (
     <div>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Todas las reglas especiales de todos los agentes en un solo lugar — versionadas igual que desde "Reglas
         especiales" en cada agente (nunca se edita en el lugar: terminar una regla la cierra y una nueva queda vigente
         desde ese momento, sin perder el historial para recalcular cierres viejos).
       </div>
-      <div className="topbar" style={{ marginBottom: 12 }}>
-        <div style={{ display: "flex", gap: 8 }}>
+      <div className="topbar mb-3">
+        <div className="flex gap-2">
           <button className={filtro === "vigentes" ? "btn small" : "btn secondary small"} onClick={() => setFiltro("vigentes")}>Vigentes</button>
           <button className={filtro === "todas" ? "btn small" : "btn secondary small"} onClick={() => setFiltro("todas")}>Todas (con historial)</button>
         </div>
@@ -1197,10 +1197,10 @@ function ReglasGlobal({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
                   <td>{r.agent_name}</td>
                   <td>{RULE_LABELS[r.rule_key] ?? r.rule_key}</td>
                   <td>{r.club_name ?? "Global (todos los clubes)"}</td>
-                  <td className="muted" style={{ fontSize: 12.5 }}>
+                  <td className="muted text-sm">
                     {new Date(r.valid_from).toLocaleDateString("es-AR")} — {vigente ? <strong>vigente</strong> : new Date(r.valid_to).toLocaleDateString("es-AR")}
                   </td>
-                  <td className="muted" style={{ fontSize: 12.5 }}>{r.description}</td>
+                  <td className="muted text-sm">{r.description}</td>
                   <td>
                     {vigente && (
                       <button className="btn secondary small" disabled={terminando === r.id} onClick={() => terminar(r)}>
@@ -1249,7 +1249,7 @@ function NuevaReglaGlobal({ agentes, clubes, onCreated }: { agentes: any[]; club
   }
 
   return (
-    <form onSubmit={onSubmit} className="panel" style={{ marginBottom: 16 }}>
+    <form onSubmit={onSubmit} className="panel mb-4">
       <div className="form-grid">
         <div className="field">
           <label>Agente</label>
@@ -1426,7 +1426,7 @@ function ArbolClubes({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
 
   return (
     <div>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Primero por plataforma (Suprema / GG Poker / X-Poker) y adentro los clubes activos con los agentes que ya tienen
         jugadores cargados ahí (por import o carga manual) y su % vigente. El % es editable por acá mismo — versiona el
         deal anterior, igual que en "Ver deals". Cada jugador puede tener además su propio "subagente" (% de rakeback
@@ -1434,7 +1434,7 @@ function ArbolClubes({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
       </div>
 
       {editando && editandoAgente && (
-        <div style={{ marginBottom: 16 }}>
+        <div className="mb-4">
           <NuevoDeal
             agentes={agentes}
             clubes={clubes}
@@ -1442,7 +1442,7 @@ function ArbolClubes({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
             initial={dealActualParaEditar}
             onCreated={() => { setEditando(null); refresh(); }}
           />
-          <button className="btn secondary small" style={{ marginTop: 6 }} onClick={() => setEditando(null)}>Cancelar</button>
+          <button className="btn secondary small mt-2" onClick={() => setEditando(null)}>Cancelar</button>
         </div>
       )}
 
@@ -1450,25 +1450,25 @@ function ArbolClubes({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
         <Loading />
       ) : (
         grupos.map((grupo) => (
-          <div key={grupo.key} style={{ marginBottom: 22 }}>
-            <h3 style={{ marginBottom: 8 }}>{grupo.label}</h3>
+          <div className="mb-6" key={grupo.key}>
+            <h3 className="mb-2">{grupo.label}</h3>
             {grupo.clubes.map((club) => {
           const abierto = !!clubesAbiertos[club.clubId];
           return (
-            <div key={club.clubId} className="panel" style={{ marginBottom: 10 }}>
-              <div
-                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
+            <div key={club.clubId} className="panel mb-3">
+              <div className="flex justify-between items-center cursor-pointer"
+               
                 onClick={() => setClubesAbiertos((s) => ({ ...s, [club.clubId]: !s[club.clubId] }))}
               >
-                <h4 style={{ margin: 0 }}>{abierto ? "▾" : "▸"} {club.clubName}</h4>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }} onClick={(e) => e.stopPropagation()}>
-                  <span className="muted" style={{ fontSize: 12.5 }}>{club.agentes.length} agente(s)</span>
-                  <select
+                <h4 className="m-0">{abierto ? "▾" : "▸"} {club.clubName}</h4>
+                <div className="flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
+                  <span className="muted text-sm">{club.agentes.length} agente(s)</span>
+                  <select className="text-xs"
                     value={club.platform ?? ""}
                     disabled={cambiandoPlataforma === club.clubId}
                     title="Mover este club a otra plataforma (o sacarlo de todas)"
                     onChange={(e) => cambiarPlataforma(club.clubId, e.target.value)}
-                    style={{ fontSize: 11.5 }}
+                   
                   >
                     <option value="">Sin plataforma</option>
                     {PLATFORM_ORDER.map((key) => (
@@ -1480,9 +1480,9 @@ function ArbolClubes({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
 
               {abierto && (
                 club.agentes.length === 0 ? (
-                  <div className="muted" style={{ marginTop: 10 }}>Todavía no tiene ningún agente con jugadores cargados.</div>
+                  <div className="muted mt-3">Todavía no tiene ningún agente con jugadores cargados.</div>
                 ) : (
-                  <table style={{ marginTop: 10 }}>
+                  <table className="mt-3">
                     <thead><tr><th></th><th>Agente</th><th>Jugadores</th><th>% Rakeback</th><th>% Rebate</th><th>Config</th><th></th><th></th></tr></thead>
                     <tbody>
                       {club.agentes.map((ag: any) => {
@@ -1491,24 +1491,24 @@ function ArbolClubes({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
                         return (
                           <Fragment key={clave}>
                             <tr>
-                              <td style={{ cursor: "pointer" }} onClick={() => toggleAgente(club.clubId, ag.agentId)}>{agAbierto ? "▾" : "▸"}</td>
+                              <td className="cursor-pointer" onClick={() => toggleAgente(club.clubId, ag.agentId)}>{agAbierto ? "▾" : "▸"}</td>
                               <td>{ag.agentName}</td>
                               <td>{ag.jugadores}</td>
                               <td>{pct(ag.rakebackPct)}</td>
                               <td>{pct(ag.rebatePct)}</td>
-                              <td className="muted" style={{ fontSize: 11.5 }}>{ag.configSource === "deal" ? "propio" : "default club"}</td>
+                              <td className="muted text-xs">{ag.configSource === "deal" ? "propio" : "default club"}</td>
                               <td>
                                 <button className="btn secondary small" onClick={() => setEditando({ clubId: club.clubId, agentId: ag.agentId, agentName: ag.agentName })}>
                                   Editar %
                                 </button>
                               </td>
                               <td>
-                                <select
+                                <select className="text-xs"
                                   value=""
                                   disabled={moviendoAgente === clave}
                                   title="Mover TODOS los jugadores de este agente a otro club"
                                   onChange={(e) => moverAgente(club.clubId, ag.agentId, ag.agentName, e.target.value)}
-                                  style={{ fontSize: 11.5 }}
+                                 
                                 >
                                   <option value="">{moviendoAgente === clave ? "Moviendo..." : "Mover a..."}</option>
                                   {clubes.filter((c) => c.id !== club.clubId).map((c) => (
@@ -1524,25 +1524,25 @@ function ArbolClubes({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
                                   {cargandoJugadores === clave ? (
                                     <span className="muted">Cargando jugadores...</span>
                                   ) : (
-                                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                                    <div className="flex flex-col gap-2">
                                       {(jugadoresPorAgente[clave] ?? []).map((j: any) => (
-                                        <div key={j.id} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                                          <span className="muted" style={{ fontSize: 12.5 }}>{j.display_name ?? j.external_id}</span>
+                                        <div className="flex items-center gap-2 flex-wrap" key={j.id}>
+                                          <span className="muted text-sm">{j.display_name ?? j.external_id}</span>
                                           {editandoSubagente === j.id ? (
                                             <>
-                                              <input
+                                              <input className="text-xs"
                                                 value={subagenteNombre}
                                                 onChange={(e) => setSubagenteNombre(e.target.value)}
                                                 placeholder="Sin subagente"
-                                                style={{ fontSize: 11.5, width: 120 }}
+                                                style={{ width: 120 }}
                                               />
-                                              <input
+                                              <input className="text-xs"
                                                 value={subagentePct}
                                                 onChange={(e) => setSubagentePct(e.target.value)}
                                                 placeholder="% RB propio"
                                                 type="number"
                                                 step="0.01"
-                                                style={{ fontSize: 11.5, width: 90 }}
+                                                style={{ width: 90 }}
                                               />
                                               <button className="btn small" disabled={guardandoSubagente} onClick={() => guardarSubagente(clave, j.id)}>
                                                 {guardandoSubagente ? "..." : "Guardar"}
@@ -1552,24 +1552,24 @@ function ArbolClubes({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
                                           ) : (
                                             <>
                                               {j.subagente_name ? (
-                                                <span className="badge" style={{ fontSize: 11 }}>
+                                                <span className="badge text-2xs">
                                                   Subagente "{j.subagente_name}" · {pct(Number(j.subagente_rakeback_pct))}
                                                 </span>
                                               ) : j.subagente_rakeback_pct != null ? (
-                                                <span className="badge" style={{ fontSize: 11 }}>
+                                                <span className="badge text-2xs">
                                                   % propio: {pct(Number(j.subagente_rakeback_pct))}
                                                 </span>
                                               ) : (
-                                                <span className="muted" style={{ fontSize: 11 }}>Sin subagente</span>
+                                                <span className="muted text-2xs">Sin subagente</span>
                                               )}
-                                              <button className="btn secondary small" style={{ fontSize: 11 }} onClick={() => abrirEdicionSubagente(j)}>
+                                              <button className="btn secondary small text-2xs" onClick={() => abrirEdicionSubagente(j)}>
                                                 Editar subagente
                                               </button>
                                             </>
                                           )}
                                           <button
-                                            className="btn secondary small"
-                                            style={{ padding: "0 6px", fontSize: 11 }}
+                                            className="btn secondary small py-0 px-2 text-2xs"
+                                           
                                             disabled={eliminandoJugador === j.id}
                                             title="Eliminar este jugador de este club (para recargarlo a mano en el club correcto)"
                                             onClick={() => eliminarJugador(clave, j.id, j.display_name ?? j.external_id)}
@@ -1578,7 +1578,7 @@ function ArbolClubes({ agentes, clubes }: { agentes: any[]; clubes: any[] }) {
                                           </button>
                                         </div>
                                       ))}
-                                      {editandoSubagente && errorSubagente && <div className="error" style={{ fontSize: 11.5 }}>{errorSubagente}</div>}
+                                      {editandoSubagente && errorSubagente && <div className="error text-xs">{errorSubagente}</div>}
                                     </div>
                                   )}
                                 </td>
@@ -1627,7 +1627,7 @@ export function FilaAgenteConJugadores({ agente, extraCols }: { agente: any; ext
     <>
       <tr>
         <td>
-          <button className="btn secondary small" onClick={toggle} style={{ marginRight: 8 }}>
+          <button className="btn secondary small mr-2" onClick={toggle}>
             {abierto ? "▾" : "▸"}
           </button>
           {agente.name}
@@ -1636,13 +1636,13 @@ export function FilaAgenteConJugadores({ agente, extraCols }: { agente: any; ext
       </tr>
       {abierto && (
         <tr>
-          <td colSpan={99} style={{ paddingTop: 0, paddingBottom: 14, background: "rgba(255,255,255,0.015)" }}>
+          <td className="pt-0 pb-4" colSpan={99} style={{ background: "rgba(255,255,255,0.015)" }}>
             {cargando ? (
-              <div className="muted" style={{ fontSize: 13 }}>Cargando jugadores...</div>
+              <div className="muted text-sm">Cargando jugadores...</div>
             ) : !jugadores || jugadores.length === 0 ? (
-              <div className="muted" style={{ fontSize: 13 }}>Sin jugadores cargados.</div>
+              <div className="muted text-sm">Sin jugadores cargados.</div>
             ) : (
-              <table style={{ marginLeft: 20, width: "calc(100% - 20px)" }}>
+              <table className="ml-5" style={{ width: "calc(100% - 20px)" }}>
                 <thead><tr><th>Jugador</th><th>ID</th><th>Club</th><th></th></tr></thead>
                 <tbody>
                   {jugadores.map((j: any) => (
@@ -1737,7 +1737,7 @@ function ConfigurarClub({ club, onSaved }: { club: any; onSaved: () => void }) {
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ marginBottom: 14 }}>
+      <div className="muted mb-4">
         Cada agente necesita su propio deal en este club (Asignar % a agente) — ya no hay un % default de respaldo.
       </div>
       <div className="form-grid">
@@ -1787,7 +1787,7 @@ function ConfigurarClub({ club, onSaved }: { club: any; onSaved: () => void }) {
           <option value="SUPREMA">SupremaPoker</option>
           <option value="TINY_GG">Tiny GG</option>
         </select>
-        <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        <div className="muted text-xs mt-1">
           Para la mayoría de los clubes esto es solo informativo. Para Tiny GG es <strong>obligatorio</strong> ponerlo en
           "Tiny GG" — el sistema usa este campo (no el nombre del club) para saber que a este club le corresponde el
           cálculo especial de Tiny (panel "Tiny · Cierre semanal", Ganancia Neta por Settlement). Normalmente se
@@ -1921,8 +1921,8 @@ function NuevoDeal({
           <div className="field">
             <label>
               % Rakeback{" "}
-              {configSource === "deal" && <span className="badge pos" style={{ fontSize: 11 }}>Deal propio ya cargado</span>}
-              {configSource === "sin_configurar" && <span className="badge neg" style={{ fontSize: 11 }}>Sin configurar — no tiene ningún % cargado todavía</span>}
+              {configSource === "deal" && <span className="badge pos text-2xs">Deal propio ya cargado</span>}
+              {configSource === "sin_configurar" && <span className="badge neg text-2xs">Sin configurar — no tiene ningún % cargado todavía</span>}
             </label>
             <input
               value={rakebackPct}
@@ -1949,7 +1949,7 @@ function NuevoDeal({
         <div className="field">
           <label>Vigente desde</label>
           <input value={validFrom} onChange={(e) => setValidFrom(e.target.value)} type="date" />
-          <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+          <div className="muted text-xs mt-1">
             Por defecto es hoy (o la fecha actual del deal, si lo estás editando). Atrasala si este % ya se venía usando antes (por ejemplo, para que
             aplique a un cierre de una semana anterior a hoy) — si no, el cierre de esa semana no
             va a tomar este deal aunque ya esté cargado.

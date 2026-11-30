@@ -60,17 +60,17 @@ export default function BancadoContratos() {
         <button className="btn secondary small" onClick={() => setShowForm((v) => !v)}>{showForm ? "Cerrar" : "+ Nuevo contrato"}</button>
       </div>
 
-      {error && <div className="error" style={{ marginTop: 14 }}>{error}</div>}
+      {error && <div className="error mt-4">{error}</div>}
 
       {showForm && (
-        <div className="panel" style={{ marginTop: 16, maxWidth: 560 }}>
+        <div className="panel mt-4" style={{ maxWidth: 560 }}>
           <NuevoContratoForm
             onCreated={() => { setShowForm(false); refresh(); }}
           />
         </div>
       )}
 
-      <div className="panel" style={{ marginTop: 16 }}>
+      <div className="panel mt-4">
         {!contratos ? (
           <Loading />
         ) : contratos.length === 0 ? (
@@ -89,13 +89,13 @@ export default function BancadoContratos() {
             </thead>
             <tbody>
               {contratos.map((c) => (
-                <tr key={c.id} style={{ cursor: "pointer" }} onClick={() => setSeleccionado(c.id)}>
+                <tr className="cursor-pointer" key={c.id} onClick={() => setSeleccionado(c.id)}>
                   <td><strong>{c.nombre}</strong></td>
                   <td className="muted">{c.tipo_vinculo === "AGENT" ? "Agente" : "Jugador"}</td>
                   <td><span className="badge neutral">{c.regla_key}</span></td>
                   <td className="muted">{c.club_id ?? "—"}</td>
                   <td className="muted">{c.activo ? "Activo" : "Inactivo"}</td>
-                  <td style={{ display: "flex", gap: 6 }}>
+                  <td className="flex gap-2">
                     <button className="btn secondary small" onClick={(e) => { e.stopPropagation(); setSeleccionado(c.id); }}>
                       Abrir
                     </button>
@@ -114,13 +114,13 @@ export default function BancadoContratos() {
       </div>
 
       {contrato && (
-        <div style={{ marginTop: 20 }}>
+        <div className="mt-5">
           <div className="topbar">
-            <h3 style={{ margin: 0 }}>{contrato.nombre} <span className="badge neutral">{contrato.regla_key}</span></h3>
+            <h3 className="m-0">{contrato.nombre} <span className="badge neutral">{contrato.regla_key}</span></h3>
             <button className="btn secondary small" onClick={() => setEditando((v) => !v)}>{editando ? "Cerrar" : "Editar"}</button>
           </div>
           {contrato.updated_by && (
-            <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
+            <div className="muted text-xs mt-05">
               Última edición: {contrato.updated_by} ({dateShort(contrato.updated_at)})
             </div>
           )}
@@ -177,7 +177,7 @@ function CandidatoPicker({ candidatos, value, onChange }: { candidatos: any[] | 
         {candidatos === null && <option>Cargando...</option>}
         {candidatos?.map((c) => <option key={`${c.tipo}:${c.id}`} value={labelCandidato(c)} />)}
       </datalist>
-      {texto && !seleccionado && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>Elegí una opción de la lista (no quedó ninguna seleccionada todavía).</div>}
+      {texto && !seleccionado && <div className="muted text-xs mt-1">Elegí una opción de la lista (no quedó ninguna seleccionada todavía).</div>}
     </div>
   );
 }
@@ -294,7 +294,7 @@ function NuevoContratoForm({ onCreated }: { onCreated: () => void }) {
               <input type="number" step="0.01" value={rmfMakeupInicial} onChange={(e) => setRmfMakeupInicial(e.target.value)} />
             </div>
           </div>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 12 }}>
+          <div className="muted text-xs mb-3">
             Mismo motor de cálculo (capital/makeup) que "Jugadores bancados" clásico -- es la misma fórmula, aplicada a este contrato.
           </div>
         </>
@@ -327,7 +327,7 @@ function NuevoContratoForm({ onCreated }: { onCreated: () => void }) {
               <option value="PARCIAL_MANUAL">Parcial manual (TeamBack decide cuánto aplicar)</option>
             </select>
           </div>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 12 }}>
+          <div className="muted text-xs mb-3">
             La memoria inicial del primer período (ej. los USD 344,75 de Matías migrados del acuerdo anterior) se carga
             al abrir el primer período del contrato, no acá.
           </div>
@@ -521,14 +521,14 @@ function ImportarResultadoContrato({ contrato, onEncontrado }: { contrato: any; 
   }
 
   return (
-    <div className="panel" style={{ marginBottom: 14 }}>
+    <div className="panel mb-4">
       <div className="topbar">
-        <strong style={{ fontSize: 13 }}>Cargar desde archivo semanal (opcional)</strong>
+        <strong className="text-sm">Cargar desde archivo semanal (opcional)</strong>
         <button type="button" className="btn secondary small" onClick={() => setAbierto((v) => !v)}>{abierto ? "Cerrar" : "Usar archivo"}</button>
       </div>
       {abierto && (
-        <div style={{ marginTop: 10 }}>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+        <div className="mt-3">
+          <div className="muted text-xs mb-2">
             Subí el mismo archivo semanal que usás en Cierres -- se busca automáticamente el resultado y el rake de{" "}
             <strong>{contrato.nombre}</strong> en ese archivo, para esta semana.
           </div>
@@ -560,7 +560,7 @@ function ImportarResultadoContrato({ contrato, onEncontrado }: { contrato: any; 
           )}
           {paso === 2 && (
             <>
-              <div className="muted" style={{ fontSize: 12, margin: "8px 0" }}>
+              <div className="muted text-xs my-2 mx-0">
                 Elegí a qué club corresponde cada hoja del archivo (el importador nunca lo adivina por el nombre):
               </div>
               {hojasDetectadas.map((sheetName) => (
@@ -577,21 +577,21 @@ function ImportarResultadoContrato({ contrato, onEncontrado }: { contrato: any; 
                   </select>
                 </div>
               ))}
-              <div style={{ display: "flex", gap: 8 }}>
+              <div className="flex gap-2">
                 <button type="button" className="btn secondary small" disabled={buscando} onClick={buscar}>{buscando ? "Buscando..." : "Buscar en el archivo"}</button>
                 <button type="button" className="btn secondary small" disabled={buscando} onClick={resetPaso1}>Volver a analizar</button>
               </div>
             </>
           )}
           {resultado && (
-            <div style={{ marginTop: 10 }}>
-              <div className="muted" style={{ fontSize: 12 }}>
+            <div className="mt-3">
+              <div className="muted text-xs">
                 Encontrado ({resultado.detalle}) -- resultado total {usd(resultado.resultado)}, rake total {usd(resultado.rake)}.
               </div>
               <button
                 type="button"
-                className="btn small"
-                style={{ marginTop: 6 }}
+                className="btn small mt-2"
+               
                 onClick={() => onEncontrado(resultado.resultado, resultado.rake, resultado.detalle)}
               >
                 Usar estos valores
@@ -662,8 +662,8 @@ function EditarContratoForm({ contrato, onSaved, onCancel }: { contrato: any; on
   }
 
   return (
-    <div className="panel" style={{ marginTop: 12, maxWidth: 560 }}>
-      <h3 style={{ marginTop: 0 }}>Editar contrato de {contrato.nombre} <Ayuda>No se puede cambiar la regla ni el jugador/agente vinculado -- si eso cambió de verdad, hay que crear un contrato nuevo.</Ayuda></h3>
+    <div className="panel mt-3" style={{ maxWidth: 560 }}>
+      <h3 className="mt-0">Editar contrato de {contrato.nombre} <Ayuda>No se puede cambiar la regla ni el jugador/agente vinculado -- si eso cambió de verdad, hay que crear un contrato nuevo.</Ayuda></h3>
       <div className="form-grid">
         <div className="field">
           <label>Club</label>
@@ -719,7 +719,7 @@ function EditarContratoForm({ contrato, onSaved, onCancel }: { contrato: any; on
       </div>
 
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <div style={{ display: "flex", gap: 8 }}>
+      <div className="flex gap-2">
         <button className="btn" disabled={guardando} onClick={guardar}>{guardando ? "Guardando..." : "Guardar cambios"}</button>
         <button className="btn secondary" disabled={guardando} onClick={onCancel}>Cancelar</button>
       </div>
@@ -818,8 +818,8 @@ function ContratoRmf({ contrato, onChanged }: { contrato: any; onChanged: () => 
         </div>
       </div>
 
-      <div className="panel" style={{ marginTop: 16, maxWidth: 560 }}>
-        <h3 style={{ marginTop: 0 }}>Cerrar semana (RMF)</h3>
+      <div className="panel mt-4" style={{ maxWidth: 560 }}>
+        <h3 className="mt-0">Cerrar semana (RMF)</h3>
         <ImportarResultadoContrato
           contrato={contrato}
           onEncontrado={(r, rk) => { setResultadoMesas(String(r)); setRakeBruto(String(rk)); }}
@@ -841,8 +841,8 @@ function ContratoRmf({ contrato, onChanged }: { contrato: any; onChanged: () => 
         <button className="btn" disabled={guardando} onClick={cerrarSemana}>{guardando ? "Cerrando..." : "Cerrar semana"}</button>
       </div>
 
-      <div className="panel" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Historial</h3>
+      <div className="panel mt-4">
+        <h3 className="mt-0">Historial</h3>
         {!historial ? <Loading /> : historial.length === 0 ? <div className="muted">Todavía no hay cierres.</div> : (
           <table>
             <thead>
@@ -887,9 +887,9 @@ function ContratoRmf({ contrato, onChanged }: { contrato: any; onChanged: () => 
         )}
       </div>
 
-      <div className="panel" style={{ marginTop: 16 }}>
+      <div className="panel mt-4">
         <div className="topbar">
-          <h3 style={{ margin: 0 }}>Ajustes y créditos pendientes</h3>
+          <h3 className="m-0">Ajustes y créditos pendientes</h3>
           <button className="btn secondary small" onClick={() => setShowAjuste((v) => !v)}>{showAjuste ? "Cerrar" : "+ Ajuste manual"}</button>
         </div>
         {showAjuste && (
@@ -944,12 +944,12 @@ function ContratoV1({ contrato }: { contrato: any }) {
   return (
     <div>
       <div className="topbar">
-        <h3 style={{ margin: 0 }}>Períodos de {contrato.nombre}</h3>
+        <h3 className="m-0">Períodos de {contrato.nombre}</h3>
         <button className="btn secondary small" onClick={() => setShowAbrir((v) => !v)}>{showAbrir ? "Cerrar" : "+ Abrir período"}</button>
       </div>
 
       {showAbrir && (
-        <div className="panel" style={{ marginTop: 12, maxWidth: 480 }}>
+        <div className="panel mt-3" style={{ maxWidth: 480 }}>
           <AbrirPeriodoForm
             contrato={contrato}
             hayPeriodosPrevios={(periodos?.length ?? 0) > 0}
@@ -958,11 +958,11 @@ function ContratoV1({ contrato }: { contrato: any }) {
         </div>
       )}
 
-      <div className="panel" style={{ marginTop: 12 }}>
+      <div className="panel mt-3">
         {!periodos ? <Loading /> : periodos.length === 0 ? (
           <div className="muted">Todavía no hay ningún período abierto para este contrato.</div>
         ) : (
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div className="flex gap-2 flex-wrap">
             {periodos.map((p) => (
               <button
                 key={p.id}
@@ -1087,22 +1087,22 @@ function PeriodoPanel({ contrato, periodoId, onPeriodoCambiado }: { contrato: an
     }
   }
 
-  if (!estado) return <div className="panel" style={{ marginTop: 16 }}><Loading /></div>;
+  if (!estado) return <div className="panel mt-4"><Loading /></div>;
   const { periodo } = estado;
   const cerrado = periodo.estado === "CERRADO";
   // Solo se puede eliminar la última aplicada (ver eliminarLiquidacionExtraordinaria): la lista viene de la más nueva a la más vieja.
   const ultimaAplicada = (liquidaciones ?? []).find((l) => l.status === "APLICADO");
 
   return (
-    <div style={{ marginTop: 16 }}>
+    <div className="mt-4">
       <div className="kpi-grid">
         <div className="kpi-card">
-          <div className="muted" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+          <div className="muted flex justify-between items-center gap-2">
             <span>Memoria inicial</span>
             {!cerrado && (
-              <button
+              <button className="text-xs p-0 cursor-pointer"
                 onClick={() => setShowEditarMemoria((v) => !v)}
-                style={{ fontSize: 12, background: "none", border: "none", padding: 0, color: "var(--accent, #2dbe85)", cursor: "pointer", textDecoration: "underline" }}
+                style={{ background: "none", border: "none", color: "var(--accent, #2dbe85)", textDecoration: "underline" }}
               >
                 {showEditarMemoria ? "cancelar" : "editar"}
               </button>
@@ -1110,7 +1110,7 @@ function PeriodoPanel({ contrato, periodoId, onPeriodoCambiado }: { contrato: an
           </div>
           <div className="value">{usd(periodo.memoria_inicial)}</div>
           {periodo.memoria_inicial_editada_en && (
-            <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+            <div className="muted text-2xs mt-1">
               Memoria vieja original: {usd(periodo.memoria_inicial_original)}. Corregida el {dateShort(periodo.memoria_inicial_editada_en)} por {periodo.memoria_inicial_editada_por} -- {periodo.memoria_inicial_editada_motivo}
             </div>
           )}
@@ -1123,7 +1123,7 @@ function PeriodoPanel({ contrato, periodoId, onPeriodoCambiado }: { contrato: an
       </div>
 
       {showEditarMemoria && (
-        <div className="panel" style={{ marginTop: 12, maxWidth: 480 }}>
+        <div className="panel mt-3" style={{ maxWidth: 480 }}>
           <EditarMemoriaInicialForm
             periodoId={periodoId}
             valorActual={Number(periodo.memoria_inicial)}
@@ -1133,13 +1133,13 @@ function PeriodoPanel({ contrato, periodoId, onPeriodoCambiado }: { contrato: an
       )}
 
       {cerrado ? (
-        <div className="muted" style={{ marginTop: 10 }}>
+        <div className="muted mt-3">
           Período CERRADO el {dateShort(periodo.cerrado_en)} por {periodo.cerrado_por}.
           {" "}
           <button className="btn secondary small" disabled={reabriendo} onClick={reabrir}>{reabriendo ? "..." : "Reabrir (auditado)"}</button>
         </div>
       ) : (
-        <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+        <div className="flex gap-2 mt-3 flex-wrap">
           <button className="btn secondary small" onClick={() => setShowParcial((v) => !v)}>{showParcial ? "Cerrar" : "+ Cargar parcial semanal"}</button>
           <button className="btn secondary small" onClick={() => setShowExtra((v) => !v)}>{showExtra ? "Cerrar" : "Split extraordinario"}</button>
           <button className="btn small" onClick={() => setShowCerrar((v) => !v)}>{showCerrar ? "Cerrar" : "Cerrar mes"}</button>
@@ -1147,12 +1147,12 @@ function PeriodoPanel({ contrato, periodoId, onPeriodoCambiado }: { contrato: an
       )}
 
       {showParcial && (
-        <div className="panel" style={{ marginTop: 12, maxWidth: 480 }}>
+        <div className="panel mt-3" style={{ maxWidth: 480 }}>
           <ParcialForm contrato={contrato} periodoId={periodoId} onCreated={() => { setShowParcial(false); refresh(); }} />
         </div>
       )}
       {showExtra && (
-        <div className="panel" style={{ marginTop: 12, maxWidth: 480 }}>
+        <div className="panel mt-3" style={{ maxWidth: 480 }}>
           <ExtraordinarioForm
             periodoId={periodoId}
             pendienteSugerido={Math.max(0, estado.pendiente)}
@@ -1162,7 +1162,7 @@ function PeriodoPanel({ contrato, periodoId, onPeriodoCambiado }: { contrato: an
         </div>
       )}
       {showCerrar && (
-        <div className="panel" style={{ marginTop: 12, maxWidth: 520 }}>
+        <div className="panel mt-3" style={{ maxWidth: 520 }}>
           <CerrarMesForm
             periodoId={periodoId}
             modoMemoriaPeriodo={periodo.modo_memoria}
@@ -1173,8 +1173,8 @@ function PeriodoPanel({ contrato, periodoId, onPeriodoCambiado }: { contrato: an
         </div>
       )}
 
-      <div className="panel" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Parciales semanales</h3>
+      <div className="panel mt-4">
+        <h3 className="mt-0">Parciales semanales</h3>
         {!parciales ? <Loading /> : parciales.length === 0 ? <div className="muted">Sin parciales todavía.</div> : (
           <table>
             <thead><tr><th>Semana</th><th className="num">Mesa</th><th className="num">Rake</th><th className="num">Deal</th><th className="num">TeamBack</th><th></th></tr></thead>
@@ -1211,8 +1211,8 @@ function PeriodoPanel({ contrato, periodoId, onPeriodoCambiado }: { contrato: an
         )}
       </div>
 
-      <div className="panel" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Liquidaciones de este período</h3>
+      <div className="panel mt-4">
+        <h3 className="mt-0">Liquidaciones de este período</h3>
         {!liquidaciones ? <Loading /> : liquidaciones.length === 0 ? <div className="muted">Ninguna todavía.</div> : (
           <table>
             <thead><tr><th>Tipo</th><th>Semana</th><th className="num">Memoria antes</th><th className="num">Aplicada</th><th className="num">Memoria después</th><th className="num">Split jugador</th><th className="num">Split TeamBack</th><th>Fecha</th><th>Estado</th><th></th></tr></thead>
@@ -1240,9 +1240,9 @@ function PeriodoPanel({ contrato, periodoId, onPeriodoCambiado }: { contrato: an
         )}
       </div>
 
-      <div className="panel" style={{ marginTop: 16 }}>
+      <div className="panel mt-4">
         <div className="topbar">
-          <h3 style={{ margin: 0 }}>Ajustes y créditos pendientes</h3>
+          <h3 className="m-0">Ajustes y créditos pendientes</h3>
           <button className="btn secondary small" onClick={() => setShowAjuste((v) => !v)}>{showAjuste ? "Cerrar" : "+ Ajuste manual"}</button>
         </div>
         {showAjuste && (
@@ -1329,7 +1329,7 @@ function AjusteManualForm({ contrato, periodoId, onCreated }: { contrato: any; p
   }
 
   return (
-    <div className="panel" style={{ marginTop: 10, marginBottom: 14, maxWidth: 480 }}>
+    <div className="panel mt-3 mb-4" style={{ maxWidth: 480 }}>
       <div className="form-grid">
         <div className="field">
           <label>Tipo</label>
@@ -1381,7 +1381,7 @@ function EditarMemoriaInicialForm({ periodoId, valorActual, onGuardado }: { peri
 
   return (
     <>
-      <div className="muted" style={{ marginBottom: 8, fontSize: 13 }}>
+      <div className="muted mb-2 text-sm">
         Corrige la memoria inicial de este período (valor actual: {usd(valorActual)}). Lo pendiente por recuperar se ajusta por la misma diferencia, así no se pisa lo que ya se recuperó con parciales/splits cargados hasta ahora.
       </div>
       <div className="field"><label>Memoria inicial nueva (USD)</label><input type="number" step="0.01" value={nuevoValor} onChange={(e) => setNuevoValor(e.target.value)} /></div>
@@ -1436,17 +1436,17 @@ function CostosFijosPanel({ contrato }: { contrato: any }) {
   }
 
   return (
-    <div className="panel" style={{ marginTop: 16 }}>
+    <div className="panel mt-4">
       <div className="topbar">
-        <h3 style={{ margin: 0 }}>Costos fijos (aparte del deal)</h3>
+        <h3 className="m-0">Costos fijos (aparte del deal)</h3>
         <button className="btn secondary small" onClick={() => setMostrar((v) => !v)}>{mostrar ? "Cerrar" : "+ Cargar costo fijo"}</button>
       </div>
-      <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+      <div className="muted text-xs mt-1">
         Nunca afecta el resultado del deal, la memoria, el rake ni el split -- es un gasto aparte, por mes. Cargar el mismo
         mes de nuevo corrige el monto anterior (no duplica).
       </div>
       {mostrar && (
-        <div style={{ marginTop: 10, maxWidth: 480 }}>
+        <div className="mt-3" style={{ maxWidth: 480 }}>
           <div className="form-grid">
             <div className="field"><label>Año</label><input type="number" value={anio} onChange={(e) => setAnio(e.target.value)} /></div>
             <div className="field">
@@ -1465,8 +1465,8 @@ function CostosFijosPanel({ contrato }: { contrato: any }) {
           <button className="btn" disabled={guardando} onClick={guardar}>{guardando ? "Guardando..." : "Guardar"}</button>
         </div>
       )}
-      {!costos ? <Loading style={{ marginTop: 10 }} /> : costos.length === 0 ? <div className="muted" style={{ marginTop: 10 }}>Sin costos fijos cargados.</div> : (
-        <table style={{ marginTop: 10 }}>
+      {!costos ? <Loading style={{ marginTop: 10 }} /> : costos.length === 0 ? <div className="muted mt-3">Sin costos fijos cargados.</div> : (
+        <table className="mt-3">
           <thead><tr><th>Mes</th><th className="num">Monto</th><th>Observaciones</th></tr></thead>
           <tbody>
             {costos.map((c) => (
@@ -1572,7 +1572,7 @@ function ExtraordinarioForm({
 
   return (
     <div>
-      <div className="muted" style={{ marginBottom: 10, fontSize: 12 }}>
+      <div className="muted mb-3 text-xs">
         Memoria actual: {usd(memoriaActual)}. Sugerido como ganancia disponible (según los parciales cargados hasta
         ahora): {usd(pendienteSugerido)} -- se puede ajustar.
       </div>
@@ -1616,8 +1616,8 @@ function CerrarMesForm({
 
   return (
     <div>
-      <h3 style={{ marginTop: 0 }}>Cierre mensual -- pantalla de confirmación</h3>
-      <div className="muted" style={{ fontSize: 13, lineHeight: 1.6, marginBottom: 12 }}>
+      <h3 className="mt-0">Cierre mensual -- pantalla de confirmación</h3>
+      <div className="muted text-sm lh-relaxed mb-3">
         Resultado mesas total: <strong>{usd(proyeccion.acumulados.resultadoMesasAcumulado)}</strong><br />
         Rake bruto total: <strong>{usd(proyeccion.acumulados.rakeBrutoAcumulado)}</strong><br />
         Resultado deal total: <strong>{usd(proyeccion.acumulados.resultadoDealAcumulado)}</strong><br />
