@@ -105,7 +105,7 @@ export default function Proveedores() {
     return (
       <div className="error">
         No se pudo cargar Proveedores: {error}
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-3">
           <button className="btn secondary small" onClick={refresh}>Reintentar</button>
         </div>
       </div>
@@ -239,7 +239,7 @@ export default function Proveedores() {
 
   return (
     <div className="wm">
-      <div className="topbar" style={{ flexWrap: "wrap", gap: 10 }}>
+      <div className="topbar flex-wrap gap-3">
         <div>
           <h2>Proveedores <Ayuda>Cuentas separadas de Agentes: alguien nos entrega un % del rake TOTAL de un club (no de sus propios
             jugadores), ej. Manzur en Fénix GG.</Ayuda></h2>
@@ -254,7 +254,7 @@ export default function Proveedores() {
             ]}
           />
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <div className="flex gap-2 items-center flex-wrap">
           {!sel && (
             <>
               <button className="btn secondary" onClick={() => setShowPago(true)} disabled={proveedores.length === 0}>+ Pago / cobro</button>
@@ -282,7 +282,7 @@ export default function Proveedores() {
             el Pago de siempre en el club elegido (misma mecánica que "+ Pago / cobro" de arriba)
             con el link de pago asentado, para que puedan ver el trackeo reflejado en su propia
             pantalla.</Ayuda></h3>
-          <div className="ag-table-wrap" style={{ display: "block", overflowX: "auto" }}>
+          <div className="ag-table-wrap d-block" style={{ overflowX: "auto" }}>
             <table>
               <thead><tr><th>Proveedor</th><th>Monto solicitado</th><th>Nota</th><th>Fecha</th><th></th></tr></thead>
               <tbody>
@@ -304,13 +304,13 @@ export default function Proveedores() {
       )}
 
       {/* Selector de proveedor (21/10/2026, pedido de Leo, mockup aprobado): "Todos" = la vista general de siempre; un proveedor = su cuenta. */}
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "6px 0 14px" }}>
+      <div className="flex gap-3 flex-wrap m-0 mt-2 mb-4">
         <div
-          className="panel"
+          className="panel m-0 py-3 px-4 cursor-pointer"
           onClick={() => elegirProveedor("")}
-          style={{ margin: 0, padding: "10px 16px", minWidth: 190, cursor: "pointer", ...(!sel ? { outline: "2px solid var(--accent)", outlineOffset: -2 } : {}) }}
+          style={{ minWidth: 190, ...(!sel ? { outline: "2px solid var(--accent)", outlineOffset: -2 } : {}) }}
         >
-          <div style={{ fontWeight: 750, fontSize: 15 }}>Todos los proveedores</div>
+          <div className="text-lg" style={{ fontWeight: 750 }}>Todos los proveedores</div>
           <div className="saldo-sub">vista general de {proveedores.length}</div>
         </div>
         {proveedores.map((x) => {
@@ -318,14 +318,14 @@ export default function Proveedores() {
           return (
             <div
               key={x.id}
-              className="panel"
+              className="panel m-0 py-3 px-4 cursor-pointer"
               onClick={() => elegirProveedor(x.id)}
-              style={{ margin: 0, padding: "10px 16px", minWidth: 190, cursor: "pointer", ...(sel?.id === x.id ? { outline: "2px solid var(--accent)", outlineOffset: -2 } : {}) }}
+              style={{ minWidth: 190, ...(sel?.id === x.id ? { outline: "2px solid var(--accent)", outlineOffset: -2 } : {}) }}
             >
-              <div style={{ fontWeight: 750, fontSize: 15 }}>{x.name}</div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-                <span className="saldo-sub" style={{ margin: 0 }}>{d > 0.004 ? "nos debe" : d < -0.004 ? "le debemos" : "al día"}</span>
-                <b style={{ fontSize: 16, color: d > 0.004 ? "var(--amber)" : d < -0.004 ? "var(--red)" : "var(--text-dim)" }}>{usd(Math.abs(d))}</b>
+              <div className="text-lg" style={{ fontWeight: 750 }}>{x.name}</div>
+              <div className="flex justify-between gap-3" style={{ alignItems: "baseline" }}>
+                <span className="saldo-sub m-0">{d > 0.004 ? "nos debe" : d < -0.004 ? "le debemos" : "al día"}</span>
+                <b className="text-lg" style={{ color: d > 0.004 ? "var(--amber)" : d < -0.004 ? "var(--red)" : "var(--text-dim)" }}>{usd(Math.abs(d))}</b>
               </div>
             </div>
           );
@@ -350,18 +350,18 @@ export default function Proveedores() {
           const saldosDelProv = (saldos ?? []).filter((s) => s.proveedor_id === p.id);
           const autos = autoCierreClubesTodos.filter((c) => c.proveedorId === p.id);
           return (
-            <div key={p.id} className="panel" style={{ margin: 0, padding: "14px 16px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+            <div key={p.id} className="panel m-0 p-4">
+              <div className="flex justify-between gap-3" style={{ alignItems: "flex-start" }}>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 17, fontWeight: 750, letterSpacing: "-0.01em" }}>{p.name}</div>
-                  <div className="saldo-sub" style={{ marginTop: 2 }} title={p.notes || undefined}>
+                  <div className="text-xl" style={{ fontWeight: 750, letterSpacing: "-0.01em" }}>{p.name}</div>
+                  <div className="saldo-sub mt-05" title={p.notes || undefined}>
                     {p.notes ? `${p.notes} · ` : ""}
                     {saldosDelProv.length > 0 ? `${saldosDelProv.length} club${saldosDelProv.length === 1 ? "" : "es"} con saldo` : "sin movimientos todavía"}
                   </div>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <div style={{ textAlign: "right" }} title="Deuda operativa (todos sus clubes) + garantía vigente">
-                    <div className="saldo-big" style={{ fontSize: 20, color: deuda > 0.004 ? "var(--amber)" : deuda < -0.004 ? "var(--red)" : "var(--text-dim)" }}>
+                <div className="flex items-center gap-3">
+                  <div className="text-right" title="Deuda operativa (todos sus clubes) + garantía vigente">
+                    <div className="saldo-big text-2xl" style={{ color: deuda > 0.004 ? "var(--amber)" : deuda < -0.004 ? "var(--red)" : "var(--text-dim)" }}>
                       {usd(Math.abs(deuda))}
                     </div>
                     <div className="saldo-sub">{deuda > 0.004 ? "nos debe" : deuda < -0.004 ? "le debemos" : "al día"}</div>
@@ -374,10 +374,10 @@ export default function Proveedores() {
                   />
                 </div>
               </div>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "10px 0", alignItems: "center" }}>
-                <span className="saldo-sub" style={{ margin: "0 4px 0 0" }}>Auto-cierre</span>
+              <div className="flex gap-2 flex-wrap my-3 mx-0 items-center">
+                <span className="saldo-sub m-0 mr-1">Auto-cierre</span>
                 {autos.length === 0 ? (
-                  <span className="muted" style={{ fontSize: 12 }}>sin auto-cierre</span>
+                  <span className="muted text-xs">sin auto-cierre</span>
                 ) : (
                   autos.map((c) => <span key={c.id} className="pill gold">{c.clubName} · {pct(c.rakebackPct)}</span>)
                 )}
@@ -391,7 +391,7 @@ export default function Proveedores() {
           );
         })}
       </div>
-      <div style={{ margin: "10px 0 16px", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+      <div className="m-0 mt-3 mb-4 flex items-center gap-2 flex-wrap">
         <Leyenda pos="A favor del proveedor (le debemos)" neg="A favor nuestro (nos debe)" />
         <Ayuda>Los saldos se actualizan solos con cada cierre semanal y cada pago/cobro -- nunca se editan a mano. Tocá un club para ver los movimientos que arman ese saldo.</Ayuda>
       </div>
@@ -400,19 +400,19 @@ export default function Proveedores() {
       )}
 
       {sel && (
-        <div className="panel" style={{ padding: 16, marginBottom: 12 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
+        <div className="panel p-4 mb-3">
+          <div className="flex justify-between gap-3 flex-wrap" style={{ alignItems: "flex-start" }}>
             <div>
               <div className="deals-eyebrow">Cuenta del proveedor</div>
-              <div style={{ fontSize: 22, fontWeight: 750, letterSpacing: "-0.01em" }}>{sel.name}</div>
-              <div className="saldo-sub" style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+              <div className="text-2xl" style={{ fontWeight: 750, letterSpacing: "-0.01em" }}>{sel.name}</div>
+              <div className="saldo-sub flex gap-2 flex-wrap items-center">
                 {sel.notes ? `${sel.notes} · ` : ""}Auto-cierre:
                 {autoCierreClubesTodos.filter((c) => c.proveedorId === sel.id).length === 0
                   ? " sin auto-cierre"
                   : autoCierreClubesTodos.filter((c) => c.proveedorId === sel.id).map((c) => <span key={c.id} className="pill gold">{c.clubName} · {pct(c.rakebackPct)}</span>)}
               </div>
             </div>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <div className="flex gap-2 items-center flex-wrap">
               <button className="btn" onClick={() => setShowCierre(true)}>+ Cierre semanal</button>
               <button className="btn secondary" onClick={() => setShowPago(true)}>+ Pago / cobro</button>
               <button className="btn secondary" onClick={() => setShowAjuste(true)}>+ Ajuste</button>
@@ -428,9 +428,9 @@ export default function Proveedores() {
           {(() => {
             const d = deudaTotalProveedor(sel.id);
             return (
-              <div style={{ marginTop: 14 }} title="Deuda operativa (todos sus clubes) + garantía vigente">
-                <div className="saldo-sub" style={{ margin: 0 }}>Saldo total · {d > 0.004 ? "nos debe" : d < -0.004 ? "le debemos" : "al día"}</div>
-                <div className="saldo-big" style={{ fontSize: 30, color: d > 0.004 ? "var(--amber)" : d < -0.004 ? "var(--red)" : "var(--text-dim)" }}><Cifra texto={usd(Math.abs(d))} /></div>
+              <div className="mt-4" title="Deuda operativa (todos sus clubes) + garantía vigente">
+                <div className="saldo-sub m-0">Saldo total · {d > 0.004 ? "nos debe" : d < -0.004 ? "le debemos" : "al día"}</div>
+                <div className="saldo-big text-3xl" style={{ color: d > 0.004 ? "var(--amber)" : d < -0.004 ? "var(--red)" : "var(--text-dim)" }}><Cifra texto={usd(Math.abs(d))} /></div>
               </div>
             );
           })()}
@@ -474,14 +474,14 @@ export default function Proveedores() {
 
         {tab === "resumen" && sel && (
           <>
-            <h4 style={{ margin: "0 0 8px" }}>Saldo por club <Ayuda>Tocá un club para ver los movimientos que arman ese saldo.</Ayuda></h4>
-            <div style={{ marginBottom: 10 }}><Leyenda pos="A favor del proveedor (le debemos)" neg="A favor nuestro (nos debe)" /></div>
+            <h4 className="m-0 mb-2">Saldo por club <Ayuda>Tocá un club para ver los movimientos que arman ese saldo.</Ayuda></h4>
+            <div className="mb-3"><Leyenda pos="A favor del proveedor (le debemos)" neg="A favor nuestro (nos debe)" /></div>
             {saldosSel.length === 0 ? (
               <div className="muted">Todavía no tiene movimientos.</div>
             ) : (
               <>
                 {saldosSel.map((x) => <ClubSaldoRow key={x.id} saldo={x} />)}
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 2px", borderTop: "1px solid var(--border)", fontWeight: 700 }}>
+                <div className="flex justify-between py-3 px-05 fw-bold" style={{ borderTop: "1px solid var(--border)" }}>
                   <span>Total de los clubes</span>
                   <span>{(() => { const t = saldosSel.reduce((a, x) => a + Number(x.amount), 0); return (t < 0 ? "−" : "") + usd(Math.abs(t)); })()}</span>
                 </div>
@@ -492,7 +492,7 @@ export default function Proveedores() {
 
         {tab === "cierres" && (
           <>
-            <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+            <div className="muted text-xs mb-3">
               Un cierre puede tener varias líneas (club y/o agente) -- tocá una fila para ver el detalle.
             </div>
             {!cierres ? (
@@ -556,16 +556,16 @@ export default function Proveedores() {
                           </td>
                           <td>
                             <span className={`pill ${p.direction === "PAGO" ? "a" : "g"}`}>{p.direction === "PAGO" ? "Pago · le dimos" : "Cobro · nos dio"}</span>
-                            {p.status === "REVERTIDO" && <span className="pill r" style={{ marginLeft: 6 }}>Revertido</span>}
+                            {p.status === "REVERTIDO" && <span className="pill r ml-2">Revertido</span>}
                             <ComisionPago p={p} />
                           </td>
                           <td className="muted">{medioPagoTxt(p.medio)}</td>
                           <td className="num"><span className={`saldo-big ${p.direction === "COBRO" ? "pos" : "neg"}`}>{p.direction === "COBRO" ? "+" : "−"}{usd(p.amount)}</span></td>
                           <td className="num money">{usd(p.saldo_nuevo)}</td>
-                          <td className="muted" style={{ fontSize: 12 }}>
+                          <td className="muted text-xs">
                             {p.payment_link ? <a className="link-pago" href={p.payment_link} target="_blank" rel="noreferrer">Ver pago ↗</a> : "—"}
                           </td>
-                          <td style={{ width: 60, textAlign: "right" }}><ActionsMenu items={itemsPago(p)} /></td>
+                          <td className="text-right" style={{ width: 60 }}><ActionsMenu items={itemsPago(p)} /></td>
                         </tr>
                       ))}
                     </tbody>
@@ -580,7 +580,7 @@ export default function Proveedores() {
                           <div className={`saldo-big ${p.direction === "COBRO" ? "pos" : "neg"}`}>{p.direction === "COBRO" ? "+" : "−"}{usd(p.amount)}</div>
                         </div>
                         <div className="saldo-card-mid">
-                          <div className="saldo-sub" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                          <div className="saldo-sub flex gap-2 items-center flex-wrap">
                             <span className={`pill ${p.direction === "PAGO" ? "a" : "g"}`}>{p.direction === "PAGO" ? "Pago · le dimos" : "Cobro · nos dio"}</span>
                             {p.status === "REVERTIDO" && <span className="pill r">Revertido</span>}
                             {medioPagoTxt(p.medio)} · {dateShort(p.occurred_at)}
@@ -620,8 +620,8 @@ export default function Proveedores() {
                 <div className="v"><Cifra texto={usd(totalGarantiaPendiente)} /></div>
               </div>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <h3 style={{ margin: 0 }}>Garantías activas</h3>
+            <div className="flex justify-between items-center mb-2">
+              <h3 className="m-0">Garantías activas</h3>
               <button className="btn secondary small" onClick={() => setShowGarantiaAjuste({ proveedorId: sel?.id })}>+ Ajustar garantía</button>
             </div>
             {!garantias ? (
@@ -639,7 +639,7 @@ export default function Proveedores() {
                         <td>{usd(g.amount)}</td>
                         <td>{usd(g.consumed)}</td>
                         <td><span className="badge neutral">{usd(Number(g.amount) - Number(g.consumed))}</span></td>
-                        <td className="muted" style={{ fontSize: 12 }} title={g.notes || undefined}>{g.notes || "—"}</td>
+                        <td className="muted text-xs" title={g.notes || undefined}>{g.notes || "—"}</td>
                         <td style={{ whiteSpace: "nowrap" }}>
                           <button className="btn secondary small" onClick={() => setShowGarantiaAjuste({ proveedorId: g.proveedor_id })}>Ajustar</button>{" "}
                           <button className="btn danger small" onClick={() => onEliminarGarantia(g.id)}>Eliminar</button>
@@ -650,7 +650,7 @@ export default function Proveedores() {
                 </table>
               </div>
             )}
-            <h3 style={{ margin: "18px 0 8px" }}>Historial de garantías</h3>
+            <h3 className="m-0 mt-5 mb-2">Historial de garantías</h3>
             {!garantiasHistorial ? (
               <Loading />
             ) : garantiasHistorial.length === 0 ? (
@@ -668,7 +668,7 @@ export default function Proveedores() {
                         <td>{m.type === "BAJA" ? "—" : usd(m.amount)}</td>
                         <td>{usd(m.resulting_amount)}</td>
                         <td>{usd(m.resulting_consumed)}</td>
-                        <td className="muted" style={{ fontSize: 12 }} title={m.notes || undefined}>{m.notes || "—"}</td>
+                        <td className="muted text-xs" title={m.notes || undefined}>{m.notes || "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -679,9 +679,9 @@ export default function Proveedores() {
         )}
         {tab === "config" && sel && (
           <>
-            <h4 style={{ margin: "0 0 4px" }}>Auto-cierre por club <Ayuda>Cada vez que se guarda "Ingreso por ventas" en Resumen por club de uno de estos clubes, el cierre semanal de {sel.name} se aplica solo con ese % de rakeback.</Ayuda></h4>
+            <h4 className="m-0 mb-1">Auto-cierre por club <Ayuda>Cada vez que se guarda "Ingreso por ventas" en Resumen por club de uno de estos clubes, el cierre semanal de {sel.name} se aplica solo con ese % de rakeback.</Ayuda></h4>
             <AutoCierreClubesEditor proveedorId={sel.id} clubes={clubes} />
-            <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
+            <div className="flex gap-2 mt-5">
               <button className="btn secondary" onClick={() => setEditandoProveedor(sel)}>Editar nombre y notas</button>
             </div>
           </>
@@ -797,29 +797,29 @@ function ClubSaldoRow({ saldo }: { saldo: any }) {
   const monto = Number(saldo.amount);
   return (
     <div style={{ borderTop: "1px solid var(--border)" }}>
-      <div onClick={toggle} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 2px", cursor: "pointer" }}>
+      <div className="flex justify-between items-center py-2 px-05 cursor-pointer" onClick={toggle}>
         <div>
-          <div className="saldo-name" style={{ fontWeight: 600 }}>{saldo.club_name}</div>
+          <div className="saldo-name fw-semibold">{saldo.club_name}</div>
           <div className="saldo-sub">
             actualizado {dateShort(saldo.updated_at)}
             {saldo.memoria_rodeo !== null && saldo.memoria_rodeo !== undefined && (
               Number(saldo.memoria_rodeo) > 0.004
-                ? <span className="pill r" style={{ marginLeft: 8 }}>Memoria rodeo {usdCents(saldo.memoria_rodeo)}</span>
-                : <span className="pill g" style={{ marginLeft: 8 }}>Rodeo sin memoria</span>
+                ? <span className="pill r ml-2">Memoria rodeo {usdCents(saldo.memoria_rodeo)}</span>
+                : <span className="pill g ml-2">Rodeo sin memoria</span>
             )}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div className="flex items-center gap-2">
           <span className={`saldo-big ${monto > 0 ? "pos" : monto < 0 ? "neg" : "neutral"}`}>{monto < 0 ? "−" : ""}{usd(Math.abs(monto))}</span>
-          <span style={{ color: "var(--text-faint)", fontSize: 12 }}>{abierto ? "▴" : "▾"}</span>
+          <span className="text-xs" style={{ color: "var(--text-faint)" }}>{abierto ? "▴" : "▾"}</span>
         </div>
       </div>
       {abierto && (
-        <div style={{ background: "rgba(255,255,255,0.02)", padding: 6, overflowX: "auto" }}>
+        <div className="p-2" style={{ background: "rgba(255,255,255,0.02)", overflowX: "auto" }}>
           {!movimientos ? (
-            <div className="muted" style={{ fontSize: 12, padding: 8 }}>Cargando movimientos...</div>
+            <div className="muted text-xs p-2">Cargando movimientos...</div>
           ) : movimientos.length === 0 ? (
-            <div className="muted" style={{ fontSize: 12, padding: 8 }}>Sin movimientos registrados para este club.</div>
+            <div className="muted text-xs p-2">Sin movimientos registrados para este club.</div>
           ) : (
             <table>
               <thead>
@@ -854,11 +854,11 @@ function EstadoCierre({ status }: { status: string }) {
 }
 
 function LineasCierre({ lineas }: { lineas: any[] | null }) {
-  if (!lineas) return <div className="muted" style={{ fontSize: 12, padding: 8 }}>Cargando líneas...</div>;
-  if (lineas.length === 0) return <div className="muted" style={{ fontSize: 12, padding: 8 }}>Sin líneas registradas (cierre del formato anterior).</div>;
+  if (!lineas) return <div className="muted text-xs p-2">Cargando líneas...</div>;
+  if (lineas.length === 0) return <div className="muted text-xs p-2">Sin líneas registradas (cierre del formato anterior).</div>;
   return (
     <div style={{ overflowX: "auto" }}>
-      <table style={{ margin: "4px 0" }}>
+      <table className="my-1 mx-0">
         <thead>
           <tr>
             <th>Tipo</th><th>Club</th><th>Agente</th><th>Resultado</th><th>Rake</th><th>%</th>
@@ -937,7 +937,7 @@ function CierreRow(props: CierreProps) {
   const monto = Number(cierre.cierre);
   return (
     <>
-      <tr style={{ cursor: "pointer", ...(cierre.status === "REVERTIDO" ? { opacity: 0.55 } : {}) }} onClick={toggle}>
+      <tr className="cursor-pointer" style={{ ...(cierre.status === "REVERTIDO" ? { opacity: 0.55 } : {}) }} onClick={toggle}>
         <td>
           <div className="wm-who">
             <span className={`wm-av ${monto < -0.004 ? "n" : ""}`}>{String(dateShort(cierre.week_start)).slice(0, 2)}</span>
@@ -950,7 +950,7 @@ function CierreRow(props: CierreProps) {
         <td><EstadoCierre status={cierre.status} /></td>
         <td className="num"><span className={`saldo-big ${monto > 0 ? "pos" : monto < 0 ? "neg" : "neutral"}`}>{monto < 0 ? "−" : ""}{usd(Math.abs(monto))}</span></td>
         <td className="num money">{usd(cierre.saldo_nuevo)}</td>
-        <td style={{ width: 60, textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
+        <td className="text-right" style={{ width: 60 }} onClick={(e) => e.stopPropagation()}>
           <ActionsMenu items={itemsCierreProveedor(props)} />
         </td>
       </tr>
@@ -977,14 +977,14 @@ function CierreCard(props: CierreProps) {
           <div className={`saldo-big ${monto > 0 ? "pos" : monto < 0 ? "neg" : "neutral"}`}>{monto < 0 ? "−" : ""}{usd(Math.abs(monto))}</div>
         </div>
         <div className="saldo-card-mid">
-          <div className="saldo-sub" style={{ display: "flex", gap: 8, alignItems: "center" }}>{cierre.proveedor_name} <EstadoCierre status={cierre.status} /></div>
+          <div className="saldo-sub flex gap-2 items-center">{cierre.proveedor_name} <EstadoCierre status={cierre.status} /></div>
           <div onClick={(e) => e.stopPropagation()}><ActionsMenu items={itemsCierreProveedor(props)} /></div>
         </div>
         <div className="saldo-card-foot">
           <span>Saldo antes <b>{usd(cierre.saldo_anterior)}</b></span>
           <span>Saldo después <b>{usd(cierre.saldo_nuevo)}</b></span>
         </div>
-        {abierto && <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 8 }}><LineasCierre lineas={lineas} /></div>}
+        {abierto && <div className="mt-2" onClick={(e) => e.stopPropagation()}><LineasCierre lineas={lineas} /></div>}
       </div>
     </div>
   );
@@ -1041,8 +1041,8 @@ function NuevoProveedorForm({
           <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Descripción de la relación, referencia, etc." />
         </div>
         {proveedor && (
-          <label style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "6px 0 12px", fontSize: 13.5 }}>
-            <input type="checkbox" checked={rodeoAFavor} onChange={(e) => setRodeoAFavor(e.target.checked)} style={{ marginTop: 3 }} />
+          <label className="flex gap-2 m-0 mt-2 mb-3 text-md" style={{ alignItems: "flex-start" }}>
+            <input className="mt-1" type="checkbox" checked={rodeoAFavor} onChange={(e) => setRodeoAFavor(e.target.checked)} />
             <span>El rodeo es a favor nuestro <span className="muted">(en el cierre de club, el rodeo baja lo que le debemos al proveedor en vez de sumarle)</span></span>
           </label>
         )}
@@ -1051,7 +1051,7 @@ function NuevoProveedorForm({
       </form>
       {proveedor && <AutoCierreClubesEditor proveedorId={proveedor.id} clubes={clubes} />}
       {!proveedor && (
-        <div className="muted" style={{ fontSize: 12, marginTop: 10 }}>
+        <div className="muted text-xs mt-3">
           Después de crear el proveedor podés volver a "Editar" para configurar los clubes de auto-cierre.
         </div>
       )}
@@ -1107,18 +1107,18 @@ function AutoCierreClubesEditor({ proveedorId, clubes }: { proveedorId: string; 
   const clubesDisponibles = clubes.filter((c) => !(configs ?? []).some((cfg) => cfg.clubId === c.id));
 
   return (
-    <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--border, #333)" }}>
-      <label style={{ fontWeight: 600, fontSize: 13 }}>Clubes de auto-cierre</label>
-      <div className="muted" style={{ fontSize: 12, margin: "4px 0 10px" }}>
+    <div className="mt-4 pt-4" style={{ borderTop: "1px solid var(--border, #333)" }}>
+      <label className="fw-semibold text-sm">Clubes de auto-cierre</label>
+      <div className="muted text-xs m-0 mt-1 mb-3">
         Cada club de esta lista cierra solo (con el % fijo indicado) cada vez que se guarda el resumen semanal de ese
         club en "Resumen por club" -- sin tener que volver a esta pantalla.
       </div>
       {configs === null ? (
         <Loading />
       ) : configs.length === 0 ? (
-        <div className="muted" style={{ fontSize: 13, marginBottom: 10 }}>Sin clubes configurados -- este proveedor se cierra a mano.</div>
+        <div className="muted text-sm mb-3">Sin clubes configurados -- este proveedor se cierra a mano.</div>
       ) : (
-        <table style={{ marginBottom: 10 }}>
+        <table className="mb-3">
           <thead><tr><th>Club</th><th>% rakeback</th><th></th></tr></thead>
           <tbody>
             {configs.map((cfg) => (
@@ -1219,7 +1219,7 @@ function LineaClubEditor({
   const resumen = preview?.resumen ?? null;
 
   return (
-    <div className="panel" style={{ background: "rgba(255,255,255,0.02)", marginBottom: 10 }}>
+    <div className="panel mb-3" style={{ background: "rgba(255,255,255,0.02)" }}>
       <div className="form-grid">
         <div className="field">
           <label>Club</label>
@@ -1233,10 +1233,10 @@ function LineaClubEditor({
           <input value={linea.rakebackPct} onChange={(e) => onChange({ ...linea, rakebackPct: e.target.value })} type="number" step="0.01" />
         </div>
       </div>
-      {cargando && <div className="muted" style={{ fontSize: 12 }}>Calculando...</div>}
-      {error && <div className="error" style={{ fontSize: 12 }}>{error}</div>}
+      {cargando && <div className="muted text-xs">Calculando...</div>}
+      {error && <div className="error text-xs">{error}</div>}
       {preview && resumen && !error && (
-        <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+        <div className="muted text-xs mt-2">
           Resultado: {usd(resumen.resultadoTotal)} (de {resumen.agentesConCierre} agente{Number(resumen.agentesConCierre) === 1 ? "" : "s"}) · Rake:{" "}
           {usd(resumen.rakeTotal)} · Participación rake: {usd(preview.participacionRake)}
           {Number(preview.clubRebate) !== 0 && <> · Rebate del club: {usd(preview.clubRebate)}</>}
@@ -1245,13 +1245,13 @@ function LineaClubEditor({
         </div>
       )}
       {preview && resumen && !error && preview.rodeo && (Math.abs(Number(preview.rodeo.netoClub)) > 0.004 || Number(preview.rodeo.memoriaAnterior) > 0.004) && (
-        <div style={{ marginTop: 8, maxWidth: 360 }}>
-          <div className="muted" style={{ fontSize: 11.5, fontWeight: 650, marginBottom: 4 }}>RODEO CON MEMORIA DEL PROVEEDOR</div>
+        <div className="mt-2" style={{ maxWidth: 360 }}>
+          <div className="muted text-xs mb-1" style={{ fontWeight: 650 }}>RODEO CON MEMORIA DEL PROVEEDOR</div>
           <RodeoProveedorDesglose detalle={preview.rodeo} />
         </div>
       )}
       {!soloUna && (
-        <button type="button" className="btn secondary small" style={{ marginTop: 8 }} onClick={onRemove}>Quitar línea</button>
+        <button type="button" className="btn secondary small mt-2" onClick={onRemove}>Quitar línea</button>
       )}
     </div>
   );
@@ -1294,7 +1294,7 @@ function LineaAgenteEditor({
   }, [linea.tipo, linea.clubId, linea.agentId, weekStart]);
 
   return (
-    <div className="panel" style={{ background: "rgba(255,255,255,0.02)", marginBottom: 10 }}>
+    <div className="panel mb-3" style={{ background: "rgba(255,255,255,0.02)" }}>
       <div className="form-grid">
         <div className="field">
           <label>Club</label>
@@ -1311,14 +1311,14 @@ function LineaAgenteEditor({
           </select>
         </div>
       </div>
-      {cargando && <div className="muted" style={{ fontSize: 12 }}>Buscando el cierre del agente...</div>}
+      {cargando && <div className="muted text-xs">Buscando el cierre del agente...</div>}
       {noEncontrado && !cargando && linea.clubId && linea.agentId && (
-        <div className="error" style={{ fontSize: 12 }}>
+        <div className="error text-xs">
           Este agente no tiene un cierre aplicado en ese club para esa semana -- cargalo primero en "Cierres semanales".
         </div>
       )}
       {preview && (
-        <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+        <div className="muted text-xs mt-2">
           {preview.referencia ? (
             <>Referencia {preview.agent_name} en {preview.club_name}: resultado {usd(preview.ref_resultado)} + rake {usd(preview.ref_rake)} x {Math.round(preview.ref_pct * 100)}% = {usd(preview.ref_resultado + preview.ref_rake * preview.ref_pct)}, invertido como una linea de club: <b>{usd(preview.final_closing)}</b>.</>
           ) : (
@@ -1327,7 +1327,7 @@ function LineaAgenteEditor({
         </div>
       )}
       {!soloUna && (
-        <button type="button" className="btn secondary small" style={{ marginTop: 8 }} onClick={onRemove}>Quitar línea</button>
+        <button type="button" className="btn secondary small mt-2" onClick={onRemove}>Quitar línea</button>
       )}
     </div>
   );
@@ -1450,29 +1450,29 @@ function CierreForm({
     <>
     {revision && (
       <Modal title="Antes de aplicar el cierre" onClose={() => !loading && setRevision(null)}>
-        <p className="muted" style={{ margin: "0 0 12px", fontSize: 13.5 }}>
+        <p className="muted m-0 mb-3 text-md">
           {proveedores.find((p) => p.id === proveedorId)?.name ?? "Proveedor"} · semana del {dateShort(weekStart)}. ¿Querés agregar algo más? Podés sumar o restar ajustes manuales.
         </p>
-        <div style={{ background: "var(--panel-2)", borderRadius: 14, padding: "10px 14px", marginBottom: 14 }}>
+        <div className="py-3 px-4 mb-4" style={{ background: "var(--panel-2)", borderRadius: 14 }}>
           {revision.map((r, i) => (
-            <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13.5, padding: "3px 0" }}>
+            <div className="flex justify-between gap-3 text-md py-1 px-0" key={i}>
               <span className="muted">{r.label}</span><b>{usd(r.monto)}</b>
             </div>
           ))}
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, padding: "6px 0 2px", marginTop: 4, borderTop: "1px solid var(--border)" }}>
+          <div className="flex justify-between text-md p-0 pt-2 pb-05 mt-1" style={{ borderTop: "1px solid var(--border)" }}>
             <span className="muted">Cierre calculado</span><b>{usd(calculado)}</b>
           </div>
         </div>
-        <div className="saldo-sub" style={{ fontWeight: 800, letterSpacing: ".08em", fontSize: 11, margin: "0 0 8px" }}>AJUSTES MANUALES (OPCIONAL)</div>
+        <div className="saldo-sub text-2xs m-0 mb-2" style={{ fontWeight: 800, letterSpacing: ".08em" }}>AJUSTES MANUALES (OPCIONAL)</div>
         {ajustes.map((a) => (
-          <div key={a.key} style={{ display: "grid", gridTemplateColumns: `88px ${clubesDelCierre.length > 1 ? "110px " : ""}1fr 110px 28px`, gap: 8, alignItems: "center", marginBottom: 8 }}>
-            <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden" }}>
+          <div className="gap-2 items-center mb-2" key={a.key} style={{ display: "grid", gridTemplateColumns: `88px ${clubesDelCierre.length > 1 ? "110px " : ""}1fr 110px 28px` }}>
+            <div className="flex" style={{ border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden" }}>
               {(["+", "-"] as const).map((s) => (
-                <button
+                <button className="flex-1 py-2 px-0 text-lg cursor-pointer"
                   key={s}
                   type="button"
                   onClick={() => actualizarAjuste(a.key, { signo: s })}
-                  style={{ flex: 1, border: 0, padding: "8px 0", fontWeight: 800, fontSize: 15, cursor: "pointer", background: a.signo === s ? (s === "+" ? "#167a32" : "#c23744") : "transparent", color: a.signo === s ? "#fff" : "var(--text-dim)" }}
+                  style={{ border: 0, fontWeight: 800, background: a.signo === s ? (s === "+" ? "#167a32" : "#c23744") : "transparent", color: a.signo === s ? "#fff" : "var(--text-dim)" }}
                 >
                   {s === "-" ? "−" : "+"}
                 </button>
@@ -1489,21 +1489,21 @@ function CierreForm({
           </div>
         ))}
         <button type="button" className="btn secondary small" onClick={agregarAjuste}>+ Agregar {ajustes.length ? "otro " : "un "}ajuste</button>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--border)" }}>
+        <div className="flex justify-between mt-4 pt-4" style={{ alignItems: "flex-end", borderTop: "1px solid var(--border)" }}>
           <div>
-            <div className="saldo-sub" style={{ margin: 0, fontWeight: 800, letterSpacing: ".1em", fontSize: 11 }}>CIERRE FINAL</div>
+            <div className="saldo-sub m-0 text-2xs" style={{ fontWeight: 800, letterSpacing: ".1em" }}>CIERRE FINAL</div>
             {ajustesCargados.length > 0 && (
-              <div className="muted" style={{ fontSize: 12.5 }}>
+              <div className="muted text-sm">
                 {usd(calculado)}{ajustesCargados.map((a) => ` ${a.signo === "-" ? "−" : "+"} ${usd(Math.abs(Number(a.monto)))}`).join("")}
               </div>
             )}
           </div>
-          <div className={`saldo-big ${calculado + totalAjustes > 0 ? "pos" : calculado + totalAjustes < 0 ? "neg" : "neutral"}`} style={{ fontSize: 30 }}>
+          <div className={`saldo-big ${calculado + totalAjustes > 0 ? "pos" : calculado + totalAjustes < 0 ? "neg" : "neutral"} text-3xl`}>
             <Cifra texto={usd(calculado + totalAjustes)} />
           </div>
         </div>
-        {msg && !msg.ok && <div className="error" style={{ marginTop: 10 }}>{msg.text}</div>}
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
+        {msg && !msg.ok && <div className="error mt-3">{msg.text}</div>}
+        <div className="flex gap-3 mt-4 flex-wrap" style={{ justifyContent: "flex-end" }}>
           <button type="button" className="btn secondary" disabled={loading} onClick={() => setRevision(null)}>Volver</button>
           {ajustesCargados.length > 0 && <button type="button" className="btn secondary" disabled={loading} onClick={() => aplicar(false)}>Aplicar sin ajustes</button>}
           <button type="button" className="btn" disabled={loading} onClick={() => aplicar(true)}>{loading ? "Aplicando..." : "Aplicar cierre"}</button>
@@ -1525,7 +1525,7 @@ function CierreForm({
         </div>
       </div>
 
-      <div style={{ marginTop: 10, marginBottom: 6, fontWeight: 600, fontSize: 13 }}>Líneas del cierre</div>
+      <div className="mt-3 mb-2 fw-semibold text-sm">Líneas del cierre</div>
       {lineas.map((l, idx) => (
         <div key={l.key}>
           <div className="field" style={{ maxWidth: 260 }}>
@@ -1558,7 +1558,7 @@ function CierreForm({
           )}
         </div>
       ))}
-      <button type="button" className="btn secondary small" onClick={agregarLinea} style={{ marginBottom: 10 }}>
+      <button type="button" className="btn secondary small mb-3" onClick={agregarLinea}>
         + Agregar línea
       </button>
 
@@ -1732,7 +1732,7 @@ function PagoForm({ proveedores, clubes, saldos, proveedorInicial, onDone, onCan
 
       {proveedorId && (
         <>
-          <div className="saldo-sub" style={{ marginBottom: 12 }}>
+          <div className="saldo-sub mb-3">
             Tildá las líneas de cierre que se pagan o cobran; si no tildás ninguna, va como pago suelto contra un club.
           </div>
 
@@ -1845,7 +1845,7 @@ function PagoForm({ proveedores, clubes, saldos, proveedorInicial, onDone, onCan
             <div className="field">
               <label>% comisión (opcional)</label>
               <input value={comisionPct} onChange={(e) => setComisionPct(e.target.value)} inputMode="decimal" placeholder="Ej. 2" />
-              {comisionTotal > 0 && <div className="saldo-sub" style={{ marginTop: 4 }}>= <b>{fmtPc(comisionTotal)}</b></div>}
+              {comisionTotal > 0 && <div className="saldo-sub mt-1">= <b>{fmtPc(comisionTotal)}</b></div>}
             </div>
             <div className="field">
               <label>¿Quién paga la comisión?</label>
@@ -1891,7 +1891,7 @@ function PagoForm({ proveedores, clubes, saldos, proveedorInicial, onDone, onCan
       )}
 
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+      <div className="flex gap-2" style={{ justifyContent: "flex-end" }}>
         <button type="button" className="btn secondary" onClick={onCancel}>Cancelar</button>
         <button className="btn" disabled={loading || !valido}>
           {loading ? "Guardando..." : `${verbo}${valido ? " " + fmtPc(totalMostrado) : ""}${comisionTotal > 0 ? " · comisión " + fmtPc(comisionTotal) : ""}`}
@@ -1945,7 +1945,7 @@ function AjusteForm({ proveedores, clubes, proveedorInicial, onDone }: { proveed
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+      <div className="muted text-xs mb-3">
         Corrección suelta del saldo -- no mueve tesorería de verdad, ni queda atada a ningún cierre puntual. Para
         pagarle/cobrarle de verdad a un proveedor usá "Pago / cobro".
       </div>
@@ -2287,7 +2287,7 @@ function LiquidacionProveedorForm({
       </div>
 
       {proveedorId && cierresProveedor && cierresProveedor.length === 0 && (
-        <div className="muted" style={{ fontSize: 12 }}>Este proveedor todavía no tiene cierres semanales aplicados.</div>
+        <div className="muted text-xs">Este proveedor todavía no tiene cierres semanales aplicados.</div>
       )}
 
       {cierreId && !lineas && <div className="muted">Cargando líneas...</div>}
@@ -2295,7 +2295,7 @@ function LiquidacionProveedorForm({
       {lineas && lineas.length > 0 && (
         <div className="field">
           <label>Líneas a incluir en el reporte</label>
-          <div style={{ display: "flex", gap: 8, marginBottom: 4 }}>
+          <div className="flex gap-2 mb-1">
             <button
               type="button"
               className="btn secondary small"
@@ -2312,7 +2312,7 @@ function LiquidacionProveedorForm({
             </button>
           </div>
           {lineas.map((l) => (
-            <label key={l.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0", fontSize: 13 }}>
+            <label className="flex items-center gap-2 py-1 px-0 text-sm" key={l.id}>
               <input
                 type="checkbox"
                 checked={!!seleccion[l.id]}
@@ -2475,21 +2475,21 @@ function SolicitudRetiroProveedorRow({
 
   return (
     <tr className="fila-pendiente">
-      <td style={{ fontWeight: 600 }}>{solicitud.proveedor_name}</td>
+      <td className="fw-semibold">{solicitud.proveedor_name}</td>
       <td><span className="badge neutral">{usd(Number(solicitud.amount))}</span></td>
-      <td className="muted" style={{ fontSize: 12.5 }}>{solicitud.nota || "—"}</td>
+      <td className="muted text-sm">{solicitud.nota || "—"}</td>
       <td className="muted">{dateShort(solicitud.requested_at)}</td>
       <td style={{ minWidth: 360 }}>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-          <select value={clubId} onChange={(e) => setClubId(e.target.value)} style={{ fontSize: 12.5 }}>
+        <div className="flex gap-2 flex-wrap items-center">
+          <select className="text-sm" value={clubId} onChange={(e) => setClubId(e.target.value)}>
             <option value="">Club...</option>
             {clubes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <input
+          <input className="flex-1 text-sm"
             placeholder="Pegá el link de pago (tx) acá..."
             value={paymentLink}
             onChange={(e) => setPaymentLink(e.target.value)}
-            style={{ flex: 1, minWidth: 160, fontSize: 12.5 }}
+            style={{ minWidth: 160 }}
           />
           <button className="btn small" disabled={enviando} onClick={onEnviar}>
             {enviando ? "..." : "Marcar como enviado"}
@@ -2498,7 +2498,7 @@ function SolicitudRetiroProveedorRow({
             {rechazando ? "..." : "Rechazar"}
           </button>
         </div>
-        {msg && <div className={msg.ok ? "success" : "error"} style={{ fontSize: 12, marginTop: 4 }}>{msg.text}</div>}
+        {msg && <div className={`${msg.ok ? "success" : "error"} text-xs mt-1`}>{msg.text}</div>}
       </td>
     </tr>
   );
@@ -2508,7 +2508,7 @@ function SolicitudRetiroProveedorRow({
 function ComisionPago({ p }: { p: any }) {
   if (!(Number(p.comision_monto) > 0)) return null;
   return (
-    <span style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--amber)", marginTop: 3 }}>
+    <span className="d-block text-2xs fw-bold mt-1" style={{ color: "var(--amber)" }}>
       comisión {String(Number(p.comision_pct)).replace(".", ",")}% · {usdCents(Number(p.comision_monto))} ({p.comision_quien === "ELLOS" ? "nos la pagan" : "nosotros"}) · al saldo {usdCents(Number(p.amount) + (p.comision_quien === "ELLOS" ? -1 : 1) * Number(p.comision_monto))}
     </span>
   );

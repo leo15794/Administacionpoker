@@ -259,7 +259,7 @@ export default function ResumenAgentes() {
   return (
     <div>
       {/* Sección en desuso (22/10/2026, pedido de Leo): se sacó del menú y queda accesible solo por URL / desde las alertas. */}
-      <div className="warnbox" style={{ marginBottom: 18 }}>
+      <div className="warnbox mb-5">
         <b>Esta sección ya no se usa.</b> Los estados de cuenta y los PDF se hacen desde <b>Supervisores</b> y <b>Agentes</b>. Se deja acá como consulta del historial.
       </div>
       <div className="topbar">
@@ -270,7 +270,7 @@ export default function ResumenAgentes() {
         </div>
       </div>
 
-      <div className="tabs" style={{ display: "flex", gap: 6, margin: "14px 0" }}>
+      <div className="tabs flex gap-2 my-4 mx-0">
         <button type="button" className={`btn small ${vista === "armar" ? "" : "secondary"}`} onClick={() => setVista("armar")}>
           Armar resumen
         </button>
@@ -284,8 +284,8 @@ export default function ResumenAgentes() {
       {vista === "armar" && (
       <>
       {!armando && !preview && (
-        <div className="panel" style={{ marginTop: 16 }}>
-          <div style={{ display: "flex", gap: 10 }}>
+        <div className="panel mt-4">
+          <div className="flex gap-3">
             <button type="button" className="btn" onClick={() => setArmando(true)}>
               + Armar resumen
             </button>
@@ -295,13 +295,13 @@ export default function ResumenAgentes() {
           </div>
 
           {mostrarHistorial && (
-            <div style={{ marginTop: 18 }}>
-              <div style={{ display: "flex", gap: 10, alignItems: "flex-end", marginBottom: 12 }}>
-                <div className="field" style={{ margin: 0 }}>
+            <div className="mt-5">
+              <div className="flex gap-3 mb-3" style={{ alignItems: "flex-end" }}>
+                <div className="field m-0">
                   <label>Desde</label>
                   <input type="date" value={filtroDesde} onChange={(e) => setFiltroDesde(e.target.value)} />
                 </div>
-                <div className="field" style={{ margin: 0 }}>
+                <div className="field m-0">
                   <label>Hasta</label>
                   <input type="date" value={filtroHasta} onChange={(e) => setFiltroHasta(e.target.value)} />
                 </div>
@@ -317,7 +317,7 @@ export default function ResumenAgentes() {
                     Limpiar filtro
                   </button>
                 )}
-                <div className="muted" style={{ fontSize: 12 }}>
+                <div className="muted text-xs">
                   Filtra por cuándo se guardó la foto (no por la semana que describe) -- así no ves pruebas viejas.
                 </div>
               </div>
@@ -348,7 +348,7 @@ export default function ResumenAgentes() {
                         </td>
                         <td className="muted">{h.sistema === "PREPAGO" ? "Prepago" : "Win/Lose"}</td>
                         <td className="muted">{(h.agent_ids ?? []).length}</td>
-                        <td style={{ display: "flex", gap: 6 }}>
+                        <td className="flex gap-2">
                           <button type="button" className="btn small" disabled={viendoHistId === h.id} onClick={() => verHistorialItem(h.id)}>
                             {viendoHistId === h.id ? "Abriendo..." : "Ver"}
                           </button>
@@ -367,9 +367,9 @@ export default function ResumenAgentes() {
       )}
 
       {armando && !preview && (
-        <div className="panel" style={{ marginTop: 16 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-            <div className="field" style={{ margin: 0 }}>
+        <div className="panel mt-4">
+          <div className="flex justify-between mb-4" style={{ alignItems: "flex-start" }}>
+            <div className="field m-0">
               <label>Nombre del resumen {seleccionados.size > 1 && "(varios agentes combinados)"}</label>
               <input value={nombreGrupo} onChange={(e) => setNombreGrupo(e.target.value)} placeholder="Ej: Prodigio" style={{ width: 220 }} autoFocus />
             </div>
@@ -378,8 +378,8 @@ export default function ResumenAgentes() {
             </button>
           </div>
 
-          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 14 }}>
-            <label className="muted" style={{ fontSize: 12 }}>Grupo guardado</label>
+          <div className="flex gap-2 items-center flex-wrap mb-4">
+            <label className="muted text-xs">Grupo guardado</label>
             <select value={grupoSeleccionado} onChange={(e) => cargarGrupo(e.target.value)} style={{ maxWidth: 220 }}>
               <option value="">— Elegir agentes a mano —</option>
               {grupos.map((g) => (
@@ -427,7 +427,7 @@ export default function ResumenAgentes() {
             )}
           </div>
 
-          <div className="field" style={{ marginTop: 12 }}>
+          <div className="field mt-3">
             <label>Agentes ({seleccionados.size} elegido{seleccionados.size === 1 ? "" : "s"})</label>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar agente..." />
           </div>
@@ -437,7 +437,7 @@ export default function ResumenAgentes() {
           ) : (
             <>
               {filtrados.length > 0 && (
-                <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                <div className="flex gap-2 mt-2">
                   <button className="btn secondary small" onClick={() => setSeleccionados((s) => new Set([...s, ...filtrados.map((a: any) => a.id)]))}>
                     Seleccionar todos
                   </button>
@@ -446,9 +446,9 @@ export default function ResumenAgentes() {
                   </button>
                 </div>
               )}
-              <div style={{ maxHeight: 260, overflowY: "auto", marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>
+              <div className="mt-2 flex flex-col gap-1" style={{ maxHeight: 260, overflowY: "auto" }}>
                 {filtrados.map((a: any) => (
-                  <label key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+                  <label className="flex items-center gap-2 text-sm" key={a.id}>
                     <input type="checkbox" checked={seleccionados.has(a.id)} onChange={() => toggle(a.id)} />
                     {a.name}
                   </label>
@@ -458,9 +458,9 @@ export default function ResumenAgentes() {
             </>
           )}
 
-          {error && <div className="error" style={{ marginTop: 12 }}>{error}</div>}
+          {error && <div className="error mt-3">{error}</div>}
 
-          <button className="btn" style={{ marginTop: 14 }} disabled={cargandoPreview} onClick={verPreview}>
+          <button className="btn mt-4" disabled={cargandoPreview} onClick={verPreview}>
             {cargandoPreview ? "Armando preview..." : "Ver preview"}
           </button>
         </div>
@@ -639,15 +639,15 @@ function PreviewResumen({
   const ec = preview.estadoCuentaCombinado;
 
   return (
-    <div className="panel" style={{ marginTop: 16 }}>
-      <div className="topbar" style={{ marginBottom: 14 }}>
+    <div className="panel mt-4">
+      <div className="topbar mb-4">
         <div>
           <strong>{preview.nombreGrupo}</strong>
-          <span className="muted" style={{ marginLeft: 10, fontSize: 13 }}>
+          <span className="muted ml-3 text-sm">
             Cierre {dateShort(preview.weekStart)} - {dateShort(preview.weekEnd)} · {preview.sistema === "PREPAGO" ? "Prepago" : "Win/Lose"}
           </span>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="flex gap-2">
           <button type="button" className="btn secondary small" onClick={onVolver}>
             Volver a editar
           </button>
@@ -657,7 +657,7 @@ function PreviewResumen({
         </div>
       </div>
 
-      <h3 style={{ marginBottom: 8 }}>Resumen por club</h3>
+      <h3 className="mb-2">Resumen por club</h3>
       <table>
         <thead>
           <tr>
@@ -700,14 +700,14 @@ function PreviewResumen({
       </table>
 
       {notasAjuste.length > 0 && (
-        <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>
+        <div className="muted text-xs mt-2">
           {notasAjuste.map((c: any, i: number) => (
             <div key={i}>Ajuste {c.clubName} ({usd(c.ajusteManual)}): {c.ajusteManualNota}</div>
           ))}
         </div>
       )}
 
-      <h3 style={{ marginTop: 20, marginBottom: 8 }}>Estado de cuenta</h3>
+      <h3 className="mt-5 mb-2">Estado de cuenta</h3>
       <table style={{ maxWidth: 420 }}>
         <tbody>
           <tr><td>Saldo anterior</td><td className="num money">{usd(ec.saldoAnterior)}</td></tr>
@@ -726,7 +726,7 @@ function PreviewResumen({
           <tr><td>Situación</td><td>{ec.situacion}</td></tr>
         </tbody>
       </table>
-      <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>
+      <div className="muted text-2xs mt-2">
         Saldo anterior = cargas/descargas/adelantos de fichas antes de esta semana ({usd(ec.saldoFichasAntes)}) +
         pendientes de cierres anteriores todavía sin pagar del todo ({usd(ec.pendientesAnterioresTotal)}) +
         ajustes marcados como pendientes ({usd(ec.ajustesPendientesTotal ?? 0)}).
@@ -735,7 +735,7 @@ function PreviewResumen({
       {/* Desglose de "Saldo anterior" (30/09/2026, pedido de Leo: "necesito que me hagas un
           desglose de como se compone el saldo anterior y despues que se haga la suma") -- antes
           era un solo número sin forma de auditar de dónde salía. */}
-      <h4 style={{ marginTop: 16, marginBottom: 6 }}>Desglose del saldo anterior</h4>
+      <h4 className="mt-4 mb-2">Desglose del saldo anterior</h4>
       <table style={{ maxWidth: 620 }}>
         <tbody>
           <tr>
@@ -758,7 +758,7 @@ function PreviewResumen({
       </table>
       {ec.ajustesPendientesDetalle && ec.ajustesPendientesDetalle.length > 0 && (
         <>
-          <div className="muted" style={{ fontSize: 12, marginTop: 10, marginBottom: 4 }}>
+          <div className="muted text-xs mt-3 mb-1">
             Detalle de los ajustes marcados como pendientes que componen el {usd(ec.ajustesPendientesTotal ?? 0)} de arriba (si "Resta" es menor al "Monto original", ya hubo un pago parcial):
           </div>
           <table style={{ maxWidth: 680 }}>
@@ -795,7 +795,7 @@ function PreviewResumen({
           resto sigue arrastrando). "Quitar" lo saca del todo (ya resuelto, o fue un error). */}
       {ec.movimientosAjustables && ec.movimientosAjustables.length > 0 && (
         <>
-          <h4 style={{ marginTop: 16, marginBottom: 6 }}>Ajustes / cobros / pagos — marcar pendiente <Ayuda>Lo que pongas en "Pendiente" se arrastra en "Saldo anterior" semana a semana hasta que lo edites (pago parcial) o lo quites. Reversible en cualquier momento.</Ayuda></h4>
+          <h4 className="mt-4 mb-2">Ajustes / cobros / pagos — marcar pendiente <Ayuda>Lo que pongas en "Pendiente" se arrastra en "Saldo anterior" semana a semana hasta que lo edites (pago parcial) o lo quites. Reversible en cualquier momento.</Ayuda></h4>
           <table style={{ maxWidth: 820 }}>
             <thead>
               <tr>
@@ -834,9 +834,9 @@ function PreviewResumen({
                     {m.restante !== null && (
                       <button
                         type="button"
-                        className="btn secondary small"
+                        className="btn secondary small ml-2"
                         disabled={marcandoId === m.id}
-                        style={{ marginLeft: 6, color: "var(--red)" }}
+                        style={{ color: "var(--red)" }}
                         onClick={() => quitarRestante(m)}
                       >
                         Quitar
@@ -851,7 +851,7 @@ function PreviewResumen({
       )}
       {ec.pendientesAnterioresDetalle && ec.pendientesAnterioresDetalle.length > 0 && (
         <>
-          <div className="muted" style={{ fontSize: 12, marginTop: 10, marginBottom: 4 }}>
+          <div className="muted text-xs mt-3 mb-1">
             Detalle de los pendientes de cierres anteriores que componen el {usd(ec.pendientesAnterioresTotal)} de arriba:
           </div>
           <table style={{ maxWidth: 620 }}>
@@ -887,9 +887,9 @@ function PreviewResumen({
             .filter((club: any) => club.jugadores.length > 0)
             .map((club: any) =>
               club.jugadores.map((j: any, i: number) => (
-                <div key={`${club.clubId}-${i}`} style={{ marginTop: 20 }}>
-                  <h3 style={{ marginBottom: 4 }}>Jugador / cuenta: {j.playerName}</h3>
-                  <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+                <div className="mt-5" key={`${club.clubId}-${i}`}>
+                  <h3 className="mb-1">Jugador / cuenta: {j.playerName}</h3>
+                  <div className="muted text-xs mb-2">
                     Club: {club.clubName}
                     {j.subagenteName && <> · Subagente: {j.subagenteName}</>}
                   </div>
@@ -915,7 +915,7 @@ function PreviewResumen({
                       </tr>
                     </tbody>
                   </table>
-                  <table style={{ maxWidth: 460, marginTop: 8 }}>
+                  <table className="mt-2" style={{ maxWidth: 460 }}>
                     <tbody>
                       <tr><td>Resultado de juego</td><td className="num money">{usd(j.resultado)}</td></tr>
                       <tr><td>Rebate = (resultado + rake) × {pct(j.rebatePct)}</td><td className="num money">{usd(j.rebate)}</td></tr>
@@ -924,7 +924,7 @@ function PreviewResumen({
                       <tr><td><strong>Cierre semanal = resultado + rakeback neto</strong></td><td className="num"><strong>{usd(j.cierre)}</strong></td></tr>
                     </tbody>
                   </table>
-                  <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+                  <div className="muted text-2xs mt-1">
                     Cierre individual del período; no incluye saldo anterior ni pagos posteriores.
                   </div>
                 </div>
@@ -933,7 +933,7 @@ function PreviewResumen({
 
           {r.subagentes.length > 0 && (
             <div>
-              <h3 style={{ marginTop: 20, marginBottom: 8 }}>Liquidación de subagentes · {r.agentName}</h3>
+              <h3 className="mt-5 mb-2">Liquidación de subagentes · {r.agentName}</h3>
               <table>
                 <thead>
                   <tr>
@@ -968,7 +968,7 @@ function PreviewResumen({
                   ))}
                 </tbody>
               </table>
-              <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>
+              <div className="muted text-2xs mt-2">
                 {r.subagentes.map((s: any, i: number) => (
                   <div key={i}>{s.subagenteName}: {s.jugadores.join(" + ")}.</div>
                 ))}
@@ -978,9 +978,9 @@ function PreviewResumen({
         </div>
       ))}
 
-      {error && <div className="error" style={{ marginTop: 14 }}>{error}</div>}
+      {error && <div className="error mt-4">{error}</div>}
 
-      <button className="btn" style={{ marginTop: 20 }} disabled={generando} onClick={onDescargar}>
+      <button className="btn mt-5" disabled={generando} onClick={onDescargar}>
         {generando ? "Generando..." : "Descargar PDF"}
       </button>
     </div>
@@ -1338,15 +1338,15 @@ function SaldosActuales() {
   );
 
   return (
-    <div className="panel" style={{ marginTop: 16 }}>
-      <div className="muted" style={{ marginBottom: 12 }}>
+    <div className="panel mt-4">
+      <div className="muted mb-3">
         Foto de HOY de todos los agentes activos -- no afecta nada del sistema. "Saldo real" descuenta del saldo
         neto total (fichas + resultado de mesas para Prepago) los adelantos de rakeback todavía pendientes de
         cobrar. Esta resta es solo acá, en esta pantalla -- en el resto del sistema "Saldo neto total" y
         "Adelantos pendientes" se siguen mostrando por separado, sin netear.
       </div>
 
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
+      <div className="flex gap-3 flex-wrap items-center mb-3">
         <input
           placeholder="Buscar agente..."
           value={query}
@@ -1361,7 +1361,7 @@ function SaldosActuales() {
             </option>
           ))}
         </select>
-        <div style={{ display: "flex", gap: 6 }}>
+        <div className="flex gap-2">
           <button className={`chip${sistemaFiltro === "TODOS" ? " chip-active" : ""}`} onClick={() => setSistemaFiltro("TODOS")}>
             Todos
           </button>
@@ -1372,12 +1372,12 @@ function SaldosActuales() {
             Win/Lose
           </button>
         </div>
-        <label className="muted" style={{ fontSize: 13, display: "flex", alignItems: "center", gap: 4 }}>
+        <label className="muted text-sm flex items-center gap-1">
           <input type="checkbox" checked={mostrarEnCero} onChange={(e) => setMostrarEnCero(e.target.checked)} />
           Mostrar en cero
         </label>
-        <div className="field" style={{ margin: 0 }}>
-          <label className="muted" style={{ fontSize: 11, display: "block" }}>Reconstruir a la fecha</label>
+        <div className="field m-0">
+          <label className="muted text-2xs d-block">Reconstruir a la fecha</label>
           <input type="date" value={fecha} onChange={(e) => onFechaChange(e.target.value)} />
         </div>
         {fecha && (
@@ -1388,19 +1388,19 @@ function SaldosActuales() {
         <button type="button" className="btn secondary small" onClick={() => cargar(fecha)} disabled={cargando}>
           {cargando ? "Actualizando..." : "Actualizar"}
         </button>
-        <div className="muted" style={{ fontSize: 12, marginLeft: "auto" }}>
+        <div className="muted text-xs" style={{ marginLeft: "auto" }}>
           {filtrados.length} agente{filtrados.length === 1 ? "" : "s"}
         </div>
       </div>
 
       {fecha && (
-        <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+        <div className="muted text-xs mb-3">
           Mostrando el saldo reconstruido tal como estaba el {dateShort(fecha)} -- no el de hoy.
         </div>
       )}
 
       {grupoElegido && grupoAgentesEncontrados < grupoElegido.agentIds.length && (
-        <div className="error" style={{ fontSize: 12, marginBottom: 10 }}>
+        <div className="error text-xs mb-3">
           {grupoAgentesEncontrados} de {grupoElegido.agentIds.length} agentes de este grupo están activos -- el
           total de abajo no incluye a los demás.
         </div>
@@ -1448,7 +1448,7 @@ function SaldosActuales() {
           </tbody>
           {filtrados.length > 0 && (
             <tfoot>
-              <tr style={{ fontWeight: 600 }}>
+              <tr className="fw-semibold">
                 <td colSpan={2}>Total ({filtrados.length})</td>
                 <td className={totales.saldoNetoTotal >= 0 ? "money pos" : "money neg"}>{usd(totales.saldoNetoTotal)}</td>
                 <td className="money neg">{usd(totales.adelantosPendientes)}</td>
@@ -1472,7 +1472,7 @@ function FilaAgenteSaldo({ agente, expandido, onToggle }: { agente: any; expandi
         <td>
           {agente.agentName}
           {agente.supervisor ? (
-            <span className="muted" style={{ fontSize: 11 }}>
+            <span className="muted text-2xs">
               {" "}
               · sup: {agente.supervisor}
             </span>
@@ -1485,23 +1485,23 @@ function FilaAgenteSaldo({ agente, expandido, onToggle }: { agente: any; expandi
         <td className={agente.adelantosPendientes !== 0 ? "money neg" : "muted"}>
           {agente.adelantosPendientes !== 0 ? usd(agente.adelantosPendientes) : "—"}
         </td>
-        <td className={agente.saldoReal >= 0 ? "money pos" : "money neg"} style={{ fontWeight: 600 }}>
+        <td className={`${agente.saldoReal >= 0 ? "money pos" : "money neg"} fw-semibold`}>
           {usd(agente.saldoReal)}
         </td>
-        <td className="muted" style={{ fontSize: 12 }}>
+        <td className="muted text-xs">
           {expandido ? "▲ ocultar" : "▼ detalle"}
         </td>
       </tr>
       {expandido && (
         <tr>
-          <td colSpan={6} style={{ background: "rgba(127,127,127,0.07)", padding: "10px 16px" }}>
-            <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+          <td className="py-3 px-4" colSpan={6} style={{ background: "rgba(127,127,127,0.07)" }}>
+            <div className="flex gap-6 flex-wrap">
               <div style={{ minWidth: 240 }}>
-                <div className="muted" style={{ fontWeight: 600, marginBottom: 6 }}>
+                <div className="muted fw-semibold mb-2">
                   Saldo por club
                 </div>
                 {agente.saldoPorClub.length === 0 ? (
-                  <div className="muted" style={{ fontSize: 12 }}>
+                  <div className="muted text-xs">
                     Sin saldo cargado.
                   </div>
                 ) : (
@@ -1524,11 +1524,11 @@ function FilaAgenteSaldo({ agente, expandido, onToggle }: { agente: any; expandi
                 )}
               </div>
               <div style={{ minWidth: 340 }}>
-                <div className="muted" style={{ fontWeight: 600, marginBottom: 6 }}>
+                <div className="muted fw-semibold mb-2">
                   Adelantos pendientes
                 </div>
                 {agente.adelantos.length === 0 ? (
-                  <div className="muted" style={{ fontSize: 12 }}>
+                  <div className="muted text-xs">
                     Sin adelantos pendientes.
                   </div>
                 ) : (
