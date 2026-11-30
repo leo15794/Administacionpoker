@@ -72,7 +72,7 @@ export default function Movimientos() {
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 14 }}>
+      <div className="topbar mb-4">
         <div>
           <h2>Cargar movimiento <Ayuda>Cada movimiento se aplica al instante y actualiza los saldos en el momento.</Ayuda></h2>
         </div>
@@ -88,8 +88,8 @@ export default function Movimientos() {
       {pestana === "cargar" && (
         <>
           <CargarMovimiento agentes={agentes} clubes={clubes} onRegistrado={() => setRefreshKey((k) => k + 1)} />
-          <div className="panel" style={{ marginTop: 20 }}>
-            <h3 style={{ marginTop: 0 }}>Últimos movimientos</h3>
+          <div className="panel mt-5">
+            <h3 className="mt-0">Últimos movimientos</h3>
             <MovimientosHistorial key={`ult-${refreshKey}`} conFiltroCierres />
           </div>
         </>
@@ -97,8 +97,8 @@ export default function Movimientos() {
 
       {pestana === "historial" && (
         <div className="panel">
-          <h3 style={{ marginTop: 0 }}>Historial de movimientos cargados <Ayuda>Últimos movimientos registrados en el sistema (los más recientes primero), para verificar rápido lo que se fue cargando.</Ayuda></h3>
-          <div className="form-grid" style={{ marginBottom: 10 }}>
+          <h3 className="mt-0">Historial de movimientos cargados <Ayuda>Últimos movimientos registrados en el sistema (los más recientes primero), para verificar rápido lo que se fue cargando.</Ayuda></h3>
+          <div className="form-grid mb-3">
             <div className="field">
               <label>Agente</label>
               <select value={filtroAgentId} onChange={(e) => setFiltroAgentId(e.target.value)}>
@@ -129,7 +129,7 @@ export default function Movimientos() {
               <input value={filtroHasta} onChange={(e) => setFiltroHasta(e.target.value)} type="date" />
             </div>
           </div>
-          <div className="chips-row" style={{ marginBottom: 14 }}>
+          <div className="chips-row mb-4">
             <button type="button" className={`chipx${rangoActivo(1) ? " on" : ""}`} onClick={() => rangoRapido(1)}>Hoy</button>
             <button type="button" className={`chipx${rangoActivo(7) ? " on" : ""}`} onClick={() => rangoRapido(7)}>Últimos 7 días</button>
             <button type="button" className={`chipx${rangoActivo(30) ? " on" : ""}`} onClick={() => rangoRapido(30)}>Últimos 30 días</button>

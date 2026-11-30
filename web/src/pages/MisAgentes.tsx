@@ -40,7 +40,7 @@ export default function MisAgentes() {
 
   return (
     <div>
-      <div className="topbar" style={{ marginBottom: 14 }}>
+      <div className="topbar mb-4">
         <div>
           <h2>Mis agentes</h2>
           <div className="muted">
@@ -89,7 +89,7 @@ export default function MisAgentes() {
           {agente && (
             <div className="panel ma-det" key={agente.id}>
               <div className="ma-eyebrow">AGENTE A CARGO</div>
-              <h3 style={{ margin: "2px 0 2px", fontSize: 22 }}>{agente.name}</h3>
+              <h3 className="my-05 mx-0 text-2xl">{agente.name}</h3>
               <div className="muted">{agente.clubes.length ? `Opera en ${agente.clubes.map((c: any) => c.club_name).join(", ")}` : "Todavía no opera en ningún club"}</div>
 
               <UsuarioAgente agente={agente} onCambio={cargar} />
@@ -115,8 +115,8 @@ export default function MisAgentes() {
                   {agente.clubes.filter((c: any) => c.ultima_semana).map((c: any) => {
                     const u = c.ultima_semana;
                     return (
-                      <div key={c.club_id} style={{ marginBottom: 10 }}>
-                        <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
+                      <div className="mb-3" key={c.club_id}>
+                        <div className="muted text-xs mb-2">
                           {dateShort(u.week_start).slice(0, 5)} al {dateShort(u.week_end).slice(0, 5)} · {c.club_name}
                         </div>
                         {u.sin_acuerdo ? (
@@ -174,7 +174,7 @@ function UsuarioAgente({ agente, onCambio }: { agente: any; onCambio: () => void
       {u ? (
         <div className="ma-urow">
           <span>Entra con <b>{u.email}</b></span>
-          <span style={{ flex: 1 }} />
+          <span className="flex-1" />
           <input type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nueva contraseña" style={{ width: 180 }} />
           <button className="btn secondary small" disabled={loading || password.length < 6} onClick={() => ejecutar(() => api.cambiarUsuarioMiAgente(agente.id, { password }), "Contraseña cambiada.")}>
             Cambiar contraseña
@@ -200,10 +200,10 @@ function UsuarioAgente({ agente, onCambio }: { agente: any; onCambio: () => void
           </button>
         </div>
       )}
-      <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>
+      <div className="muted text-xs mt-2">
         La contraseña que pongas es temporal: la primera vez que entre (o después de que se la cambies) va a tener que elegir una propia.
       </div>
-      {msg && <div className={msg.ok ? "success" : "error"} style={{ marginTop: 10 }}>{msg.text}</div>}
+      {msg && <div className={`${msg.ok ? "success" : "error"} mt-3`}>{msg.text}</div>}
     </div>
   );
 }
@@ -235,7 +235,7 @@ function AcuerdoClub({ agentId, club, onCambio }: { agentId: string; club: any; 
 
   return (
     <div className="ma-pt">
-      <b>{club.club_name}{!a && <span className="pill a" style={{ marginLeft: 6 }}>sin %</span>}</b>
+      <b>{club.club_name}{!a && <span className="pill a ml-2">sin %</span>}</b>
       <span className="ma-seg">
         <button type="button" className={system === "WIN_LOSE" ? "on" : ""} onClick={() => setSystem("WIN_LOSE")}>Win/Lose</button>
         <button type="button" className={system === "PREPAGO" ? "on" : ""} onClick={() => setSystem("PREPAGO")}>Prepago</button>
@@ -246,9 +246,9 @@ function AcuerdoClub({ agentId, club, onCambio }: { agentId: string; club: any; 
         {cambio ? (
           <button className="btn small" disabled={loading || !valido} onClick={guardar}>{loading ? "..." : "Guardar"}</button>
         ) : (
-          <span className={msg && !msg.ok ? "neg" : "pos"} style={{ fontSize: 12, fontWeight: 700 }}>{msg?.text ?? "✓ Guardado"}</span>
+          <span className={`${msg && !msg.ok ? "neg" : "pos"} text-xs fw-bold`}>{msg?.text ?? "✓ Guardado"}</span>
         )}
-        {msg && !msg.ok && <div className="neg" style={{ fontSize: 11, marginTop: 4 }}>{msg.text}</div>}
+        {msg && !msg.ok && <div className="neg text-2xs mt-1">{msg.text}</div>}
       </span>
     </div>
   );
