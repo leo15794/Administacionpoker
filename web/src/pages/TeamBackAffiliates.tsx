@@ -23,6 +23,7 @@ import { clearBadge } from "../badge";
 import Cifra from "../components/Cifra";
 import { usePaginado, WmPaginacion, WmTabs, WmSaldoCard, WmConteos, type WmTab } from "../components/ListaWm";
 import LoginSwitch from "../components/LoginSwitch";
+import LoginPantalla, { CampoClave } from "../components/LoginPantalla";
 import { DockOverlay, useMenuFijo, useMenuPos } from "../components/MenuDock";
 import { iconosPoker } from "../components/IconosPoker";
 import { getInstallPromptEvent, onInstallPromptChange, isStandaloneDisplay, isIos } from "../installPrompt";
@@ -172,62 +173,27 @@ function TbLogin({ onLoggedIn }: { onLoggedIn: (s: TbSession) => void }) {
     }
   }
 
-  // (08/10/2026, pedido de Leo: "pasar la estetica que hicimos en poker administracion a
-  // teamback afiliates") -- esta pantalla usaba .login-box/.login-mark, clases viejas que ya
-  // no tienen ninguna regla en index.css desde el rediseño del login principal (quedó
-  // literalmente sin estilo, por eso se veía como texto suelto). Se reemplaza por la MISMA
-  // estructura que Login.tsx (login-hero-card, cartas cayendo, palos, reveal) -- ningún CSS
-  // nuevo, reusa el que ya existe. Lo único propio de esta sección: usuario (no mail) y el ojo
-  // para mostrar/ocultar contraseña (CampoContrasena).
-  // FIX (08/10/2026, pedido de Leo): sacó el texto "Login propio de esta sección..." y
-  // "sección aparte" del copy -- quedaba redundante/cargado visualmente. El título "TeamBack
-  // Affiliates" queda en blanco puro acá (no en Login.tsx -- eso no se tocó).
+  // Rediseño 01/12/2026 (pedido de Leo): mismo login que Poker Gestión (LoginPantalla), con su marca y su frase.
   return (
-    <div className="login-shell">
-      <div className="login-hero-card">
-        <div className="login-visual">
-          <div className="login-particle login-particle--1" />
-          <div className="login-particle login-particle--2" />
-          <div className="login-particle login-particle--3" />
-          <div className="login-particle login-particle--4" />
-          <div className="login-particle login-particle--5" />
-          <div className="login-suit login-suit--1">♠</div>
-          <div className="login-suit login-suit--2">♦</div>
-          <div className="login-suit login-suit--3">♥</div>
-          <div className="login-suit login-suit--4">♣</div>
-          <div className="login-cards">
-            <div className="login-card login-card--1">♠</div>
-            <div className="login-card login-card--2">♥</div>
-          </div>
-          <h1 className="login-reveal" style={{ animationDelay: ".45s", color: "#fff" }}>TeamBack Affiliates</h1>
-          <p className="login-reveal" style={{ animationDelay: ".65s" }}>Programa de rakeback y referidos.</p>
-          <div className="login-dots login-reveal" style={{ animationDelay: ".75s" }}>
-            <span />
-            <span />
-            <span />
-          </div>
+    <LoginPantalla marca="TeamBack Affiliates" frase="Rakeback y referidos, claros." detalle="Tu programa de afiliados al día.">
+      <LoginSwitch actual="teamback" />
+      <h2>Ingresar</h2>
+      <div className="sub">Entrá con el usuario que te asignaron.</div>
+      <form onSubmit={onSubmit}>
+        <div className="field lg-field">
+          <label htmlFor="tb-user">Usuario</label>
+          <input id="tb-user" type="text" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus autoComplete="username" />
         </div>
-        <div className="login-form-panel">
-          <LoginSwitch actual="teamback" />
-          <h2 className="login-reveal" style={{ animationDelay: ".2s" }}>Ingresar</h2>
-          <form onSubmit={onSubmit}>
-            <div className="field login-reveal" style={{ animationDelay: ".36s" }}>
-              <label>Usuario</label>
-              <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus autoComplete="username" />
-            </div>
-            <div className="field login-reveal" style={{ animationDelay: ".44s" }}>
-              <label>Contraseña</label>
-              <CampoContrasena value={password} onChange={(e) => setPassword(e.target.value)} />
-            </div>
-            {error && <div className="error login-reveal" style={{ animationDelay: "0s" }}>{error}</div>}
-            <button className="btn login-reveal" style={{ width: "100%", animationDelay: ".52s" }} disabled={loading}>
-              {loading ? "Entrando..." : "Entrar"}
-            </button>
-          </form>
-          <div className="footnote login-reveal" style={{ animationDelay: ".6s" }}>Acceso exclusivo — TeamBack Affiliates</div>
+        <div className="field lg-field">
+          <label htmlFor="tb-pass">Contraseña</label>
+          <CampoClave id="tb-pass" value={password} onChange={setPassword} />
         </div>
-      </div>
-    </div>
+        {error && <div className="error">{error}</div>}
+        <button className="lg-btn" disabled={loading}>
+          {loading ? "Entrando..." : "Entrar"}
+        </button>
+      </form>
+    </LoginPantalla>
   );
 }
 
