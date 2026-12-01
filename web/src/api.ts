@@ -408,7 +408,10 @@ export const api = {
       importPlatform?: string | null;
     }
   ) => request(`/catalog/clubs/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
-  crearAgente: (data: { name: string; defaultSystem: "PREPAGO" | "WIN_LOSE"; supervisor?: string; accountType?: AccountType }) =>
+  // Super agencias (01/12/2026): catálogo solo informativo, ver components/SelectorSuperAgencia.tsx.
+  superAgencias: () => request("/catalog/super-agencias"),
+  crearSuperAgencia: (name: string) => request("/catalog/super-agencias", { method: "POST", body: JSON.stringify({ name }) }),
+  crearAgente: (data: { name: string; defaultSystem: "PREPAGO" | "WIN_LOSE"; supervisor?: string; accountType?: AccountType; superAgenciaId?: string }) =>
     request("/catalog/agents", { method: "POST", body: JSON.stringify(data) }),
   editarAgente: (
     id: string,
@@ -429,6 +432,7 @@ export const api = {
       // Cuentas consolidadas para supervisores (30/09/2026) — ver src/db/schema.sql.
       usaCuentaConsolidada?: boolean;
       soloReferencia?: boolean;
+      superAgenciaId?: string | null;
       modeloCuenta?: "PREPAGO" | "WIN_LOSE" | null;
       exigirAgenteEnMovimientos?: boolean;
       consolidarCierres?: boolean;
