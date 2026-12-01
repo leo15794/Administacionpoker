@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { asegurarSchemaSuperAgencias } from "../repo/superAgencias.js";
 import { z } from "zod";
 import { pool } from "../db/pool.js";
 import { listAllBalances, listSaldoFinancieroPorAgenteClub, getSaldoHistorico } from "../repo/ledger.js";
@@ -344,6 +345,7 @@ dashboardRouter.get("/cierres", requireAuth, requireAdmin, async (req, res) => {
 // verlo, reactivarlo o borrarlo de verdad si era un duplicado de prueba.
 dashboardRouter.get("/agentes", requireAuth, requireAdmin, async (req, res) => {
   const includeInactive = req.query.includeInactive === "true";
+  await asegurarSchemaSuperAgencias();
   // saldo_total (30/09/2026, bug encontrado por Leo: este número no coincidía con la columna
   // "Fichas" de Resumen -> Saldos por agente y club, ej. E Carlos yba mostraba US$ 1.309,82 acá
   // pero US$ 0,05 en Resumen) -- este SUM(b.amount) crudo solo cuenta lo que movieron cargas/
@@ -354,10 +356,11 @@ dashboardRouter.get("/agentes", requireAuth, requireAdmin, async (req, res) => {
   // uno "parecido". Para WIN_LOSE no cambia nada (el join de mesas da 0, weekly_closings.system
   // nunca es 'PREPAGO' para esos cierres).
   const r = await pool.query(
-    `SELECT a.*, COALESCE(bal.saldo_balance,0) + COALESCE(mesas.total_mesas,0) as saldo_total,
+    `SELECT a.*, sa.name as super_agencia, COALESCE(bal.saldo_balance,0) + COALESCE(mesas.total_mesas,0) as saldo_total,
             (SELECT amount FROM guarantees g WHERE g.agent_id = a.id AND g.active = true ORDER BY g.updated_at DESC LIMIT 1) as garantia_monto,
             (SELECT consumed FROM guarantees g WHERE g.agent_id = a.id AND g.active = true ORDER BY g.updated_at DESC LIMIT 1) as garantia_consumida
      FROM agents a
+     LEFT JOIN super_agencias sa ON sa.id = a.super_agencia_id
      LEFT JOIN (SELECT agent_id, SUM(amount) as saldo_balance FROM balances GROUP BY agent_id) bal ON bal.agent_id = a.id
      LEFT JOIN (
        SELECT agent_id, SUM(result) as total_mesas FROM weekly_closings

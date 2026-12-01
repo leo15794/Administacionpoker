@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { listSuperAgencias, crearSuperAgencia } from "../repo/superAgencias.js";
 import { z } from "zod";
 import { requireAuth, requireAdmin, type AuthedRequest } from "../lib/auth.js";
 import {
@@ -79,13 +80,28 @@ const agentSchema = z.object({
   defaultSystem: z.enum(["PREPAGO", "WIN_LOSE"]),
   supervisor: z.string().optional(),
   accountType: z.enum(ACCOUNT_TYPES).optional(),
+  superAgenciaId: z.string().nullable().optional(),
 });
 catalogRouter.post("/agents", requireAuth, requireAdmin, async (req, res) => {
   const parsed = agentSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
   try {
-    const agent = await upsertAgent(parsed.data.name, parsed.data.defaultSystem, parsed.data.supervisor ?? null, parsed.data.accountType);
+    const agent = await upsertAgent(parsed.data.name, parsed.data.defaultSystem, parsed.data.supervisor ?? null, parsed.data.accountType, parsed.data.superAgenciaId || undefined);
     res.status(201).json(agent);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Super agencias (01/12/2026): catálogo solo informativo para el selector de Administración.
+catalogRouter.get("/super-agencias", requireAuth, requireAdmin, async (_req, res) => {
+  res.json(await listSuperAgencias());
+});
+catalogRouter.post("/super-agencias", requireAuth, requireAdmin, async (req, res) => {
+  const parsed = z.object({ name: z.string().trim().min(1).max(80) }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Escribí el nombre de la super agencia." });
+  try {
+    res.status(201).json(await crearSuperAgencia(parsed.data.name));
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }
@@ -1120,6 +1136,8 @@ const agentEditSchema = z.object({
   consolidarCierres: z.boolean().optional(),
   // Agente solo de referencia (21/10/2026, caso F coco): su cierre no suma ni resta saldo -- ver src/db/schema.sql.
   soloReferencia: z.boolean().optional(),
+  // Super agencia (01/12/2026): solo informativa; null la saca.
+  superAgenciaId: z.string().nullable().optional(),
 });
 catalogRouter.patch("/agents/:id", requireAuth, requireAdmin, async (req, res) => {
   const parsed = agentEditSchema.safeParse(req.body);
@@ -1145,6 +1163,7 @@ catalogRouter.patch("/agents/:id", requireAuth, requireAdmin, async (req, res) =
       exigirAgenteEnMovimientos: parsed.data.exigirAgenteEnMovimientos,
       consolidarCierres: parsed.data.consolidarCierres,
       soloReferencia: parsed.data.soloReferencia,
+      superAgenciaId: parsed.data.superAgenciaId,
     });
     if (!agent) return res.status(404).json({ error: "Agente no encontrado" });
     res.json(agent);
