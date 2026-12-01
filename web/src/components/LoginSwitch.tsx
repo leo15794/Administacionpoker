@@ -6,7 +6,7 @@ export default function LoginSwitch({ actual }: { actual: "poker" | "teamback" }
   return (
     <div className="login-switch login-reveal" style={{ animationDelay: ".1s" }} role="tablist" aria-label="Elegí dónde entrar">
       <Link to="/login" role="tab" aria-selected={actual === "poker"} className={actual === "poker" ? "on" : ""}>
-        <span className="ls-mark">P</span> Poker Administración
+        <span className="ls-mark">P</span> Poker Gestión
       </Link>
       <Link to="/teamback" role="tab" aria-selected={actual === "teamback"} className={actual === "teamback" ? "on" : ""}>
         <span className="ls-mark ls-tb">T</span> TeamBack Affiliates
