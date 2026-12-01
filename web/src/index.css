@@ -1498,11 +1498,49 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .lg-back { --lg-back: #1b2f52; transform: rotateY(180deg); border: 5px solid #f7f4ec; box-sizing: border-box;
   background: repeating-linear-gradient(45deg, rgba(198, 166, 107, .55) 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, rgba(198, 166, 107, .55) 0 2px, transparent 2px 9px), var(--lg-back); }
 :root[data-theme="light"] .lg-back { --lg-back: #7a1f24; }
-.lg-cap { position: absolute; left: 48px; right: 48px; bottom: 44px; color: #fff; animation: lg-cap .5s ease-out 1.6s both; }
+.lg-cap { position: absolute; left: 48px; right: 48px; bottom: 44px; color: #fff; animation: lg-cap .5s ease-out 3.8s both; }
 @keyframes lg-cap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .lg-cap b { display: block; font-size: var(--fs-2xl); font-weight: 700; margin-bottom: var(--sp-2); }
 .lg-cap span { font-size: var(--fs-md); color: rgba(255, 255, 255, .75); }
 @media (prefers-reduced-motion: reduce) { .lg-slot, .lg-flip, .lg-cap { animation: none; } }
+
+/* Mano animada del paño (01/12/2026): ver ManoPoker en components/LoginPantalla.tsx */
+.mp { position: absolute; left: 50%; top: 44%; width: 0; height: 0; perspective: 900px; }
+.mp-asiento { position: absolute; left: calc(var(--x) - 46px); top: calc(var(--y) - 46px); width: 92px; height: 92px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 0, 0, .28), transparent 70%); }
+.mp-mazo { position: absolute; left: -25px; top: -97px; width: 50px; height: 70px; border-radius: 6px; border: 3px solid #f7f4ec; box-sizing: border-box;
+  background: repeating-linear-gradient(45deg, rgba(198, 166, 107, .55) 0 2px, transparent 2px 7px), repeating-linear-gradient(-45deg, rgba(198, 166, 107, .55) 0 2px, transparent 2px 7px), var(--lg-back, #1b2f52);
+  box-shadow: 2px 2px 0 #d9d3c4, 4px 4px 0 #c9c2b0, 0 8px 18px rgba(0, 0, 0, .35); animation: mp-out .4s ease-in var(--gana) both; }
+:root[data-theme="light"] .mp-mazo { --lg-back: #7a1f24; }
+.mp-naipe { position: absolute; left: calc(var(--x) - 25px); top: calc(var(--y) - 35px); width: 50px; height: 70px;
+  transform: rotate(var(--rot)); animation: mp-sale .3s cubic-bezier(.2, .75, .25, 1) var(--sale) both; }
+@keyframes mp-sale { from { transform: translate(var(--fx), var(--fy)) rotate(0deg); } to { transform: rotate(var(--rot)); } }
+.mp-gira { position: absolute; inset: 0; transform-style: preserve-3d; animation: mp-gira .26s ease-out var(--gira) both; }
+@keyframes mp-gira { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
+.mp-cara, .mp-dorso { position: absolute; inset: 0; border-radius: 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
+.mp-cara { background: #f7f4ec; color: #161c26; font-weight: 700; transition: none; }
+.mp-cara.red { color: #b1413a; }
+.mp-cara .c1 { position: absolute; top: 4px; left: 5px; font-size: var(--fs-xs); line-height: 1.05; text-align: center; }
+.mp-cara .cs { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 10px; font-size: var(--fs-2xl); }
+.mp-dorso { transform: rotateY(180deg); border: 3px solid #f7f4ec; box-sizing: border-box;
+  background: repeating-linear-gradient(45deg, rgba(198, 166, 107, .55) 0 2px, transparent 2px 7px), repeating-linear-gradient(-45deg, rgba(198, 166, 107, .55) 0 2px, transparent 2px 7px), #1b2f52; }
+:root[data-theme="light"] .mp-dorso { background: repeating-linear-gradient(45deg, rgba(198, 166, 107, .6) 0 2px, transparent 2px 7px), repeating-linear-gradient(-45deg, rgba(198, 166, 107, .6) 0 2px, transparent 2px 7px), #7a1f24; }
+/* Final: los que pierden se apagan, los ases (y el A♦ de la mesa) brillan en dorado. */
+.mp-pierde .mp-gira > * { animation: mp-apaga .4s ease-out var(--gana) both; }
+@keyframes mp-apaga { to { filter: brightness(.5) saturate(.6); } }
+.mp-gana .mp-cara { animation: mp-brilla .5s ease-out var(--gana) both; }
+@keyframes mp-brilla { to { box-shadow: 0 0 0 2px #e2c27f, 0 0 22px 4px rgba(226, 194, 127, .65), 0 6px 14px rgba(0, 0, 0, .35); } }
+.mp-yo { animation: mp-luz .5s ease-out var(--gana) both; }
+@keyframes mp-luz { to { background: radial-gradient(circle, rgba(226, 194, 127, .35), transparent 70%); } }
+.mp-cartel { position: absolute; left: 0; top: 200px; transform: translateX(-50%); white-space: nowrap; padding: 6px 14px; border-radius: 999px;
+  font-size: var(--fs-sm); font-weight: 700; color: #1d1608; background: #e2c27f; box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  animation: mp-cartel .4s ease-out calc(var(--gana) + .15s) both; }
+@keyframes mp-cartel { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes mp-out { to { opacity: 0; } }
+/* Con "reducir movimiento" se ve directamente la mano terminada. */
+@media (prefers-reduced-motion: reduce) {
+  .mp *, .mp-yo, .lg-cap { animation-duration: 1ms !important; animation-delay: 0s !important; }
+}
 /* Celular / ventana angosta: solo el formulario (el panel se usa sobre todo en PC). */
 @media (max-width: 900px) {
   .lg-shell { grid-template-columns: 1fr; }
