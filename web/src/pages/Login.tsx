@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 
+const ASES: [string, boolean][] = [["♠", false], ["♥", true], ["♦", true], ["♣", false]];
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,6 +19,7 @@ export default function Login() {
     }
   });
   const [loading, setLoading] = useState(false);
+  const [verClave, setVerClave] = useState(false);
   // "Olvidé mi contraseña" (10/11/2026, mockup 89).
   const [olvide, setOlvide] = useState(false);
   const [pedidoEnviado, setPedidoEnviado] = useState(false);
@@ -64,43 +67,21 @@ export default function Login() {
   }
 
   return (
-    <div className="login-shell">
-      <div className="login-hero-card">
-        <div className="login-visual">
-          <div className="login-particle login-particle--1" />
-          <div className="login-particle login-particle--2" />
-          <div className="login-particle login-particle--3" />
-          <div className="login-particle login-particle--4" />
-          <div className="login-particle login-particle--5" />
-          <div className="login-suit login-suit--1">♠</div>
-          <div className="login-suit login-suit--2">♦</div>
-          <div className="login-suit login-suit--3">♥</div>
-          <div className="login-suit login-suit--4">♣</div>
-          {/* FIX 07/10/2026 (pedido Leo): dos cartas caen antes de que aparezca la marca --
-              el resto del reveal se corrio un poco mas tarde (ver index.css) para que arranque
-              recien cuando las cartas terminan de acomodarse. */}
-          <div className="login-cards">
-            <div className="login-card login-card--1">♠</div>
-            <div className="login-card login-card--2">♥</div>
-          </div>
-          <h1 className="login-reveal" style={{ animationDelay: ".45s" }}>Poker Gestión</h1>
-          <p className="login-reveal" style={{ animationDelay: ".65s" }}>Sistema de gestión de agentes — club privado.</p>
-          <div className="login-dots login-reveal" style={{ animationDelay: ".75s" }}>
-            <span />
-            <span />
-            <span />
-          </div>
+    <div className="lg-shell">
+      <div className="lg-side">
+        <div className="lg-brand">
+          <span className="lg-mark" aria-hidden="true">♠</span>Poker Gestión
         </div>
-        <div className="login-form-panel">
+        <div className="lg-form">
           <LoginSwitch actual="poker" />
           {olvide ? (
             <>
               <h2>¿Olvidaste tu contraseña?</h2>
               <div className="sub">Escribí tu usuario. Le avisamos a quien te dio el acceso para que te pase una contraseña temporal.</div>
               <form onSubmit={pedirNueva}>
-                <div className="field">
-                  <label>Usuario</label>
-                  <input value={email} onChange={(e) => setEmail(e.target.value)} type="text" autoComplete="username" autoFocus />
+                <div className="field lg-field">
+                  <label htmlFor="lg-user">Usuario</label>
+                  <input id="lg-user" value={email} onChange={(e) => setEmail(e.target.value)} type="text" autoComplete="username" autoFocus />
                 </div>
                 {error && <div className="error">{error}</div>}
                 {pedidoEnviado ? (
@@ -109,39 +90,71 @@ export default function Login() {
                     entrá y elegí una propia.
                   </div>
                 ) : (
-                  <button className="btn" style={{ width: "100%" }} disabled={loading || email.trim().length < 2}>
+                  <button className="lg-btn" disabled={loading || email.trim().length < 2}>
                     {loading ? "Enviando..." : "Pedir contraseña nueva"}
                   </button>
                 )}
               </form>
-              <button type="button" className="login-olvide" onClick={() => { setOlvide(false); setPedidoEnviado(false); setError(""); }}>
+              <button type="button" className="lg-link" onClick={() => { setOlvide(false); setPedidoEnviado(false); setError(""); }}>
                 ‹ Volver a ingresar
               </button>
             </>
           ) : (
-          <>
-          <h2 className="login-reveal" style={{ animationDelay: ".2s" }}>Ingresar</h2>
-          <div className="sub login-reveal" style={{ animationDelay: ".28s" }}>Accedé con tu usuario y contraseña</div>
-          <form onSubmit={onSubmit}>
-            <div className="field login-reveal" style={{ animationDelay: ".36s" }}>
-              <label>Usuario</label>
-              <input value={email} onChange={(e) => setEmail(e.target.value)} type="text" autoComplete="username" />
-            </div>
-            <div className="field login-reveal" style={{ animationDelay: ".44s" }}>
-              <label>Contraseña</label>
-              <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete="current-password" />
-            </div>
-            {error && <div className="error login-reveal" style={{ animationDelay: "0s" }}>{error}</div>}
-            <button className="btn login-reveal" style={{ width: "100%", animationDelay: ".52s" }} disabled={loading}>
-              {loading ? "Ingresando..." : "Ingresar"}
-            </button>
-          </form>
-          <button type="button" className="login-olvide login-reveal" style={{ animationDelay: ".56s" }} onClick={() => { setOlvide(true); setError(""); }}>
-            ¿Olvidaste tu contraseña?
-          </button>
-          </>
+            <>
+              <h2>Ingresar</h2>
+              <div className="sub">Entrá con el usuario que te asignaron.</div>
+              <form onSubmit={onSubmit}>
+                <div className="field lg-field">
+                  <label htmlFor="lg-user">Usuario</label>
+                  <input id="lg-user" value={email} onChange={(e) => setEmail(e.target.value)} type="text" autoComplete="username" />
+                </div>
+                <div className="field lg-field">
+                  <label htmlFor="lg-pass">Contraseña</label>
+                  <div className="lg-pass">
+                    <input id="lg-pass" value={password} onChange={(e) => setPassword(e.target.value)} type={verClave ? "text" : "password"} autoComplete="current-password" />
+                    <button type="button" onClick={() => setVerClave((v) => !v)} aria-label={verClave ? "Ocultar contraseña" : "Mostrar contraseña"} title={verClave ? "Ocultar contraseña" : "Mostrar contraseña"}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                        {verClave && <path d="M4 4l16 16" />}
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                {error && <div className="error">{error}</div>}
+                <button className="lg-btn" disabled={loading}>
+                  {loading ? "Ingresando..." : "Ingresar"}
+                </button>
+              </form>
+              <button type="button" className="lg-link" onClick={() => { setOlvide(true); setError(""); }}>
+                ¿Olvidaste tu contraseña?
+              </button>
+            </>
           )}
-          <div className="footnote login-reveal" style={{ animationDelay: ".6s" }}>Acceso exclusivo — club privado</div>
+        </div>
+        <div className="lg-foot">¿No tenés usuario? Pedíselo a quien administra tu cuenta.</div>
+      </div>
+      {/* Rediseño 01/12/2026 (propuesta C elegida por Leo): paño con los 4 ases que se reparten una sola vez al abrir.
+          Puramente decorativo; con "reducir movimiento" las cartas aparecen quietas (ver .lg-* en index.css). */}
+      <div className="lg-felt" aria-hidden="true">
+        <div className="lg-ring" />
+        <div className="lg-fan">
+          {ASES.map(([palo, rojo], i) => (
+            <div key={palo} className="lg-slot" style={{ "--i": i, "--r": `${(i - 1.5) * 14}deg` } as React.CSSProperties}>
+              <div className="lg-flip">
+                <div className={rojo ? "lg-face red" : "lg-face"}>
+                  <span className="c1">A<br />{palo}</span>
+                  <span className="cs">{palo}</span>
+                  <span className="c2">A<br />{palo}</span>
+                </div>
+                <div className="lg-back" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="lg-cap">
+          <b>Tu club, en orden.</b>
+          <span>Agentes, cierres semanales y saldos al día.</span>
         </div>
       </div>
     </div>

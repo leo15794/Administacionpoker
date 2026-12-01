@@ -1447,6 +1447,67 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
   .login-form-panel { margin-left: 0; padding: 28px 28px 32px; }
 }
 
+/* ---------- login (rediseño 01/12/2026, propuesta C elegida por Leo) ----------
+   Pantalla dividida: formulario a la izquierda y paño con 4 ases que se reparten una sola vez.
+   Sigue el tema día/noche guardado (antes el login era siempre oscuro). Las clases .login-* de arriba
+   las siguen usando TeamBack y Cambiar clave. */
+.lg-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(440px, 44%) 1fr; background: var(--bg); color: var(--text); }
+.lg-side { display: flex; flex-direction: column; padding: var(--sp-8) var(--sp-10); }
+.lg-brand { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-lg); font-weight: 700; }
+.lg-mark { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: var(--fs-2xl); color: var(--gold); background: var(--gold-soft); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
+.lg-form { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 360px; margin: 0 auto; padding: var(--sp-8) 0; }
+.lg-form h2 { margin: 0 0 var(--sp-1); font-size: var(--fs-2xl); font-weight: 700; }
+.lg-form .sub { color: var(--text-dim); font-size: var(--fs-sm); margin-bottom: var(--sp-6); }
+.lg-form .login-switch a { white-space: nowrap; }
+.lg-field { margin-bottom: var(--sp-4); }
+.lg-form .lg-field label { text-transform: none; letter-spacing: 0; font-size: var(--fs-xs); }
+.lg-pass { position: relative; }
+.lg-pass input { padding-right: 44px; }
+.lg-pass button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--text-dim); display: grid; place-items: center; cursor: pointer; }
+.lg-pass button:hover { color: var(--text); background: var(--row-hover); }
+.lg-btn { width: 100%; height: 42px; margin-top: var(--sp-2); border: 0; border-radius: var(--radius-sm); font: inherit; font-size: var(--fs-md); font-weight: 650; color: #fff; background: #1f6feb; cursor: pointer; transition: background .15s ease; }
+.lg-btn:hover:not(:disabled) { background: #1a5fcc; }
+.lg-btn:disabled { opacity: .6; cursor: default; }
+:root[data-theme="light"] .lg-btn { background: var(--accent); }
+:root[data-theme="light"] .lg-btn:hover:not(:disabled) { background: #11664a; }
+.lg-link { display: block; margin: var(--sp-4) auto 0; background: none; border: 0; color: var(--accent); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.lg-foot { font-size: var(--fs-xs); color: var(--text-faint); }
+
+.lg-felt { --f1: #1a3a63; --f2: #0a1526; position: relative; margin: var(--sp-4); border-radius: 20px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, var(--f1), var(--f2) 75%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), inset 0 0 120px rgba(0, 0, 0, .45); }
+:root[data-theme="light"] .lg-felt { --f1: #1f8a63; --f2: #0c4a34; }
+.lg-ring { position: absolute; left: 50%; top: 44%; width: 440px; height: 280px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid rgba(198, 166, 107, .35); }
+.lg-fan { position: absolute; left: 50%; top: 44%; width: 0; height: 0; perspective: 900px; }
+/* Cada as sale del mazo (arriba a la derecha), se desliza a su lugar del abanico y se da vuelta al llegar. */
+.lg-slot { position: absolute; left: -48px; top: -67px; width: 96px; height: 134px; transform-origin: 50% 230%; transform: rotate(var(--r));
+  animation: lg-deal .62s cubic-bezier(.2, .75, .25, 1) both; animation-delay: calc(.25s + var(--i) * .2s); }
+@keyframes lg-deal { from { transform: translate(340px, -420px) rotate(calc(var(--r) - 140deg)); } to { transform: rotate(var(--r)); } }
+.lg-flip { position: absolute; inset: 0; transform-style: preserve-3d; animation: lg-flip .38s ease-out both; animation-delay: calc(.72s + var(--i) * .2s); }
+@keyframes lg-flip { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
+.lg-face, .lg-back { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+.lg-face { background: #f7f4ec; color: #161c26; font-weight: 700; }
+.lg-face.red { color: #b1413a; }
+.lg-face .c1, .lg-face .c2 { position: absolute; font-size: var(--fs-md); line-height: 1.05; text-align: center; }
+.lg-face .c1 { top: 7px; left: 9px; }
+.lg-face .c2 { bottom: 7px; right: 9px; transform: rotate(180deg); }
+.lg-face .cs { position: absolute; inset: 0; display: grid; place-items: center; font-size: 48px; }
+.lg-back { --lg-back: #1b2f52; transform: rotateY(180deg); border: 5px solid #f7f4ec; box-sizing: border-box;
+  background: repeating-linear-gradient(45deg, rgba(198, 166, 107, .55) 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, rgba(198, 166, 107, .55) 0 2px, transparent 2px 9px), var(--lg-back); }
+:root[data-theme="light"] .lg-back { --lg-back: #7a1f24; }
+.lg-cap { position: absolute; left: 48px; right: 48px; bottom: 44px; color: #fff; animation: lg-cap .5s ease-out 1.6s both; }
+@keyframes lg-cap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.lg-cap b { display: block; font-size: var(--fs-2xl); font-weight: 700; margin-bottom: var(--sp-2); }
+.lg-cap span { font-size: var(--fs-md); color: rgba(255, 255, 255, .75); }
+@media (prefers-reduced-motion: reduce) { .lg-slot, .lg-flip, .lg-cap { animation: none; } }
+/* Celular / ventana angosta: solo el formulario (el panel se usa sobre todo en PC). */
+@media (max-width: 900px) {
+  .lg-shell { grid-template-columns: 1fr; }
+  .lg-felt { display: none; }
+  .lg-side { padding: var(--sp-6) var(--sp-5); }
+  .lg-form { justify-content: flex-start; padding-top: var(--sp-10); }
+}
+
 /* ---------- forms ---------- */
 
 .field { margin-bottom: 15px; }
