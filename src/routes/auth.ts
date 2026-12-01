@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import rateLimit from "express-rate-limit";
 import { pool, newId } from "../db/pool.js";
 import { signToken, requireAuth, requireAdmin, type AuthedRequest } from "../lib/auth.js";
+import { opcionesIp } from "../lib/limiteIntentos.js";
 import { pedirClave } from "../repo/pedidosClave.js";
 import { estadoAcceso, MENSAJE_ACCESO, asegurarSchemaSesiones, registrarHistorial, problemaContrasena } from "../lib/sesiones.js";
 
@@ -18,6 +19,7 @@ const loginLimiter = rateLimit({
   limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
+  ...opcionesIp,
   skipSuccessfulRequests: true,
   message: { error: "Demasiados intentos de inicio de sesión. Esperá unos minutos y volvé a intentar." },
 });
@@ -132,6 +134,7 @@ const olvideLimiter = rateLimit({
   limit: 5,
   standardHeaders: true,
   legacyHeaders: false,
+  ...opcionesIp,
   message: { error: "Demasiados pedidos. Esperá unos minutos y volvé a intentar." },
 });
 authRouter.post("/olvide-clave", olvideLimiter, async (req, res) => {

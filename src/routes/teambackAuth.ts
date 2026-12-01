@@ -6,6 +6,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import rateLimit from "express-rate-limit";
+import { opcionesIp } from "../lib/limiteIntentos.js";
 import { getTbUserByUsername } from "../repo/teamback.js";
 import { signTbToken } from "../lib/tbAuth.js";
 
@@ -16,6 +17,7 @@ const tbLoginLimiter = rateLimit({
   limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
+  ...opcionesIp,
   skipSuccessfulRequests: true,
   message: { error: "Demasiados intentos de inicio de sesión. Esperá unos minutos y volvé a intentar." },
 });
