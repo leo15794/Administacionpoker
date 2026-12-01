@@ -1,4 +1,5 @@
 import { pool, newId } from "../db/pool.js";
+import { asegurarSchemaSuperAgencias } from "./superAgencias.js";
 
 export type AccountType = "PREPAGO" | "WIN_LOSE" | "BANCADO" | "INTERNO" | "SUPERVISOR" | "UNION";
 
@@ -78,7 +79,8 @@ export async function upsertAgent(
   name: string,
   defaultSystem: "PREPAGO" | "WIN_LOSE",
   supervisor?: string | null,
-  accountType?: AccountType
+  accountType?: AccountType,
+  superAgenciaId?: string | null
 ) {
   const id = newId("agent");
   const r = await pool.query(
@@ -89,6 +91,7 @@ export async function upsertAgent(
      RETURNING *`,
     [id, name, defaultSystem, supervisor ?? null, accountType ?? defaultSystem]
   );
+  if (superAgenciaId !== undefined) return (await updateAgent(r.rows[0].id, { superAgenciaId })) ?? r.rows[0];
   return r.rows[0];
 }
 
@@ -425,8 +428,11 @@ export async function updateAgent(
     exigirAgenteEnMovimientos?: boolean;
     consolidarCierres?: boolean;
     soloReferencia?: boolean;
+    /** Super agencia (01/12/2026): solo informativa, ver repo/superAgencias.ts. */
+    superAgenciaId?: string | null;
   }
 ) {
+  if (fields.superAgenciaId !== undefined) await asegurarSchemaSuperAgencias();
   const sets: string[] = [];
   const values: any[] = [];
   let i = 1;
@@ -442,13 +448,17 @@ export async function updateAgent(
   if (fields.exigirAgenteEnMovimientos !== undefined) { sets.push(`exigir_agente_en_movimientos = $${i++}`); values.push(fields.exigirAgenteEnMovimientos); }
   if (fields.consolidarCierres !== undefined) { sets.push(`consolidar_cierres = $${i++}`); values.push(fields.consolidarCierres); }
   if (fields.soloReferencia !== undefined) { sets.push(`solo_referencia = $${i++}`); values.push(fields.soloReferencia); }
+  if (fields.superAgenciaId !== undefined) { sets.push(`super_agencia_id = $${i++}`); values.push(fields.superAgenciaId || null); }
   if (sets.length === 0) {
     const r = await pool.query(`SELECT * FROM agents WHERE id = $1`, [id]);
     return r.rows[0] ?? null;
   }
   sets.push(`updated_at = now()`);
   values.push(id);
-  const r = await pool.query(`UPDATE agents SET ${sets.join(", ")} WHERE id = $${i} RETURNING *`, values);
+  const r = await pool.query(`UPDATE agents SET ${sets.join(", ")} WHERE id = $${i} RETURNING *`, values).catch((e) => {
+    if (e?.constraint === "agents_super_agencia_id_fkey") throw new Error("Esa super agencia ya no existe. Elegí otra de la lista.");
+    throw e;
+  });
   return r.rows[0] ?? null;
 }
 

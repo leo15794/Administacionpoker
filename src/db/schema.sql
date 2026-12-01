@@ -2643,3 +2643,13 @@ BEGIN
   END LOOP;
 END $$;
 ALTER TABLE treasury_adjustments ADD COLUMN IF NOT EXISTS pase_id TEXT;
+
+-- Super agencias (01/12/2026, pedido de Leo): dato solo informativo del agente, elegido de un catálogo en Administración. No toca
+-- saldos, cierres ni deals. También lo crea en caliente asegurarSchemaSuperAgencias() en repo/superAgencias.ts.
+CREATE TABLE IF NOT EXISTS super_agencias (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_super_agencias_name ON super_agencias (lower(name));
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS super_agencia_id TEXT REFERENCES super_agencias(id) ON DELETE SET NULL;

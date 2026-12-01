@@ -10,6 +10,7 @@ import { Contexto, ParaHacer, BarraSaldo, Portada, type ItemParaHacer } from "..
 import { useConfirmDialog } from "../components/ConfirmProvider";
 import Loading from "../components/Loading";
 import Ayuda from "../components/Ayuda";
+import SelectorSuperAgencia from "../components/SelectorSuperAgencia";
 import { usePaginado, WmPaginacion, WmTabs, WmSaldoCard, WmConteos } from "../components/ListaWm";
 
 const ACCOUNT_TYPES: AccountType[] = ["PREPAGO", "WIN_LOSE", "BANCADO", "INTERNO", "SUPERVISOR", "UNION"];
@@ -80,6 +81,7 @@ export default function Agentes() {
   // Lista con el estilo de la Wallet (23/10/2026, pedido de Leo, mockup aprobado): filtros extra, pestañas y paginación.
   const [supFiltro, setSupFiltro] = useState("");
   const [tipoFiltro, setTipoFiltro] = useState("");
+  const [saFiltro, setSaFiltro] = useState("");
   const [minimo, setMinimo] = useState("");
   const [maximo, setMaximo] = useState("");
   const [masFiltros, setMasFiltros] = useState(false);
@@ -184,6 +186,7 @@ export default function Agentes() {
   const sinDealDe = (a: any) => (dealsPorAgente[a.id]?.length ?? 0) === 0;
   const activos = agentes.filter((a) => a.active !== false);
   const supervisores = [...new Set(activos.map((a) => a.supervisor).filter(Boolean) as string[])].sort((x, y) => x.localeCompare(y));
+  const superAgenciasUsadas = [...new Set(activos.map((a) => a.super_agencia).filter(Boolean) as string[])].sort((x, y) => x.localeCompare(y));
   const tipoDe = (a: any) => (a.account_type as string) ?? a.default_system;
   const num = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
   const min = num(minimo);
@@ -191,9 +194,10 @@ export default function Agentes() {
   const base = agentes.filter(
     (a) =>
       (vista === "baja" ? a.active === false : a.active !== false) &&
-      (q === "" || a.name.toLowerCase().includes(q) || String(a.external_id ?? "").toLowerCase().includes(q) || String(a.supervisor ?? "").toLowerCase().includes(q)) &&
+      (q === "" || a.name.toLowerCase().includes(q) || String(a.external_id ?? "").toLowerCase().includes(q) || String(a.supervisor ?? "").toLowerCase().includes(q) || String(a.super_agencia ?? "").toLowerCase().includes(q)) &&
       (supFiltro === "" || (supFiltro === "__ninguno__" ? !a.supervisor : a.supervisor === supFiltro)) &&
       (tipoFiltro === "" || tipoDe(a) === tipoFiltro) &&
+      (saFiltro === "" || (saFiltro === "__ninguna__" ? !a.super_agencia : a.super_agencia === saFiltro)) &&
       (min === null || Number(a.saldo_total ?? 0) >= min) &&
       (max === null || Number(a.saldo_total ?? 0) <= max)
   );
@@ -225,7 +229,7 @@ export default function Agentes() {
     sinId: activos.filter((a) => !a.external_id).length,
   };
   const hayGarantia = agentesFiltrados.some((a) => a.garantia_monto != null);
-  const pg = usePaginado(agentesFiltrados, CLAVE_TAM_AGENTES, [vista, filtro, supFiltro, tipoFiltro, minimo, maximo, orden, ordenAsc]);
+  const pg = usePaginado(agentesFiltrados, CLAVE_TAM_AGENTES, [vista, filtro, supFiltro, tipoFiltro, saFiltro, minimo, maximo, orden, ordenAsc]);
   const recorte = pg.recorte;
   function ordenarPor(k: "saldo" | "nombre" | "supervisor") {
     if (orden === k) setOrdenAsc((v) => !v);
@@ -250,6 +254,7 @@ export default function Agentes() {
           sin ID de plataforma
         </span>
       )}
+      {a.super_agencia ? <> · <span className="sa-tag" title="Super agencia (informativo)">{a.super_agencia}</span></> : null}
       {conSup && a.supervisor ? " · Sup. " + a.supervisor : ""}
     </>
   );
@@ -386,12 +391,19 @@ export default function Agentes() {
                   </button>
                 </div>
               </div>
-              {(masFiltros || tipoFiltro || minimo || maximo) && (
+              {(masFiltros || tipoFiltro || saFiltro || minimo || maximo) && (
                 <div className="wm-mas">
                   <label>Tipo de cuenta
                     <select className="wm-in" value={tipoFiltro} onChange={(e) => setTipoFiltro(e.target.value)}>
                       <option value="">Todos</option>
                       {ACCOUNT_TYPES.map((t) => <option key={t} value={t}>{ACCOUNT_TYPE_LABELS[t]}</option>)}
+                    </select>
+                  </label>
+                  <label>Super agencia
+                    <select className="wm-in" value={saFiltro} onChange={(e) => setSaFiltro(e.target.value)}>
+                      <option value="">Todas</option>
+                      <option value="__ninguna__">Sin super agencia</option>
+                      {superAgenciasUsadas.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </label>
                   <label>Saldo desde<input className="wm-in" inputMode="decimal" value={minimo} onChange={(e) => setMinimo(e.target.value)} placeholder="Sin piso" /></label>
@@ -506,7 +518,8 @@ export default function Agentes() {
                     <div className="deals-name">{selected.name}</div>
                     <div className="saldo-sub mt-1">
                       <TipoDot a={selected} />
-                      {selected.external_id ? ` · ID ${selected.external_id}` : ""} · saldo{" "}
+                      {selected.external_id ? ` · ID ${selected.external_id}` : ""}
+                      {selected.super_agencia ? <> · <span className="sa-tag">{selected.super_agencia}</span></> : null} · saldo{" "}
                       <b style={{ color: Number(selected.saldo_total) < 0 ? "var(--red)" : "var(--green)" }}>{usd(selected.saldo_total)}</b>
                     </div>
                   </div>
@@ -671,6 +684,7 @@ function EditarAgente({
   const [exigirAgenteEnMovimientos, setExigirAgenteEnMovimientos] = useState<boolean>(agente.exigir_agente_en_movimientos !== false);
   const [consolidarCierres, setConsolidarCierres] = useState<boolean>(agente.consolidar_cierres !== false);
   const [soloReferencia, setSoloReferencia] = useState<boolean>(!!agente.solo_referencia);
+  const [superAgenciaId, setSuperAgenciaId] = useState<string>(agente.super_agencia_id ?? "");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -697,6 +711,7 @@ function EditarAgente({
         exigirAgenteEnMovimientos,
         consolidarCierres,
         soloReferencia,
+        superAgenciaId: superAgenciaId || null,
       });
       onSaved();
     } catch (err: any) {
@@ -747,6 +762,11 @@ function EditarAgente({
                 </option>
               ))}
           </select>
+        </div>
+        <div className="field">
+          <label>Super agencia (opcional)</label>
+          <SelectorSuperAgencia value={superAgenciaId} onChange={setSuperAgenciaId} />
+          <div className="muted text-xs mt-1">Solo informativo: no cambia saldos, cierres ni deals.</div>
         </div>
         <div className="field">
           <label>ID en la plataforma (opcional)</label>
@@ -869,6 +889,7 @@ function NuevoAgente({ onCreated, agentes }: { onCreated: () => void; agentes: a
   const [defaultSystem, setDefaultSystem] = useState<"PREPAGO" | "WIN_LOSE">("WIN_LOSE");
   const [supervisor, setSupervisor] = useState("");
   const [accountType, setAccountType] = useState<AccountType | "">("");
+  const [superAgenciaId, setSuperAgenciaId] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -883,11 +904,13 @@ function NuevoAgente({ onCreated, agentes }: { onCreated: () => void; agentes: a
         defaultSystem,
         supervisor: supervisor.trim() || undefined,
         accountType: accountType || undefined,
+        superAgenciaId: superAgenciaId || undefined,
       });
       setMsg({ ok: true, text: `Agente "${name}" creado.` });
       setName("");
       setSupervisor("");
       setAccountType("");
+      setSuperAgenciaId("");
       onCreated();
     } catch (err: any) {
       setMsg({ ok: false, text: err.message || "No se pudo crear el agente." });
@@ -929,6 +952,10 @@ function NuevoAgente({ onCreated, agentes }: { onCreated: () => void; agentes: a
                 </option>
               ))}
             </select>
+          </div>
+          <div className="field">
+            <label>Super agencia (opcional)</label>
+            <SelectorSuperAgencia value={superAgenciaId} onChange={setSuperAgenciaId} />
           </div>
         </div>
         {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
