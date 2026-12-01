@@ -199,7 +199,7 @@ usersRouter.patch("/:id", requireAuth, requireAdmin, async (req: AuthedRequest, 
     values.push(active);
   }
   if (password !== undefined) {
-    sets.push(`password_hash = ${i++}`);
+    sets.push(`password_hash = $${i++}`);
     values.push(await bcrypt.hash(password, 10));
     // (10/11/2026) Si la pone otro, es temporal: al entrar la tiene que cambiar.
     if (req.params.id !== req.user?.userId) sets.push(`must_change_password = true`);
