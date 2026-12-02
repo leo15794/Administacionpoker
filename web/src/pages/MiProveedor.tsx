@@ -161,7 +161,7 @@ export default function MiProveedor() {
                             <div key={l.id ?? i} style={{ marginTop: i ? 12 : 0, paddingTop: i ? 12 : 0, borderTop: i ? "1px dashed var(--border)" : undefined }}>
                               <div className="flex justify-between items-center gap-2">
                                 <div style={{ fontWeight: 650 }}>{l.club_name}{esAgente && l.agent_name ? ` · ${l.agent_name}` : ""}</div>
-                                <span className="pill">{l.tipo === "AJUSTE" ? "Ajuste" : esAgente ? "Agente" : "Club total"}</span>
+                                <span className="pill">{l.tipo === "AJUSTE" ? "Ajuste" : esAgente ? "Agente" : l.tipo === "SUPER_AGENCIA" ? `Super agencia ${l.super_agencia_name ?? ""}`.trim() : "Club total"}</span>
                               </div>
                               {l.tipo === "AJUSTE" ? (
                                 <div className="saldo-sub mt-2">

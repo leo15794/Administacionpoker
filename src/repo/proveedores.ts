@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import { getResumenClubSemanal, type ResumenClubSemanal } from "./clubResumen.js";
 import { getResumenTinyExtra } from "./tinyResumen.js";
 import { registrarAjusteTesoreria, revertirAjusteTesoreria } from "./treasury.js";
+import { asegurarSchemaSuperAgencias } from "./superAgencias.js";
 
 function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -95,6 +96,8 @@ export async function calcularRodeoProveedorSemana(resumen: ResumenClubSemanal):
 
 export interface LineaClubPreview {
   resumen: ResumenClubSemanal;
+  /** Agentes de super agencias que se liquidan aparte en este mismo cierre: su resultado y rake no entran en esta línea. */
+  excluido: { resultado: number; rake: number; agentes: string[] } | null;
   participacionRake: number;
   clubRebate: number;
   impactoRodeo: number;
@@ -139,10 +142,28 @@ export async function calcularLineaClubPreview(
   clubId: string,
   weekStart: string,
   rakebackPct: number,
-  rodeoAFavorNuestro = false
+  rodeoAFavorNuestro = false,
+  excluirAgentIds: string[] = []
 ): Promise<LineaClubPreview> {
-  const resumen = await getResumenClubSemanal(clubId, weekStart);
-  if (!resumen) throw new Error("Club no encontrado.");
+  const resumenCompleto = await getResumenClubSemanal(clubId, weekStart);
+  if (!resumenCompleto) throw new Error("Club no encontrado.");
+  // Super agencias liquidadas aparte en el mismo cierre (02/12/2026, para no contarlas dos veces): se restan su resultado y su rake
+  // del total del club. El rodeo con memoria sigue siendo del club entero.
+  const filasFuera = excluirAgentIds.length ? resumenCompleto.filas.filter((f) => excluirAgentIds.includes(f.agentId)) : [];
+  const excluido = filasFuera.length
+    ? {
+        resultado: round2(filasFuera.reduce((t, f) => t + f.resultado, 0)),
+        rake: round2(filasFuera.reduce((t, f) => t + f.rakeTotal, 0)),
+        agentes: filasFuera.map((f) => f.agentName),
+      }
+    : null;
+  const resumen: ResumenClubSemanal = excluido
+    ? {
+        ...resumenCompleto,
+        resultadoTotal: resumenCompleto.resultadoTotal - filasFuera.reduce((t, f) => t + f.resultado, 0),
+        rakeTotal: resumenCompleto.rakeTotal - filasFuera.reduce((t, f) => t + f.rakeTotal, 0),
+      }
+    : resumenCompleto;
   if (resumen.agentesConCierre === 0) {
     throw new Error(
       `Todavía no hay ningún cierre semanal cargado para "${resumen.clubName ?? "este club"}" en esa semana -- cargá primero el cierre normal en "Cierres semanales" y después aplicá el cierre de proveedor.`
@@ -158,7 +179,86 @@ export async function calcularLineaClubPreview(
   const montoCrudo = resumen.resultadoTotal + participacionRake + clubRebate + impactoRodeo;
   const montoAplicado = -montoCrudo; // inversión exclusiva de Proveedores
 
-  return { resumen, participacionRake, clubRebate, impactoRodeo, rodeo, montoCrudo, montoAplicado };
+  return { resumen, excluido, participacionRake, clubRebate, impactoRodeo, rodeo, montoCrudo, montoAplicado };
+}
+
+// Línea "Super agencia" del cierre de proveedor (02/12/2026, pedido de Leo: "al momento del cierre elegir la superagencia que queremos
+// liquidar, una o varias, y asignarles los porcentajes"). Misma cuenta que la línea "Club total" pero solo con los agentes de la super
+// agencia: (resultado + rake × %) invertido, una sub-línea por cada club donde sus agentes tienen cierre esa semana (el saldo del
+// proveedor es por club). Sin rodeo con memoria ni rebate del club: esos se calculan sobre el club entero y quedan en la línea de club.
+export interface LineaSuperAgenciaClub {
+  clubId: string;
+  clubName: string;
+  agentes: { agentId: string; agentName: string; resultado: number; rake: number }[];
+  resultado: number;
+  rake: number;
+  participacionRake: number;
+  montoCrudo: number;
+  montoAplicado: number;
+  weekEnd: string | null;
+}
+export interface LineaSuperAgenciaPreview {
+  superAgenciaId: string;
+  superAgenciaName: string;
+  proveedorId: string | null;
+  agentIds: string[];
+  clubes: LineaSuperAgenciaClub[];
+  montoAplicado: number;
+}
+
+export async function agentesDeSuperAgencias(ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  await asegurarSchemaSuperAgencias();
+  const r = await pool.query(`SELECT id FROM agents WHERE super_agencia_id = ANY($1::text[])`, [ids]);
+  return r.rows.map((x: any) => x.id);
+}
+
+export async function calcularLineaSuperAgenciaPreview(superAgenciaId: string, weekStart: string, rakebackPct: number): Promise<LineaSuperAgenciaPreview> {
+  await asegurarSchemaSuperAgencias();
+  const saR = await pool.query(`SELECT id, name, proveedor_id FROM super_agencias WHERE id = $1`, [superAgenciaId]);
+  const sa = saR.rows[0];
+  if (!sa) throw new Error("Esa super agencia ya no existe.");
+  const agentIds = await agentesDeSuperAgencias([superAgenciaId]);
+  const clubesR = agentIds.length
+    ? await pool.query(
+        `SELECT DISTINCT club_id FROM weekly_closings WHERE agent_id = ANY($1::text[]) AND week_start = $2 AND status <> 'REVERTIDO'`,
+        [agentIds, weekStart]
+      )
+    : { rows: [] as any[] };
+  if (clubesR.rows.length === 0) {
+    throw new Error(`Ningún agente de ${sa.name} tiene un cierre cargado esa semana -- cargalo primero en "Cierres semanales".`);
+  }
+  const clubes: LineaSuperAgenciaClub[] = [];
+  for (const { club_id } of clubesR.rows) {
+    const resumen = await getResumenClubSemanal(club_id, weekStart);
+    if (!resumen) continue;
+    const filas = resumen.filas.filter((f) => agentIds.includes(f.agentId));
+    // Sin redondear (igual que la línea de club), así club sin la super agencia + super agencia al mismo % = club entero, al centavo.
+    const resultado = filas.reduce((t, f) => t + f.resultado, 0);
+    const rake = filas.reduce((t, f) => t + f.rakeTotal, 0);
+    const participacionRake = rake * rakebackPct;
+    const montoCrudo = resultado + participacionRake;
+    clubes.push({
+      clubId: club_id,
+      clubName: resumen.clubName,
+      agentes: filas.map((f) => ({ agentId: f.agentId, agentName: f.agentName, resultado: round2(f.resultado), rake: round2(f.rakeTotal) })),
+      resultado,
+      rake,
+      participacionRake,
+      montoCrudo,
+      montoAplicado: -montoCrudo, // misma inversión exclusiva de Proveedores que la línea de club
+      weekEnd: resumen.weekEnd,
+    });
+  }
+  clubes.sort((a, b) => a.clubName.localeCompare(b.clubName));
+  return {
+    superAgenciaId: sa.id,
+    superAgenciaName: sa.name,
+    proveedorId: sa.proveedor_id ?? null,
+    agentIds,
+    clubes,
+    montoAplicado: round2(clubes.reduce((t, c) => t + c.montoAplicado, 0)),
+  };
 }
 
 // Repositorio de Proveedores (22/09/2026, pedido de Leo) -- entidad separada de agents.
@@ -262,12 +362,14 @@ export interface MovimientoSaldoProveedor {
 }
 
 export async function listMovimientosSaldoProveedor(proveedorId: string, clubId: string): Promise<MovimientoSaldoProveedor[]> {
+  await asegurarTipoAjuste();
   const cierresR = await pool.query(
     `SELECT pcl.id, pcl.tipo, pcl.notes, pcl.monto_aplicado, pcl.saldo_anterior, pcl.saldo_nuevo, pcl.created_at,
-            pc.week_start, pc.status, a.name as agent_name
+            pc.week_start, pc.status, a.name as agent_name, sa.name as super_agencia_name
      FROM proveedor_cierre_lineas pcl
      JOIN proveedor_cierres pc ON pc.id = pcl.cierre_id
      LEFT JOIN agents a ON a.id = pcl.agent_id
+     LEFT JOIN super_agencias sa ON sa.id = pcl.super_agencia_id
      WHERE pc.proveedor_id = $1 AND pcl.club_id = $2
      ORDER BY pcl.created_at`,
     [proveedorId, clubId]
@@ -291,7 +393,9 @@ export async function listMovimientosSaldoProveedor(proveedorId: string, clubId:
           ? `Cierre de agente (${row.agent_name ?? "?"}) -- semana ${row.week_start}`
           : row.tipo === "AJUSTE"
             ? `Ajuste manual del cierre${row.notes ? ` (${row.notes})` : ""} -- semana ${row.week_start}`
-            : `Cierre de club -- semana ${row.week_start}`,
+            : row.tipo === "SUPER_AGENCIA"
+              ? `Cierre de super agencia (${row.super_agencia_name ?? "?"}) -- semana ${row.week_start}`
+              : `Cierre de club -- semana ${row.week_start}`,
       delta: Number(row.monto_aplicado),
       saldoAnterior: Number(row.saldo_anterior),
       saldoNuevo: Number(row.saldo_nuevo),
@@ -329,7 +433,7 @@ async function getSaldoParaUpdate(client: PoolClient, proveedorId: string, clubI
   return r.rows[0];
 }
 
-export type TipoLineaCierreProveedor = "CLUB" | "AGENTE" | "AJUSTE";
+export type TipoLineaCierreProveedor = "CLUB" | "AGENTE" | "AJUSTE" | "SUPER_AGENCIA";
 
 export interface LineaCierreProveedorInput {
   tipo: TipoLineaCierreProveedor;
@@ -339,6 +443,8 @@ export interface LineaCierreProveedorInput {
   /** Requerido para tipo AGENTE: el agente cuyo weekly_closing (Cierres semanales) ya
    * aplicado para este club+semana se va a tomar tal cual (ver repo/closings.ts). */
   agentId?: string;
+  /** Requerido para tipo SUPER_AGENCIA (con rakebackPct). clubId no se usa: sale una sub-línea por cada club con cierres. */
+  superAgenciaId?: string;
   /** Solo tipo AJUSTE: monto con signo que se suma tal cual al cierre (positivo = le debemos, negativo = nos debe). */
   monto?: number;
   notes?: string;
@@ -350,6 +456,8 @@ export interface CierreProveedorInput {
   lineas: LineaCierreProveedorInput[];
   notes?: string;
   createdBy?: string;
+  /** Si el proveedor ya tiene un cierre esa semana (ej. el automático de Fénix GG), sumarle estas líneas en vez de fallar. */
+  sumarAlExistente?: boolean;
 }
 
 /**
@@ -378,22 +486,25 @@ export interface CierreProveedorInput {
  * una sola transacción: o se aplican todas las líneas, o ninguna.
  */
 // Ajustes manuales del cierre (27/10/2026): si la base todavía no corrió "npm run migrate", acepta el tipo AJUSTE igual.
+// Línea SUPER_AGENCIA (02/12/2026): mismo mecanismo, suma el tipo y la columna super_agencia_id.
 let tipoAjusteListo = false;
 async function asegurarTipoAjuste() {
   if (tipoAjusteListo) return;
+  await asegurarSchemaSuperAgencias();
   await pool.query(`
     DO $$
     BEGIN
       IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'proveedor_cierre_lineas_tipo_check'
-                 AND pg_get_constraintdef(oid) NOT LIKE '%AJUSTE%') THEN
+                 AND pg_get_constraintdef(oid) NOT LIKE '%SUPER_AGENCIA%') THEN
         ALTER TABLE proveedor_cierre_lineas DROP CONSTRAINT proveedor_cierre_lineas_tipo_check;
-        ALTER TABLE proveedor_cierre_lineas ADD CONSTRAINT proveedor_cierre_lineas_tipo_check CHECK (tipo IN ('CLUB','AGENTE','AJUSTE'));
+        ALTER TABLE proveedor_cierre_lineas ADD CONSTRAINT proveedor_cierre_lineas_tipo_check CHECK (tipo IN ('CLUB','AGENTE','AJUSTE','SUPER_AGENCIA'));
       END IF;
-    END $$;`);
+    END $$;
+    ALTER TABLE proveedor_cierre_lineas ADD COLUMN IF NOT EXISTS super_agencia_id TEXT REFERENCES super_agencias(id) ON DELETE SET NULL;`);
   tipoAjusteListo = true;
 }
 
-export async function aplicarCierreProveedor(input: CierreProveedorInput) {
+export async function aplicarCierreProveedor(input: CierreProveedorInput): Promise<any> {
   if (!input.lineas || input.lineas.length === 0) {
     throw new Error("El cierre necesita al menos una línea (club o agente).");
   }
@@ -404,6 +515,11 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput) {
       }
     } else if (linea.tipo === "AGENTE") {
       if (!linea.agentId) throw new Error("Cada línea de tipo agente necesita un agente.");
+    } else if (linea.tipo === "SUPER_AGENCIA") {
+      if (!linea.superAgenciaId) throw new Error("Cada línea de super agencia necesita una super agencia.");
+      if (linea.rakebackPct === undefined || linea.rakebackPct < 0 || linea.rakebackPct > 1) {
+        throw new Error("El % de cada super agencia tiene que estar entre 0 y 1 (ej. 0.75 = 75%).");
+      }
     } else if (linea.tipo === "AJUSTE") {
       if (!Number.isFinite(linea.monto) || Math.abs(linea.monto as number) < 0.005) {
         throw new Error("Cada ajuste manual necesita un monto distinto de cero.");
@@ -414,10 +530,21 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput) {
     }
   }
 
-  if (input.lineas.some((l) => l.tipo === "AJUSTE")) {
-    if (input.lineas.every((l) => l.tipo === "AJUSTE")) throw new Error("El cierre necesita al menos una línea de club o de agente además de los ajustes.");
-    await asegurarTipoAjuste();
+  if (input.lineas.every((l) => l.tipo === "AJUSTE")) throw new Error("El cierre necesita al menos una línea de club, agente o super agencia además de los ajustes.");
+  const lineasSa = input.lineas.filter((l) => l.tipo === "SUPER_AGENCIA");
+  const saIds = [...new Set(lineasSa.map((l) => l.superAgenciaId as string))];
+  if (saIds.length !== lineasSa.length) throw new Error("Elegiste la misma super agencia dos veces.");
+  await asegurarTipoAjuste();
+
+  if (input.sumarAlExistente) {
+    const ex = await pool.query(
+      `SELECT id FROM proveedor_cierres WHERE proveedor_id = $1 AND week_start = $2 AND status <> 'REVERTIDO'`,
+      [input.proveedorId, input.weekStart]
+    );
+    if (ex.rows[0]) return sumarAlCierreExistente(ex.rows[0].id, input);
   }
+  // Agentes que se liquidan por su super agencia: salen de las líneas "Club total" de este mismo cierre.
+  const agentesExcluidos = await agentesDeSuperAgencias(saIds);
 
   const client: PoolClient = await pool.connect();
   try {
@@ -455,11 +582,12 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput) {
       saldoAnterior: number;
       saldoNuevo: number;
       notes: string | null;
+      superAgenciaId: string | null;
     }> = [];
 
     for (const linea of input.lineas) {
       if (linea.tipo === "CLUB") {
-        const preview = await calcularLineaClubPreview(linea.clubId, input.weekStart, linea.rakebackPct as number, rodeoAFavor);
+        const preview = await calcularLineaClubPreview(linea.clubId, input.weekStart, linea.rakebackPct as number, rodeoAFavor, agentesExcluidos);
         weekEnd = weekEnd ?? preview.resumen.weekEnd;
 
         const entry = await getOrInitSaldo(linea.clubId);
@@ -481,8 +609,35 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput) {
           montoAplicado: preview.montoAplicado,
           saldoAnterior,
           saldoNuevo: entry.actual,
-          notes: linea.notes ?? null,
+          notes: linea.notes ?? (preview.excluido ? `Sin ${preview.excluido.agentes.join(", ")} (se liquidan por su super agencia).` : null),
+          superAgenciaId: null,
         });
+      } else if (linea.tipo === "SUPER_AGENCIA") {
+        const pv = await calcularLineaSuperAgenciaPreview(linea.superAgenciaId as string, input.weekStart, linea.rakebackPct as number);
+        for (const c of pv.clubes) {
+          weekEnd = weekEnd ?? c.weekEnd;
+          const entry = await getOrInitSaldo(c.clubId);
+          const saldoAnterior = entry.actual;
+          entry.actual += c.montoAplicado;
+          lineasPreparadas.push({
+            tipo: "SUPER_AGENCIA",
+            clubId: c.clubId,
+            agentId: null,
+            weeklyClosingId: null,
+            resultadoTotal: c.resultado,
+            rakeTotal: c.rake,
+            rakebackPct: linea.rakebackPct as number,
+            clubRebate: null,
+            impactoRodeo: null,
+            rodeoDetalle: null,
+            montoCrudo: c.montoCrudo,
+            montoAplicado: c.montoAplicado,
+            saldoAnterior,
+            saldoNuevo: entry.actual,
+            notes: `${pv.superAgenciaName}: ${c.agentes.map((a) => a.agentName).join(", ")}`,
+            superAgenciaId: pv.superAgenciaId,
+          });
+        }
       } else if (linea.tipo === "AJUSTE") {
         // Los ajustes se aplican al final (después de las líneas de club/agente), así quedan encadenados al saldo de su club.
         continue;
@@ -529,6 +684,7 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput) {
           saldoAnterior,
           saldoNuevo: entry.actual,
           notes: linea.notes ?? null,
+          superAgenciaId: null,
         });
       }
     }
@@ -555,6 +711,7 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput) {
         saldoAnterior,
         saldoNuevo: entry.actual,
         notes: (linea.notes as string).trim(),
+        superAgenciaId: null,
       });
     }
 
@@ -595,8 +752,8 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput) {
       await client.query(
         `INSERT INTO proveedor_cierre_lineas
           (id, cierre_id, tipo, club_id, agent_id, weekly_closing_id, resultado_total, rake_total,
-           rakeback_pct, club_rebate, impacto_rodeo, monto_crudo, monto_aplicado, saldo_anterior, saldo_nuevo, notes, rodeo_detalle)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+           rakeback_pct, club_rebate, impacto_rodeo, monto_crudo, monto_aplicado, saldo_anterior, saldo_nuevo, notes, rodeo_detalle, super_agencia_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
         [
           newId("pclin"),
           id,
@@ -615,6 +772,7 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput) {
           linea.saldoNuevo,
           linea.notes,
           linea.rodeoDetalle ? JSON.stringify(linea.rodeoDetalle) : null,
+          linea.superAgenciaId,
         ]
       );
     }
@@ -678,14 +836,7 @@ export async function recalcularCierreProveedor(id: string, createdBy?: string) 
     throw new Error("Este cierre no tiene líneas registradas -- no se puede recalcular (¿es un cierre viejo del formato anterior?).");
   }
 
-  const lineasInput: LineaCierreProveedorInput[] = lineasR.rows.map((l) => ({
-    tipo: l.tipo as TipoLineaCierreProveedor,
-    clubId: l.club_id,
-    rakebackPct: l.rakeback_pct != null ? Number(l.rakeback_pct) : undefined,
-    agentId: l.agent_id ?? undefined,
-    monto: l.tipo === "AJUSTE" ? Number(l.monto_aplicado) : undefined,
-    notes: l.notes ?? undefined,
-  }));
+  const lineasInput = lineasInputDeCierre(lineasR.rows);
 
   await revertirCierreProveedor(id);
 
@@ -698,19 +849,76 @@ export async function recalcularCierreProveedor(id: string, createdBy?: string) 
   });
 }
 
+// Pasa las líneas guardadas de un cierre a líneas de entrada para volver a aplicarlo. Las sub-líneas de una super agencia (una por club)
+// vuelven a ser UNA línea; las notas automáticas (no escritas por Leo) no se copian, se regeneran.
+function lineasInputDeCierre(rows: any[]): LineaCierreProveedorInput[] {
+  const out: LineaCierreProveedorInput[] = [];
+  const saVistas = new Set<string>();
+  for (const l of rows) {
+    if (l.tipo === "SUPER_AGENCIA") {
+      if (!l.super_agencia_id || saVistas.has(l.super_agencia_id)) continue;
+      saVistas.add(l.super_agencia_id);
+      out.push({ tipo: "SUPER_AGENCIA", clubId: l.club_id, superAgenciaId: l.super_agencia_id, rakebackPct: Number(l.rakeback_pct) });
+      continue;
+    }
+    const notaAuto = l.tipo === "CLUB" && typeof l.notes === "string" && l.notes.endsWith("(se liquidan por su super agencia).");
+    out.push({
+      tipo: l.tipo as TipoLineaCierreProveedor,
+      clubId: l.club_id,
+      rakebackPct: l.rakeback_pct != null ? Number(l.rakeback_pct) : undefined,
+      agentId: l.agent_id ?? undefined,
+      monto: l.tipo === "AJUSTE" ? Number(l.monto_aplicado) : undefined,
+      notes: notaAuto ? undefined : l.notes ?? undefined,
+    });
+  }
+  return out;
+}
+
+// Sumar líneas a un cierre que ya existe esa semana (02/12/2026): el cierre de Fénix GG de Manzur se aplica solo al guardar el resumen
+// del club, así que cuando Leo va a liquidar una super agencia el cierre ya está. Se hace lo mismo que "Recalcular": revertir y volver a
+// aplicar, con las líneas de antes más las nuevas (una línea nueva del mismo club/agente/super agencia reemplaza a la vieja). Si el
+// nuevo cierre falla, se vuelve a aplicar el de antes tal cual, así la semana nunca queda sin cierre.
+async function sumarAlCierreExistente(cierreId: string, input: CierreProveedorInput): Promise<any> {
+  const cierreR = await pool.query(`SELECT * FROM proveedor_cierres WHERE id = $1`, [cierreId]);
+  const cierre = cierreR.rows[0];
+  const lineasR = await pool.query(`SELECT * FROM proveedor_cierre_lineas WHERE cierre_id = $1 ORDER BY created_at`, [cierreId]);
+  const anteriores = lineasInputDeCierre(lineasR.rows);
+  const clave = (l: LineaCierreProveedorInput) =>
+    l.tipo === "CLUB" ? `C:${l.clubId}` : l.tipo === "AGENTE" ? `A:${l.agentId}:${l.clubId}` : l.tipo === "SUPER_AGENCIA" ? `S:${l.superAgenciaId}` : null;
+  const nuevas = new Set(input.lineas.map(clave).filter(Boolean));
+  const combinadas = [...anteriores.filter((l) => !nuevas.has(clave(l))), ...input.lineas];
+  const notes = [cierre.notes, input.notes].filter(Boolean).join(" -- ") || undefined;
+
+  await revertirCierreProveedor(cierreId);
+  try {
+    return await aplicarCierreProveedor({ proveedorId: input.proveedorId, weekStart: input.weekStart, lineas: combinadas, notes, createdBy: input.createdBy });
+  } catch (err) {
+    await aplicarCierreProveedor({
+      proveedorId: cierre.proveedor_id,
+      weekStart: input.weekStart,
+      lineas: anteriores,
+      notes: cierre.notes ?? undefined,
+      createdBy: cierre.created_by ?? undefined,
+    }).catch(() => {});
+    throw err;
+  }
+}
+
 export async function listLineasCierreProveedor(cierreId: string) {
+  await asegurarTipoAjuste();
   // LEFT JOIN weekly_closings (22/09/2026, para el PDF de liquidación) -- las líneas tipo
   // AGENTE no guardan su propio resultado_total/rake_total/rakeback/rodeo (solo el
   // weekly_closing_id de referencia), así que para poder mostrar ese desglose en el reporte se
   // trae tal cual del cierre de agente ya aplicado -- nunca se recalcula acá.
   const r = await pool.query(
-    `SELECT pcl.*, c.name as club_name, a.name as agent_name,
+    `SELECT pcl.*, c.name as club_name, a.name as agent_name, sa.name as super_agencia_name,
             wc.result as wc_result, wc.rake_total as wc_rake_total,
             wc.rakeback as wc_rakeback, wc.rakeback_pct as wc_rakeback_pct, wc.rodeo as wc_rodeo
      FROM proveedor_cierre_lineas pcl
      JOIN clubs c ON c.id = pcl.club_id
      LEFT JOIN agents a ON a.id = pcl.agent_id
      LEFT JOIN weekly_closings wc ON wc.id = pcl.weekly_closing_id
+     LEFT JOIN super_agencias sa ON sa.id = pcl.super_agencia_id
      WHERE pcl.cierre_id = $1
      ORDER BY pcl.created_at`,
     [cierreId]
@@ -1341,14 +1549,16 @@ export async function revertirPagoProveedor(id: string) {
 // puedan tildar varias en una sola tanda. disponible = monto_aplicado + pagado (ver comentario
 // de PagoProveedorInput.cierreLineaId más arriba sobre el signo).
 export async function listLineasPendientesProveedor(proveedorId: string) {
+  await asegurarTipoAjuste();
   const r = await pool.query(
-    `SELECT pcl.id, pcl.tipo, pcl.club_id, c.name as club_name, pcl.agent_id, a.name as agent_name,
+    `SELECT pcl.id, pcl.tipo, pcl.club_id, c.name as club_name, pcl.agent_id, a.name as agent_name, sa.name as super_agencia_name,
             pcl.monto_aplicado, pcl.pagado, (pcl.monto_aplicado + pcl.pagado) as disponible,
             pc.week_start, pc.week_end
      FROM proveedor_cierre_lineas pcl
      JOIN proveedor_cierres pc ON pc.id = pcl.cierre_id
      JOIN clubs c ON c.id = pcl.club_id
      LEFT JOIN agents a ON a.id = pcl.agent_id
+     LEFT JOIN super_agencias sa ON sa.id = pcl.super_agencia_id
      WHERE pc.proveedor_id = $1 AND pc.status = 'APLICADO' AND ABS(pcl.monto_aplicado + pcl.pagado) > 0.004
      ORDER BY pc.week_start DESC, c.name`,
     [proveedorId]

@@ -460,6 +460,7 @@ portalRouter.get("/mi-proveedor/cierres/:id/lineas", requireAuth, async (req: Au
         notes: l.tipo === "AJUSTE" ? l.notes : null,
         club_name: l.club_name,
         agent_name: l.agent_name,
+        super_agencia_name: l.super_agencia_name ?? null,
         resultado_total: l.resultado_total,
         rake_total: l.rake_total,
         rakeback_pct: l.rakeback_pct,
@@ -495,6 +496,11 @@ portalRouter.get("/mi-proveedor/cierres/:id/detalle", requireAuth, async (req: A
     );
     if (!cab.rows[0]) return res.status(404).json({ error: "Cierre no encontrado." });
     const lineas = await listLineasCierreProveedor(req.params.id);
+    // Super agencias liquidadas en este cierre (02/12/2026): sus agentes van en su propia línea y no en la del club.
+    const saIds = [...new Set((lineas as any[]).filter((l) => l.tipo === "SUPER_AGENCIA" && l.super_agencia_id).map((l) => l.super_agencia_id))];
+    const agentesSa = saIds.length
+      ? (await pool.query(`SELECT id, super_agencia_id FROM agents WHERE super_agencia_id = ANY($1::text[])`, [saIds])).rows
+      : [];
     const salida = [];
     for (const l of lineas as any[]) {
       const filas =
@@ -502,12 +508,12 @@ portalRouter.get("/mi-proveedor/cierres/:id/detalle", requireAuth, async (req: A
           ? { rows: [] as any[] }
           : l.tipo === "AGENTE" && l.weekly_closing_id
           ? await pool.query(
-              `SELECT wc.id as closing_id, a.name as agent_name, wc.system, wc.jugadores, wc.result, wc.rake_total, wc.rakeback_pct, wc.rakeback, wc.rodeo, wc.final_closing
+              `SELECT wc.id as closing_id, wc.agent_id, a.name as agent_name, wc.system, wc.jugadores, wc.result, wc.rake_total, wc.rakeback_pct, wc.rakeback, wc.rodeo, wc.final_closing
                FROM weekly_closings wc JOIN agents a ON a.id = wc.agent_id WHERE wc.id = $1`,
               [l.weekly_closing_id]
             )
           : await pool.query(
-              `SELECT wc.id as closing_id, a.name as agent_name, wc.system, wc.jugadores, wc.result, wc.rake_total, wc.rakeback_pct, wc.rakeback, wc.rodeo, wc.final_closing
+              `SELECT wc.id as closing_id, wc.agent_id, a.name as agent_name, wc.system, wc.jugadores, wc.result, wc.rake_total, wc.rakeback_pct, wc.rakeback, wc.rodeo, wc.final_closing
                FROM weekly_closings wc JOIN agents a ON a.id = wc.agent_id
                WHERE wc.club_id = $1 AND wc.week_start = $2::date AND wc.status <> 'REVERTIDO'
                ORDER BY ABS(wc.rake_total) DESC, a.name`,
@@ -518,6 +524,20 @@ portalRouter.get("/mi-proveedor/cierres/:id/detalle", requireAuth, async (req: A
       // Se muestra a cada agente con el % del club y se recalculan rakeback y cierre final para que las filas sumen
       // exactamente el monto de la línea. En una línea de AGENTE el % ya es el del proveedor, no se toca.
       let agentes = filas.rows;
+      if (l.tipo === "CLUB") {
+        const fuera = new Set(agentesSa.map((x: any) => x.id));
+        agentes = agentes.filter((a: any) => !fuera.has(a.agent_id));
+      } else if (l.tipo === "SUPER_AGENCIA") {
+        // Solo sus agentes, con el % de la línea y sin rodeo (la línea de super agencia no lo lleva).
+        const suyos = new Set(agentesSa.filter((x: any) => x.super_agencia_id === l.super_agencia_id).map((x: any) => x.id));
+        const pct = Number(l.rakeback_pct);
+        agentes = agentes
+          .filter((a: any) => suyos.has(a.agent_id))
+          .map((a: any) => {
+            const rakeback = Math.round(Number(a.rake_total) * pct * 10000) / 10000;
+            return { ...a, rakeback_pct: pct, rakeback, rodeo: 0, final_closing: Math.round((Number(a.result) + rakeback) * 10000) / 10000 };
+          });
+      }
       if (l.tipo === "CLUB" && l.rakeback_pct !== null && l.rakeback_pct !== undefined) {
         const pct = Number(l.rakeback_pct);
         agentes = agentes.map((a: any) => {
@@ -557,7 +577,7 @@ portalRouter.get("/mi-proveedor/cierres/:id/detalle", requireAuth, async (req: A
               cierre: Math.round((Number(j.resultado) + rakeback) * 10000) / 10000,
             };
           });
-        const { closing_id, ...resto } = a;
+        const { closing_id, agent_id, ...resto } = a;
         return { ...resto, jugadores_detalle };
       });
       salida.push({
@@ -566,6 +586,7 @@ portalRouter.get("/mi-proveedor/cierres/:id/detalle", requireAuth, async (req: A
         notes: l.tipo === "AJUSTE" ? l.notes : null,
         club_name: l.club_name,
         agent_name: l.agent_name,
+        super_agencia_name: l.super_agencia_name ?? null,
         resultado_total: l.resultado_total,
         rake_total: l.rake_total,
         rakeback_pct: l.rakeback_pct,

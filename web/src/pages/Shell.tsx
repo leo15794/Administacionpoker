@@ -226,6 +226,7 @@ const NAV_ITEMS: { key: string; to: string; end?: boolean; icon: keyof typeof ic
   { key: "wallet", to: "/dashboard/wallet", icon: "wallet", label: "Wallet", group: "finanzas" },
   { key: "garantias", to: "/dashboard/garantias", icon: "garantias", label: "Garantías", group: "finanzas" },
   { key: "proveedores", to: "/dashboard/proveedores", icon: "proveedores", label: "Proveedores", group: "finanzas" },
+  { key: "superAgencias", to: "/dashboard/super-agencias", icon: "agentes", label: "Super agencias", group: "finanzas" },
   { key: "supervisores", to: "/dashboard/supervisores", icon: "supervisores", label: "Supervisores", group: "finanzas" },
   { key: "cuentasAgentes", to: "/dashboard/cuentas-agentes", icon: "cuenta", label: "Agentes", group: "finanzas" },
   // "Rakeback pendiente" salió del menú (21/10/2026, pedido de Leo): todos los agentes se manejan desde Supervisores o Agentes. La ruta
@@ -245,7 +246,7 @@ const DEFAULT_NAV_ORDER = NAV_ITEMS.map((i) => i.key);
 const NOMBRE_CORTO: Record<string, string> = {
   resumen: "Resumen", agentes: "Admin.", cierres: "Cierres", jugadoresBancados: "Bancados", usuarios: "Usuarios",
   wallet: "Wallet", garantias: "Garantías", proveedores: "Proveed.", supervisores: "Superv.", cuentasAgentes: "Agentes",
-  cuentasSocios: "Socios", comisionesReferidos: "Referidos", resumenClub: "Por club", rodeo: "Rodeo", resumenFinanciero: "Financiero",
+  cuentasSocios: "Socios", comisionesReferidos: "Referidos", resumenClub: "Por club", rodeo: "Rodeo", superAgencias: "Super ag.", resumenFinanciero: "Financiero",
 };
 // Favoritos de fábrica del dock de escritorio (30/11/2026, pedido de Leo: "hasta 9, lo más usado es en PC"). Cada uno los cambia
 // desde "Más" con la estrella; el resto de las secciones queda en "Más" y en "Ir a…" (Ctrl+K). Ver components/DockFavoritos.tsx.

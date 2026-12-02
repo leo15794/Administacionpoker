@@ -143,7 +143,7 @@ export default function MiProveedorCierre() {
           <div key={l.id ?? i} className="panel p-4">
             <div className="flex justify-between items-center gap-2 flex-wrap">
               <div className="text-xl" style={{ fontWeight: 750 }}>{l.club_name}{esAgente && l.agent_name ? ` · ${l.agent_name}` : ""}</div>
-              <span className="pill">{l.tipo === "AJUSTE" ? "Ajuste" : esAgente ? "Agente" : "Club total"}</span>
+              <span className="pill">{l.tipo === "AJUSTE" ? "Ajuste" : esAgente ? "Agente" : l.tipo === "SUPER_AGENCIA" ? `Super agencia ${l.super_agencia_name ?? ""}`.trim() : "Club total"}</span>
             </div>
             {l.tipo === "AJUSTE" ? (
               <div className="saldo-sub m-0 mt-3">
