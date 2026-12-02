@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { asegurarSchemaSuperAgencias } from "../repo/superAgencias.js";
+import { asegurarSchemaSuperAgencias, resumenSuperAgencias } from "../repo/superAgencias.js";
 import { z } from "zod";
 import { pool } from "../db/pool.js";
 import { listAllBalances, listSaldoFinancieroPorAgenteClub, getSaldoHistorico } from "../repo/ledger.js";
@@ -371,6 +371,12 @@ dashboardRouter.get("/agentes", requireAuth, requireAdmin, async (req, res) => {
      ORDER BY a.active DESC, a.name`
   );
   res.json(r.rows);
+});
+
+// "Cómo quedan las super agencias" (02/12/2026, pedido de Leo): solo lectura, ver repo/superAgencias.ts.
+dashboardRouter.get("/super-agencias", requireAuth, requireAdmin, async (req, res) => {
+  const weekStart = typeof req.query.weekStart === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.weekStart) ? req.query.weekStart : undefined;
+  res.json(await resumenSuperAgencias(weekStart));
 });
 
 // Módulo de bancados (punto 6 del documento de rediseño): memoria (deuda eterna) pendiente por

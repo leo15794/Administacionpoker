@@ -410,6 +410,7 @@ export const api = {
   ) => request(`/catalog/clubs/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   // Super agencias (01/12/2026): catálogo solo informativo, ver components/SelectorSuperAgencia.tsx.
   superAgencias: () => request("/catalog/super-agencias"),
+  resumenSuperAgencias: (weekStart?: string) => request(`/dashboard/super-agencias${weekStart ? `?weekStart=${weekStart}` : ""}`),
   crearSuperAgencia: (name: string) => request("/catalog/super-agencias", { method: "POST", body: JSON.stringify({ name }) }),
   crearAgente: (data: { name: string; defaultSystem: "PREPAGO" | "WIN_LOSE"; supervisor?: string; accountType?: AccountType; superAgenciaId?: string }) =>
     request("/catalog/agents", { method: "POST", body: JSON.stringify(data) }),

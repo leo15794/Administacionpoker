@@ -236,6 +236,7 @@ const NAV_ITEMS: { key: string; to: string; end?: boolean; icon: keyof typeof ic
   { key: "comisionesReferidos", to: "/dashboard/comisiones-referidos", icon: "comisionesReferidos", label: "Comisiones por referido", group: "finanzas" },
   { key: "resumenClub", to: "/dashboard/resumen-club", icon: "resumenClub", label: "Resumen por club", group: "reportes" },
   { key: "rodeo", to: "/dashboard/rodeo", icon: "rodeo", label: "Resumen de Rodeo", group: "reportes" },
+  { key: "superAgencias", to: "/dashboard/super-agencias", icon: "agentes", label: "Super agencias", group: "reportes" },
   // "Resumen por agente" salió del menú (22/10/2026, pedido de Leo): ya no se usa. La ruta /dashboard/resumen-agentes sigue existiendo (con un aviso) porque algunas alertas de la campana
   // todavía llevan ahí, y por si hay que volver a usarla.
   { key: "resumenFinanciero", to: "/dashboard/resumen-financiero", icon: "resumenFinanciero", label: "Resumen financiero", group: "reportes" },
@@ -245,7 +246,7 @@ const DEFAULT_NAV_ORDER = NAV_ITEMS.map((i) => i.key);
 const NOMBRE_CORTO: Record<string, string> = {
   resumen: "Resumen", agentes: "Admin.", cierres: "Cierres", jugadoresBancados: "Bancados", usuarios: "Usuarios",
   wallet: "Wallet", garantias: "Garantías", proveedores: "Proveed.", supervisores: "Superv.", cuentasAgentes: "Agentes",
-  cuentasSocios: "Socios", comisionesReferidos: "Referidos", resumenClub: "Por club", rodeo: "Rodeo", resumenFinanciero: "Financiero",
+  cuentasSocios: "Socios", comisionesReferidos: "Referidos", resumenClub: "Por club", rodeo: "Rodeo", superAgencias: "Super ag.", resumenFinanciero: "Financiero",
 };
 // Favoritos de fábrica del dock de escritorio (30/11/2026, pedido de Leo: "hasta 9, lo más usado es en PC"). Cada uno los cambia
 // desde "Más" con la estrella; el resto de las secciones queda en "Más" y en "Ir a…" (Ctrl+K). Ver components/DockFavoritos.tsx.
