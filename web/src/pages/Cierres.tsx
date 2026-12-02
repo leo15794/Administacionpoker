@@ -743,6 +743,17 @@ function NuevoCierre({
     setPreviewError(null);
   }
 
+  // % cambiado solo para este cierre (02/12/2026, pedido de Leo): el cierre ya se guarda con el %
+  // usado, pero además se deja escrito contra qué % del deal, para que en el historial se vea que
+  // fue una excepción de esa semana y no un cambio de deal.
+  function observacionConPct() {
+    const cambios: string[] = [];
+    if (difiereRakeback) cambios.push(`rakeback ${Number(rakebackPct) || 0}% (deal ${pctTexto(deal.rakebackPct)}%)`);
+    if (difiereRebate) cambios.push(`rebate ${Number(rebatePct) || 0}% (deal ${pctTexto(deal.rebatePct)}%)`);
+    const nota = cambios.length > 0 ? `% cambiado solo en este cierre: ${cambios.join(", ")}.` : "";
+    return [observation.trim(), nota].filter(Boolean).join(" ");
+  }
+
   function armarPayload() {
     // Clubes en fichas (X-Poker): "result"/"rakeTotal" del formulario son fichas crudas del
     // reporte — el motor de cierre siempre espera USD, así que se convierten acá, una sola vez,
@@ -762,7 +773,7 @@ function NuevoCierre({
       rodeoManual: Number(rodeoManual) || 0,
       ajusteManual: Number(ajusteManual) || 0,
       ajusteManualNota: ajusteManualNota.trim() || undefined,
-      observation: observation.trim() || undefined,
+      observation: observacionConPct() || undefined,
       rateSnapshot: esFichas ? tasa : undefined,
     };
   }
@@ -1003,12 +1014,22 @@ function NuevoCierre({
               <div className="field">
                 <label>{esBancado ? "% Rakeback (bancado)" : "% Rakeback"}</label>
                 <input value={rakebackPct} onChange={(e) => { setRakebackPct(e.target.value); invalidarPreview(); }} type="number" step="0.01" className={conDeal ? (difiereRakeback ? "cd-in-edit" : "cd-in-deal") : undefined} />
-                {difiereRakeback && <div className="cd-hint warn">⚠ El deal dice {pctTexto(deal.rakebackPct)}%. Solo en este cierre.</div>}
+                {difiereRakeback ? (
+                  <div className="cd-hint warn">
+                    ⚠ Solo en este cierre. El deal dice {pctTexto(deal.rakebackPct)}%.{" "}
+                    <button type="button" className="cd-link" onClick={() => { setRakebackPct(pctTexto(deal.rakebackPct)); invalidarPreview(); }}>Volver al deal</button>
+                  </div>
+                ) : conDeal && <div className="cd-hint">Del deal. Podés cambiarlo solo para este cierre.</div>}
               </div>
               <div className="field">
                 <label>{esBancado ? "% mesa para el bancado" : "% Rebate"}</label>
                 <input value={rebatePct} onChange={(e) => { setRebatePct(e.target.value); invalidarPreview(); }} type="number" step="0.01" className={conDeal ? (difiereRebate ? "cd-in-edit" : "cd-in-deal") : undefined} />
-                {difiereRebate && <div className="cd-hint warn">⚠ El deal dice {pctTexto(deal.rebatePct)}%. Solo en este cierre.</div>}
+                {difiereRebate ? (
+                  <div className="cd-hint warn">
+                    ⚠ Solo en este cierre. El deal dice {pctTexto(deal.rebatePct)}%.{" "}
+                    <button type="button" className="cd-link" onClick={() => { setRebatePct(pctTexto(deal.rebatePct)); invalidarPreview(); }}>Volver al deal</button>
+                  </div>
+                ) : conDeal && <div className="cd-hint">Del deal. Podés cambiarlo solo para este cierre.</div>}
               </div>
             </div>
             {esFichas && (
@@ -1087,8 +1108,8 @@ function NuevoCierre({
           </div>
         ) : (
           <div className="cm-rl">
-            <div className="cm-r"><span>Rakeback {rakebackPct || 0}%</span><b>{calc ? usd(calc.rakeback) : "—"}</b></div>
-            <div className="cm-r"><span>Rebate {rebatePct || 0}%</span><b>{calc ? usd(calc.rebate) : "—"}</b></div>
+            <div className="cm-r"><span>Rakeback {rakebackPct || 0}%{difiereRakeback && <em className="cm-pct-deal"> (deal {pctTexto(deal.rakebackPct)}%)</em>}</span><b>{calc ? usd(calc.rakeback) : "—"}</b></div>
+            <div className="cm-r"><span>Rebate {rebatePct || 0}%{difiereRebate && <em className="cm-pct-deal"> (deal {pctTexto(deal.rebatePct)}%)</em>}</span><b>{calc ? usd(calc.rebate) : "—"}</b></div>
             {calc?.rodeo != null && Number(calc.rodeo) !== 0 && <div className="cm-r"><span>Rodeo</span><b>{usd(calc.rodeo)}</b></div>}
             {(Number(ajusteManual) || 0) !== 0 && <div className="cm-r"><span>Ajuste manual</span><b>{usd(Number(ajusteManual))}</b></div>}
           </div>
