@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 // navegador, no de la sesión. Lo comparten el sistema principal (Shell.tsx) y TeamBack Affiliates: la elección vale para las dos secciones.
 // Rediseño (05/11/2026, mockups 75–77): se suma "bottom" (dock de fichas flotante abajo), que pasa a ser el lugar por defecto. Clave nueva para que
 // todos arranquen con el dock abajo; el que lo quiera a la izquierda o arriba lo arrastra una vez.
+// (02/12/2026, pedido de Leo: "el dock a la izquierda") el lugar por defecto pasa a ser la izquierda. Clave nueva otra vez para que todos
+// arranquen ahí; abajo y arriba siguen disponibles arrastrando el fondo del dock.
 export type MenuPos = "left" | "top" | "bottom";
-const CLAVE_POS = "dp_menu_pos2";
+const CLAVE_POS = "dp_menu_pos3";
 const CLAVE_FIJO = "dp_sidebar_pinned";
 
 export type Arrastre = { zona: MenuPos | null; x: number; y: number } | null;
@@ -13,9 +15,9 @@ export type Arrastre = { zona: MenuPos | null; x: number; y: number } | null;
 function posInicial(): MenuPos {
   try {
     const v = localStorage.getItem(CLAVE_POS);
-    return v === "top" || v === "left" ? v : "bottom";
+    return v === "top" || v === "bottom" ? v : "left";
   } catch {
-    return "bottom";
+    return "left";
   }
 }
 
