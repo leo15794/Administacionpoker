@@ -3860,6 +3860,8 @@ td { border-bottom-color: color-mix(in srgb, var(--border) 60%, transparent); }
 .cd-in-edit { border-color: #d29922 !important; }
 .cd-hint { font-size: var(--fs-2xs); margin-top: 4px; color: var(--text-dim, #9da7b3); }
 .cd-hint.warn { color: #d29922; font-weight: 600; }
+.cd-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.cm-pct-deal { font-style: normal; color: var(--amber); font-weight: 600; }
 
 /* Cierres semanales: formulario manual e importador en pasos (mockups 95 y 96, 13/11/2026) */
 .cm-lay { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; margin-bottom: 20px; }
