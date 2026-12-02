@@ -356,7 +356,15 @@ dashboardRouter.get("/agentes", requireAuth, requireAdmin, async (req, res) => {
   // uno "parecido". Para WIN_LOSE no cambia nada (el join de mesas da 0, weekly_closings.system
   // nunca es 'PREPAGO' para esos cierres).
   const r = await pool.query(
-    `SELECT a.*, sa.name as super_agencia, COALESCE(bal.saldo_balance,0) + COALESCE(mesas.total_mesas,0) as saldo_total,
+    `SELECT a.*, sa.name as super_agencia,
+            -- Super agencias que valen en sus clubes (02/12/2026: pueden ser distintas por club). Sin deals vigentes, la general.
+            CASE WHEN EXISTS (SELECT 1 FROM agent_club_deals d WHERE d.agent_id = a.id AND d.valid_to IS NULL)
+                 THEN (SELECT COALESCE(array_agg(DISTINCT s2.name ORDER BY s2.name), '{}') FROM agent_club_deals d
+                       LEFT JOIN agent_club_super_agencia sac ON sac.agent_id = d.agent_id AND sac.club_id = d.club_id
+                       JOIN super_agencias s2 ON s2.id = (CASE WHEN sac.agent_id IS NOT NULL THEN sac.super_agencia_id ELSE a.super_agencia_id END)
+                       WHERE d.agent_id = a.id AND d.valid_to IS NULL)
+                 WHEN sa.name IS NOT NULL THEN ARRAY[sa.name] ELSE '{}' END as super_agencias,
+            COALESCE(bal.saldo_balance,0) + COALESCE(mesas.total_mesas,0) as saldo_total,
             (SELECT amount FROM guarantees g WHERE g.agent_id = a.id AND g.active = true ORDER BY g.updated_at DESC LIMIT 1) as garantia_monto,
             (SELECT consumed FROM guarantees g WHERE g.agent_id = a.id AND g.active = true ORDER BY g.updated_at DESC LIMIT 1) as garantia_consumida
      FROM agents a
@@ -454,7 +462,15 @@ dashboardRouter.post("/comisiones-referidos/:userId/pagar", requireAuth, require
   }
 });
 
+// Super agencia de cada deal (02/12/2026): la propia del club si la tiene (sa_propia = true, aunque sea "ninguna"), si no la general del agente.
+const SA_DEAL = `(sac.agent_id IS NOT NULL) AS sa_propia,
+  (CASE WHEN sac.agent_id IS NOT NULL THEN sac.super_agencia_id ELSE ag.super_agencia_id END) AS super_agencia_id,
+  (SELECT name FROM super_agencias s WHERE s.id = (CASE WHEN sac.agent_id IS NOT NULL THEN sac.super_agencia_id ELSE ag.super_agencia_id END)) AS super_agencia_name`;
+const SA_DEAL_JOIN = `JOIN agents ag ON ag.id = d.agent_id
+  LEFT JOIN agent_club_super_agencia sac ON sac.agent_id = d.agent_id AND sac.club_id = d.club_id`;
+
 dashboardRouter.get("/agentes/:id/deals", requireAuth, requireAdmin, async (req, res) => {
+  await asegurarSchemaSuperAgencias();
   // FIX 05/10/2026 (pedido de Leo, item 4 del análisis de Administración): el versionado de
   // deals ya existía en el backend (upsertDeal cierra el deal anterior con valid_to en vez de
   // pisarlo), pero esta pantalla solo mostraba el vigente -- no había forma de ver qué % tenía
@@ -463,9 +479,9 @@ dashboardRouter.get("/agentes/:id/deals", requireAuth, requireAdmin, async (req,
   const incluirHistorial = req.query.incluirHistorial === "true";
   const r = await pool.query(
     incluirHistorial
-      ? `SELECT d.*, c.name as club_name FROM agent_club_deals d JOIN clubs c ON c.id = d.club_id
+      ? `SELECT d.*, c.name as club_name, ${SA_DEAL} FROM agent_club_deals d JOIN clubs c ON c.id = d.club_id ${SA_DEAL_JOIN}
          WHERE d.agent_id = $1 ORDER BY c.name, d.valid_from DESC`
-      : `SELECT d.*, c.name as club_name FROM agent_club_deals d JOIN clubs c ON c.id = d.club_id
+      : `SELECT d.*, c.name as club_name, ${SA_DEAL} FROM agent_club_deals d JOIN clubs c ON c.id = d.club_id ${SA_DEAL_JOIN}
          WHERE d.agent_id = $1 AND d.valid_to IS NULL ORDER BY c.name`,
     [req.params.id]
   );

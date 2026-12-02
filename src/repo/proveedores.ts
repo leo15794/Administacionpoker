@@ -3,7 +3,7 @@ import type { PoolClient } from "pg";
 import { getResumenClubSemanal, type ResumenClubSemanal } from "./clubResumen.js";
 import { getResumenTinyExtra } from "./tinyResumen.js";
 import { registrarAjusteTesoreria, revertirAjusteTesoreria } from "./treasury.js";
-import { asegurarSchemaSuperAgencias } from "./superAgencias.js";
+import { asegurarSchemaSuperAgencias, paresSuperAgenciaSemana, agentesDeSuperAgenciasEnClub } from "./superAgencias.js";
 
 function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -206,25 +206,15 @@ export interface LineaSuperAgenciaPreview {
   montoAplicado: number;
 }
 
-export async function agentesDeSuperAgencias(ids: string[]): Promise<string[]> {
-  if (!ids.length) return [];
-  await asegurarSchemaSuperAgencias();
-  const r = await pool.query(`SELECT id FROM agents WHERE super_agencia_id = ANY($1::text[])`, [ids]);
-  return r.rows.map((x: any) => x.id);
-}
-
 export async function calcularLineaSuperAgenciaPreview(superAgenciaId: string, weekStart: string, rakebackPct: number): Promise<LineaSuperAgenciaPreview> {
   await asegurarSchemaSuperAgencias();
   const saR = await pool.query(`SELECT id, name, proveedor_id FROM super_agencias WHERE id = $1`, [superAgenciaId]);
   const sa = saR.rows[0];
   if (!sa) throw new Error("Esa super agencia ya no existe.");
-  const agentIds = await agentesDeSuperAgencias([superAgenciaId]);
-  const clubesR = agentIds.length
-    ? await pool.query(
-        `SELECT DISTINCT club_id FROM weekly_closings WHERE agent_id = ANY($1::text[]) AND week_start = $2 AND status <> 'REVERTIDO'`,
-        [agentIds, weekStart]
-      )
-    : { rows: [] as any[] };
+  // Por (agente, club) desde el 02/12/2026: un agente puede ser de esta super agencia en un club y de otra en otro.
+  const pares = (await paresSuperAgenciaSemana(weekStart)).filter((x) => x.superAgenciaId === superAgenciaId);
+  const agentIds = [...new Set(pares.map((x) => x.agentId))];
+  const clubesR = { rows: [...new Set(pares.map((x) => x.clubId))].map((club_id) => ({ club_id })) };
   if (clubesR.rows.length === 0) {
     throw new Error(`Ningún agente de ${sa.name} tiene un cierre cargado esa semana -- cargalo primero en "Cierres semanales".`);
   }
@@ -232,7 +222,8 @@ export async function calcularLineaSuperAgenciaPreview(superAgenciaId: string, w
   for (const { club_id } of clubesR.rows) {
     const resumen = await getResumenClubSemanal(club_id, weekStart);
     if (!resumen) continue;
-    const filas = resumen.filas.filter((f) => agentIds.includes(f.agentId));
+    const suyos = new Set(pares.filter((x) => x.clubId === club_id).map((x) => x.agentId));
+    const filas = resumen.filas.filter((f) => suyos.has(f.agentId));
     // Sin redondear (igual que la línea de club), así club sin la super agencia + super agencia al mismo % = club entero, al centavo.
     const resultado = filas.reduce((t, f) => t + f.resultado, 0);
     const rake = filas.reduce((t, f) => t + f.rakeTotal, 0);
@@ -543,8 +534,6 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput): Promi
     );
     if (ex.rows[0]) return sumarAlCierreExistente(ex.rows[0].id, input);
   }
-  // Agentes que se liquidan por su super agencia: salen de las líneas "Club total" de este mismo cierre.
-  const agentesExcluidos = await agentesDeSuperAgencias(saIds);
 
   const client: PoolClient = await pool.connect();
   try {
@@ -587,6 +576,8 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput): Promi
 
     for (const linea of input.lineas) {
       if (linea.tipo === "CLUB") {
+        // Agentes que en este club se liquidan por su super agencia: salen de la línea "Club total" de este mismo cierre.
+        const agentesExcluidos = await agentesDeSuperAgenciasEnClub(saIds, linea.clubId);
         const preview = await calcularLineaClubPreview(linea.clubId, input.weekStart, linea.rakebackPct as number, rodeoAFavor, agentesExcluidos);
         weekEnd = weekEnd ?? preview.resumen.weekEnd;
 

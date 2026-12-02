@@ -3,6 +3,7 @@ import { z } from "zod";
 import { listBalancesByAgent, listMovementsByAgent } from "../repo/ledger.js";
 import { requireAuth, type AuthedRequest } from "../lib/auth.js";
 import { pool } from "../db/pool.js";
+import { paresSuperAgenciaSemana } from "../repo/superAgencias.js";
 import { calcularCierre } from "../engine/cierre.js";
 import {
   getSemanasDisponiblesSupervisor,
@@ -498,8 +499,9 @@ portalRouter.get("/mi-proveedor/cierres/:id/detalle", requireAuth, async (req: A
     const lineas = await listLineasCierreProveedor(req.params.id);
     // Super agencias liquidadas en este cierre (02/12/2026): sus agentes van en su propia línea y no en la del club.
     const saIds = [...new Set((lineas as any[]).filter((l) => l.tipo === "SUPER_AGENCIA" && l.super_agencia_id).map((l) => l.super_agencia_id))];
-    const agentesSa = saIds.length
-      ? (await pool.query(`SELECT id, super_agencia_id FROM agents WHERE super_agencia_id = ANY($1::text[])`, [saIds])).rows
+    // Por (agente, club): la super agencia de un agente puede cambiar según el club.
+    const paresSa = saIds.length
+      ? (await paresSuperAgenciaSemana(String(cab.rows[0].week_start).slice(0, 10))).filter((x) => saIds.includes(x.superAgenciaId))
       : [];
     const salida = [];
     for (const l of lineas as any[]) {
@@ -525,11 +527,11 @@ portalRouter.get("/mi-proveedor/cierres/:id/detalle", requireAuth, async (req: A
       // exactamente el monto de la línea. En una línea de AGENTE el % ya es el del proveedor, no se toca.
       let agentes = filas.rows;
       if (l.tipo === "CLUB") {
-        const fuera = new Set(agentesSa.map((x: any) => x.id));
+        const fuera = new Set(paresSa.filter((x) => x.clubId === l.club_id).map((x) => x.agentId));
         agentes = agentes.filter((a: any) => !fuera.has(a.agent_id));
       } else if (l.tipo === "SUPER_AGENCIA") {
         // Solo sus agentes, con el % de la línea y sin rodeo (la línea de super agencia no lo lleva).
-        const suyos = new Set(agentesSa.filter((x: any) => x.super_agencia_id === l.super_agencia_id).map((x: any) => x.id));
+        const suyos = new Set(paresSa.filter((x) => x.superAgenciaId === l.super_agencia_id && x.clubId === l.club_id).map((x) => x.agentId));
         const pct = Number(l.rakeback_pct);
         agentes = agentes
           .filter((a: any) => suyos.has(a.agent_id))

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAdmin, type AuthedRequest } from "../lib/auth.js";
 import { listClubs, listAgents } from "../repo/catalog.js";
+import { agentesDeSuperAgenciasEnClub } from "../repo/superAgencias.js";
 import {
   listProveedores,
   crearProveedor,
@@ -28,7 +29,6 @@ import {
   eliminarProveedorDefinitivo,
   calcularLineaClubPreview,
   calcularLineaSuperAgenciaPreview,
-  agentesDeSuperAgencias,
   proveedorRodeoAFavorNuestro,
   listAutoCierreClubesProveedor,
   listAutoCierreClubesTodos,
@@ -194,7 +194,7 @@ proveedoresRouter.get("/cierre-club-preview", requireAuth, requireAdmin, async (
     const provId = typeof req.query.proveedorId === "string" ? req.query.proveedorId : undefined;
     // Super agencias liquidadas en el mismo cierre (02/12/2026): sus agentes no entran en el Club total.
     const saIds = typeof req.query.excluirSuperAgencias === "string" && req.query.excluirSuperAgencias ? req.query.excluirSuperAgencias.split(",") : [];
-    res.json(await calcularLineaClubPreview(clubId, weekStart, pct, await proveedorRodeoAFavorNuestro(provId), await agentesDeSuperAgencias(saIds)));
+    res.json(await calcularLineaClubPreview(clubId, weekStart, pct, await proveedorRodeoAFavorNuestro(provId), await agentesDeSuperAgenciasEnClub(saIds, clubId)));
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }
