@@ -15,7 +15,15 @@ CREATE TABLE IF NOT EXISTS super_agencias (
 CREATE UNIQUE INDEX IF NOT EXISTS uq_super_agencias_name ON super_agencias (lower(name));
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS super_agencia_id TEXT REFERENCES super_agencias(id) ON DELETE SET NULL;
 -- Proveedor de la super agencia (02/12/2026, pedido de Leo): opcional. Se liquida dentro del cierre de ese proveedor.
-ALTER TABLE super_agencias ADD COLUMN IF NOT EXISTS proveedor_id TEXT REFERENCES proveedores(id) ON DELETE SET NULL;`;
+ALTER TABLE super_agencias ADD COLUMN IF NOT EXISTS proveedor_id TEXT REFERENCES proveedores(id) ON DELETE SET NULL;
+-- Super agencia por club (02/12/2026, pedido de Leo: "legolaaz12 en Fénix GG es de una super agencia y en TeamBack GG de otra").
+-- Sin fila = vale la general del agente (agents.super_agencia_id). Con fila y super_agencia_id NULL = en ese club no es de ninguna.
+CREATE TABLE IF NOT EXISTS agent_club_super_agencia (
+  agent_id          TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+  club_id           TEXT NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  super_agencia_id  TEXT REFERENCES super_agencias(id) ON DELETE SET NULL,
+  PRIMARY KEY (agent_id, club_id)
+);`;
 
 let schema: Promise<void> | null = null;
 export function asegurarSchemaSuperAgencias(): Promise<void> {
@@ -46,6 +54,50 @@ export async function asignarProveedorSuperAgencia(id: string, proveedorId: stri
   }
 }
 
+/** Super agencia que vale para un agente en un club: la del club si tiene una propia (aunque sea "ninguna"), si no la general.
+ *  Expresión SQL para usar con `agents a` y un club (columna o parámetro); necesita el LEFT JOIN de joinSaClub. */
+export const SA_EFECTIVA = `(CASE WHEN sac.agent_id IS NOT NULL THEN sac.super_agencia_id ELSE a.super_agencia_id END)`;
+export const joinSaClub = (clubExpr: string) => `LEFT JOIN agent_club_super_agencia sac ON sac.agent_id = a.id AND sac.club_id = ${clubExpr}`;
+
+/** Fija la super agencia de un agente en un club. modo "general" = sacar la excepción (vuelve a la general del agente). */
+export async function asignarSuperAgenciaClub(agentId: string, clubId: string, valor: { general: true } | { superAgenciaId: string | null }) {
+  await asegurarSchemaSuperAgencias();
+  if ("general" in valor) {
+    await pool.query(`DELETE FROM agent_club_super_agencia WHERE agent_id = $1 AND club_id = $2`, [agentId, clubId]);
+    return;
+  }
+  try {
+    await pool.query(
+      `INSERT INTO agent_club_super_agencia (agent_id, club_id, super_agencia_id) VALUES ($1,$2,$3)
+       ON CONFLICT (agent_id, club_id) DO UPDATE SET super_agencia_id = EXCLUDED.super_agencia_id`,
+      [agentId, clubId, valor.superAgenciaId]
+    );
+  } catch (e: any) {
+    if (e?.code === "23503") throw new Error("Esa super agencia, agente o club ya no existe.");
+    throw e;
+  }
+}
+
+/** Pares (agente, club) con cierre esa semana y la super agencia que vale para cada uno (solo los que tienen alguna). */
+export async function paresSuperAgenciaSemana(weekStart: string): Promise<{ agentId: string; clubId: string; superAgenciaId: string }[]> {
+  await asegurarSchemaSuperAgencias();
+  const r = await pool.query(
+    `SELECT DISTINCT wc.agent_id, wc.club_id, ${SA_EFECTIVA} AS sa_id
+     FROM weekly_closings wc JOIN agents a ON a.id = wc.agent_id ${joinSaClub("wc.club_id")}
+     WHERE wc.week_start = $1 AND wc.status <> 'REVERTIDO' AND ${SA_EFECTIVA} IS NOT NULL`,
+    [weekStart]
+  );
+  return r.rows.map((x: any) => ({ agentId: x.agent_id, clubId: x.club_id, superAgenciaId: x.sa_id }));
+}
+
+/** Agentes que en ese club son de alguna de esas super agencias. */
+export async function agentesDeSuperAgenciasEnClub(saIds: string[], clubId: string): Promise<string[]> {
+  if (!saIds.length) return [];
+  await asegurarSchemaSuperAgencias();
+  const r = await pool.query(`SELECT a.id FROM agents a ${joinSaClub("$2")} WHERE ${SA_EFECTIVA} = ANY($1::text[])`, [saIds, clubId]);
+  return r.rows.map((x: any) => x.id);
+}
+
 /** Crea la super agencia, o devuelve la existente si ya hay una con ese nombre (sin distinguir mayúsculas). */
 export async function crearSuperAgencia(nombre: string): Promise<{ id: string; name: string }> {
   await asegurarSchemaSuperAgencias();
@@ -73,38 +125,53 @@ function r2(n: number) {
 export async function resumenSuperAgencias(weekStartIn?: string) {
   await asegurarSchemaSuperAgencias();
 
+  // Desde el 02/12/2026 la super agencia es por (agente, club): ver SA_EFECTIVA.
   const semanasR = await pool.query(
     `SELECT DISTINCT wc.week_start::date::text AS ws FROM weekly_closings wc
-     JOIN agents a ON a.id = wc.agent_id
-     WHERE a.super_agencia_id IS NOT NULL AND wc.status <> 'REVERTIDO' ORDER BY 1 DESC`
+     JOIN agents a ON a.id = wc.agent_id ${joinSaClub("wc.club_id")}
+     WHERE ${SA_EFECTIVA} IS NOT NULL AND wc.status <> 'REVERTIDO' ORDER BY 1 DESC`
   );
   const semanas: string[] = semanasR.rows.map((x: any) => x.ws);
   const weekStart = weekStartIn && semanas.includes(weekStartIn) ? weekStartIn : semanas[0] ?? null;
 
-  const [sasR, agentesR] = await Promise.all([
+  // Saldo actual por (agente, club) con la super agencia que vale en ese club. Los clubes de un agente son los de sus deals,
+  // sus saldos y sus cierres. Un agente con super agencia general y sin ningún club igual aparece (saldo 0).
+  const [sasR, paresR, sueltosR] = await Promise.all([
     pool.query(`SELECT sa.id, sa.name, sa.proveedor_id, p.name AS proveedor_name FROM super_agencias sa LEFT JOIN proveedores p ON p.id = sa.proveedor_id ORDER BY lower(sa.name)`),
     pool.query(
-      `SELECT a.id, a.name, a.super_agencia_id, a.active,
-              COALESCE(bal.saldo_balance,0) + COALESCE(mesas.total_mesas,0) AS saldo_total
-       FROM agents a
-       LEFT JOIN (SELECT agent_id, SUM(amount) AS saldo_balance FROM balances GROUP BY agent_id) bal ON bal.agent_id = a.id
-       LEFT JOIN (SELECT agent_id, SUM(result) AS total_mesas FROM weekly_closings
-                  WHERE system = 'PREPAGO' AND status <> 'REVERTIDO' GROUP BY agent_id) mesas ON mesas.agent_id = a.id
+      `WITH pares AS (
+         SELECT agent_id, club_id FROM agent_club_deals
+         UNION SELECT agent_id, club_id FROM balances
+         UNION SELECT agent_id, club_id FROM weekly_closings WHERE status <> 'REVERTIDO'
+       )
+       SELECT p.agent_id, p.club_id, c.name AS club_name, a.name, a.active, ${SA_EFECTIVA} AS sa_id,
+              COALESCE(b.amount,0) + COALESCE(m.total_mesas,0) AS saldo
+       FROM pares p
+       JOIN agents a ON a.id = p.agent_id
+       JOIN clubs c ON c.id = p.club_id
+       ${joinSaClub("p.club_id")}
+       LEFT JOIN balances b ON b.agent_id = p.agent_id AND b.club_id = p.club_id
+       LEFT JOIN (SELECT agent_id, club_id, SUM(result) AS total_mesas FROM weekly_closings
+                  WHERE system = 'PREPAGO' AND status <> 'REVERTIDO' GROUP BY agent_id, club_id) m
+              ON m.agent_id = p.agent_id AND m.club_id = p.club_id
+       WHERE ${SA_EFECTIVA} IS NOT NULL OR a.super_agencia_id IS NOT NULL
+             OR EXISTS (SELECT 1 FROM agent_club_super_agencia x WHERE x.agent_id = a.id AND x.super_agencia_id IS NOT NULL)`
+    ),
+    pool.query(
+      `SELECT a.id, a.name, a.active, a.super_agencia_id FROM agents a
        WHERE a.super_agencia_id IS NOT NULL
-       ORDER BY a.name`
+         AND NOT EXISTS (SELECT 1 FROM agent_club_deals d WHERE d.agent_id = a.id)
+         AND NOT EXISTS (SELECT 1 FROM balances b WHERE b.agent_id = a.id)
+         AND NOT EXISTS (SELECT 1 FROM weekly_closings w WHERE w.agent_id = a.id AND w.status <> 'REVERTIDO')`
     ),
   ]);
-  const saDeAgente = new Map<string, string>(agentesR.rows.map((a: any) => [a.id, a.super_agencia_id]));
+  // Clubes de cada agente (para saber si está repartido entre super agencias).
+  const clubesDeAgente = new Map<string, number>();
+  for (const x of paresR.rows) clubesDeAgente.set(x.agent_id, (clubesDeAgente.get(x.agent_id) ?? 0) + 1);
 
-  // Clubes donde algún agente de super agencia tiene cierre esa semana.
-  const clubesR = weekStart
-    ? await pool.query(
-        `SELECT DISTINCT wc.club_id FROM weekly_closings wc JOIN agents a ON a.id = wc.agent_id
-         WHERE a.super_agencia_id IS NOT NULL AND wc.week_start = $1 AND wc.status <> 'REVERTIDO'`,
-        [weekStart]
-      )
-    : { rows: [] as any[] };
-  const clubIds: string[] = clubesR.rows.map((x: any) => x.club_id);
+  const pares = weekStart ? await paresSuperAgenciaSemana(weekStart) : [];
+  const saDePar = new Map<string, string>(pares.map((x) => [`${x.agentId}|${x.clubId}`, x.superAgenciaId]));
+  const clubIds: string[] = [...new Set(pares.map((x) => x.clubId))];
 
   const [resumenes, pctR] = await Promise.all([
     Promise.all(clubIds.map((id) => getResumenClubSemanal(id, weekStart as string))),
@@ -129,7 +196,7 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
     if (!res) continue;
     const ref = pctPorClub.get(res.clubId) ?? null;
     for (const f of res.filas) {
-      const saId = saDeAgente.get(f.agentId);
+      const saId = saDePar.get(`${f.agentId}|${res.clubId}`);
       if (!saId) continue;
       const estimado = ref ? r2(-(f.resultado + f.rakeTotal * ref.pct)) : null;
       const arr = filasPorSa.get(saId) ?? [];
@@ -154,7 +221,22 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
   }
 
   const superAgencias = sasR.rows.map((sa: any) => {
-    const agentes = agentesR.rows.filter((a: any) => a.super_agencia_id === sa.id);
+    const porAgente = new Map<string, { id: string; name: string; active: boolean; saldo: number; clubes: string[]; parcial: boolean }>();
+    for (const x of paresR.rows) {
+      if (x.sa_id !== sa.id) continue;
+      const ag = porAgente.get(x.agent_id) ?? { id: x.agent_id, name: x.name, active: x.active, saldo: 0, clubes: [] as string[], parcial: false };
+      ag.saldo += Number(x.saldo);
+      ag.clubes.push(x.club_name);
+      porAgente.set(x.agent_id, ag);
+    }
+    for (const x of sueltosR.rows) {
+      if (x.super_agencia_id === sa.id) porAgente.set(x.id, { id: x.id, name: x.name, active: x.active, saldo: 0, clubes: [], parcial: false });
+    }
+    for (const ag of porAgente.values()) {
+      ag.parcial = ag.clubes.length > 0 && ag.clubes.length < (clubesDeAgente.get(ag.id) ?? 0);
+      ag.clubes.sort((p, q) => p.localeCompare(q));
+    }
+    const agentes = [...porAgente.values()].sort((p, q) => p.name.localeCompare(q.name));
     const filas = (filasPorSa.get(sa.id) ?? []).sort((a, b) => a.clubName.localeCompare(b.clubName) || a.agentName.localeCompare(b.agentName));
     const sum = (k: string) => r2(filas.reduce((t, f) => t + (Number(f[k]) || 0), 0));
     const sinPct = filas.some((f) => f.estimadoProveedor === null);
@@ -163,8 +245,9 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
       name: sa.name,
       proveedorId: sa.proveedor_id ?? null,
       proveedorName: sa.proveedor_name ?? null,
-      agentes: agentes.map((a: any) => ({ id: a.id, name: a.name, active: a.active, saldo: r2(Number(a.saldo_total)) })),
-      saldoAgentes: r2(agentes.reduce((t: number, a: any) => t + Number(a.saldo_total), 0)),
+      // parcial = el agente tiene otros clubes en otra super agencia (o en ninguna): se muestran sus clubes de esta.
+      agentes: agentes.map((a) => ({ id: a.id, name: a.name, active: a.active, saldo: r2(a.saldo), clubes: a.clubes, parcial: a.parcial })),
+      saldoAgentes: r2(agentes.reduce((t, a) => t + a.saldo, 0)),
       semana: {
         agentesConCierre: new Set(filas.map((f) => f.agentId)).size,
         jugadores: filas.some((f) => f.jugadores != null) ? filas.reduce((t, f) => t + (Number(f.jugadores) || 0), 0) : null,

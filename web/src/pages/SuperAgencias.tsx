@@ -10,6 +10,8 @@ import Cifra from "../components/Cifra";
 // los números de la semana de sus agentes (los mismos de "Resumen por club", filtrados) y el saldo actual de esos agentes.
 // El "estimado con el proveedor" es provisorio hasta que se defina el cierre por super agencia: ver repo/superAgencias.ts.
 const color = (n: number) => (n > 0.004 ? "var(--green)" : n < -0.004 ? "var(--red)" : "var(--text-dim)");
+// Un agente puede ser de una super agencia en un club y de otra en otro (02/12/2026): en ese caso se nombran los clubes de esta.
+const nombreAg = (a: any) => (a.parcial ? `${a.name} (${a.clubes.join(", ")})` : a.name);
 const pctTxt = (p: number | null) => (p == null ? "" : `${Math.round(p * 10000) / 100}%`);
 
 function Detalle({ sa }: { sa: any }) {
@@ -68,7 +70,7 @@ function Detalle({ sa }: { sa: any }) {
       )}
       {sinCierre.length > 0 && (
         <div className="saldo-sub m-0 mt-2">
-          Sin cierre esa semana: {sinCierre.map((a: any) => `${a.name}${a.active ? "" : " (inactivo)"} · saldo ${usd(a.saldo)}`).join(" · ")}
+          Sin cierre esa semana: {sinCierre.map((a: any) => `${nombreAg(a)}${a.active ? "" : " (inactivo)"} · saldo ${usd(a.saldo)}`).join(" · ")}
         </div>
       )}
     </div>
@@ -123,7 +125,7 @@ export default function SuperAgencias() {
       <div className="topbar">
         <div>
           <h2>Super agencias <Ayuda>Cómo queda cada super agencia: los números de la semana de sus agentes (los mismos de "Resumen por club") y el saldo actual
-            de esos agentes. Es solo para ver: no cambia ningún cierre ni saldo. Las super agencias se asignan a cada agente en Administración.</Ayuda></h2>
+            de esos agentes. Es solo para ver: no cambia ningún cierre ni saldo. La super agencia general se asigna a cada agente en Administración, y se puede cambiar por club en los deals del agente.</Ayuda></h2>
           <Contexto
             chips={[
               data && { texto: `${sas.length} super agencia${sas.length === 1 ? "" : "s"}` },
@@ -189,7 +191,7 @@ export default function SuperAgencias() {
                         {s.filas.length === 0 && <span className="pill">Sin cierres esa semana</span>}
                       </div>
                       <div className="saldo-sub m-0 mt-1">
-                        {sa.agentes.length === 0 ? "Sin agentes asignados" : sa.agentes.map((a: any) => a.name).join(" · ")}
+                        {sa.agentes.length === 0 ? "Sin agentes asignados" : sa.agentes.map(nombreAg).join(" · ")}
                       </div>
                       <div className="sa-prov mt-2" onClick={(e) => e.stopPropagation()}>
                         <span className="saldo-sub m-0">Proveedor</span>

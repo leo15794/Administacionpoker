@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { listSuperAgencias, crearSuperAgencia, asignarProveedorSuperAgencia } from "../repo/superAgencias.js";
+import { listSuperAgencias, crearSuperAgencia, asignarProveedorSuperAgencia, asignarSuperAgenciaClub } from "../repo/superAgencias.js";
 import { z } from "zod";
 import { requireAuth, requireAdmin, type AuthedRequest } from "../lib/auth.js";
 import {
@@ -113,6 +113,19 @@ catalogRouter.patch("/super-agencias/:id", requireAuth, requireAdmin, async (req
   if (!parsed.success) return res.status(400).json({ error: "Datos inválidos." });
   try {
     res.json(await asignarProveedorSuperAgencia(req.params.id, parsed.data.proveedorId));
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Super agencia de un agente en un club (02/12/2026, pedido de Leo): "general" = usar la del agente; null = ninguna en ese club.
+catalogRouter.put("/agents/:id/super-agencia-club/:clubId", requireAuth, requireAdmin, async (req, res) => {
+  const parsed = z.object({ superAgenciaId: z.union([z.literal("general"), z.string().min(1), z.null()]) }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Datos inválidos." });
+  try {
+    const v = parsed.data.superAgenciaId;
+    await asignarSuperAgenciaClub(req.params.id, req.params.clubId, v === "general" ? { general: true } : { superAgenciaId: v });
+    res.json({ ok: true });
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }

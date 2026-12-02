@@ -91,8 +91,15 @@ export default function Agentes() {
   const [configurandoClub, setConfigurandoClub] = useState<any | null>(null);
   const [reglasAgent, setReglasAgent] = useState<{ id: string; name: string } | null>(null);
 
+  // Catálogo de super agencias, para elegir la de cada deal (02/12/2026: puede ser distinta por club).
+  const [superAgenciasCat, setSuperAgenciasCat] = useState<any[]>([]);
   function refresh() {
-    api.agentes(verDadosDeBaja).then(setAgentes);
+    api.superAgencias().then(setSuperAgenciasCat).catch(() => {});
+    api.agentes(verDadosDeBaja).then((lista: any[]) => {
+      setAgentes(lista);
+      // Mantener el agente abierto al día (ej. sus super agencias después de cambiar la de un club).
+      setSelected((sel: any) => (sel ? lista.find((x) => x.id === sel.id) ?? sel : sel));
+    });
     api.clubes().then(setClubes);
     api.todosLosDeals().then((deals: any[]) => {
       const map: Record<string, any[]> = {};
@@ -186,7 +193,8 @@ export default function Agentes() {
   const sinDealDe = (a: any) => (dealsPorAgente[a.id]?.length ?? 0) === 0;
   const activos = agentes.filter((a) => a.active !== false);
   const supervisores = [...new Set(activos.map((a) => a.supervisor).filter(Boolean) as string[])].sort((x, y) => x.localeCompare(y));
-  const superAgenciasUsadas = [...new Set(activos.map((a) => a.super_agencia).filter(Boolean) as string[])].sort((x, y) => x.localeCompare(y));
+  const sasDe = (a: any): string[] => a.super_agencias ?? (a.super_agencia ? [a.super_agencia] : []);
+  const superAgenciasUsadas = [...new Set(activos.flatMap(sasDe))].sort((x, y) => x.localeCompare(y));
   const tipoDe = (a: any) => (a.account_type as string) ?? a.default_system;
   const num = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
   const min = num(minimo);
@@ -194,10 +202,10 @@ export default function Agentes() {
   const base = agentes.filter(
     (a) =>
       (vista === "baja" ? a.active === false : a.active !== false) &&
-      (q === "" || a.name.toLowerCase().includes(q) || String(a.external_id ?? "").toLowerCase().includes(q) || String(a.supervisor ?? "").toLowerCase().includes(q) || String(a.super_agencia ?? "").toLowerCase().includes(q)) &&
+      (q === "" || a.name.toLowerCase().includes(q) || String(a.external_id ?? "").toLowerCase().includes(q) || String(a.supervisor ?? "").toLowerCase().includes(q) || sasDe(a).some((s) => s.toLowerCase().includes(q))) &&
       (supFiltro === "" || (supFiltro === "__ninguno__" ? !a.supervisor : a.supervisor === supFiltro)) &&
       (tipoFiltro === "" || tipoDe(a) === tipoFiltro) &&
-      (saFiltro === "" || (saFiltro === "__ninguna__" ? !a.super_agencia : a.super_agencia === saFiltro)) &&
+      (saFiltro === "" || (saFiltro === "__ninguna__" ? sasDe(a).length === 0 : sasDe(a).includes(saFiltro))) &&
       (min === null || Number(a.saldo_total ?? 0) >= min) &&
       (max === null || Number(a.saldo_total ?? 0) <= max)
   );
@@ -254,7 +262,7 @@ export default function Agentes() {
           sin ID de plataforma
         </span>
       )}
-      {a.super_agencia ? <> · <span className="sa-tag" title="Super agencia (informativo)">{a.super_agencia}</span></> : null}
+      {sasDe(a).map((s) => <span key={s}> · <span className="sa-tag" title="Super agencia (informativo)">{s}</span></span>)}
       {conSup && a.supervisor ? " · Sup. " + a.supervisor : ""}
     </>
   );
@@ -519,7 +527,7 @@ export default function Agentes() {
                     <div className="saldo-sub mt-1">
                       <TipoDot a={selected} />
                       {selected.external_id ? ` · ID ${selected.external_id}` : ""}
-                      {selected.super_agencia ? <> · <span className="sa-tag">{selected.super_agencia}</span></> : null} · saldo{" "}
+                      {sasDe(selected).map((s) => <span key={s}> · <span className="sa-tag">{s}</span></span>)} · saldo{" "}
                       <b style={{ color: Number(selected.saldo_total) < 0 ? "var(--red)" : "var(--green)" }}>{usd(selected.saldo_total)}</b>
                     </div>
                   </div>
@@ -559,6 +567,12 @@ export default function Agentes() {
                       <div>Rebate<b style={Number(d.rebate_pct) < 0 ? { color: "var(--red)" } : undefined}>{pct(d.rebate_pct)}</b></div>
                       <div>Sistema<b className="text-sm mt-1">{d.system === "PREPAGO" ? "Prepago" : "Win/Lose"}</b></div>
                     </div>
+                    <DealSuperAgencia
+                      deal={d}
+                      general={selected.super_agencia ?? null}
+                      superAgencias={superAgenciasCat}
+                      onCambio={async () => { await cargarDeals(selected.id); refresh(); }}
+                    />
                     {d.notes && <div className="muted mt-2 text-xs">{d.notes}</div>}
                   </div>
                 ))}
@@ -764,9 +778,9 @@ function EditarAgente({
           </select>
         </div>
         <div className="field">
-          <label>Super agencia (opcional)</label>
+          <label>Super agencia general (opcional)</label>
           <SelectorSuperAgencia value={superAgenciaId} onChange={setSuperAgenciaId} />
-          <div className="muted text-xs mt-1">Solo informativo: no cambia saldos, cierres ni deals.</div>
+          <div className="muted text-xs mt-1">Vale para todos sus clubes. Si en un club juega para otra super agencia, cambiala en ese deal (Deals del agente).</div>
         </div>
         <div className="field">
           <label>ID en la plataforma (opcional)</label>
@@ -1985,6 +1999,35 @@ function NuevoDeal({
         {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
         <button className="btn" disabled={loading}>{loading ? "Guardando..." : "Guardar deal"}</button>
       </form>
+    </div>
+  );
+}
+
+// Super agencia de un deal (02/12/2026, pedido de Leo: "legolaaz12 en Fénix GG es de una super agencia y en TeamBack GG de otra").
+// "General" = la que tiene el agente en Administración; se puede cambiar solo para este club o dejarlo sin ninguna.
+function DealSuperAgencia({ deal, general, superAgencias, onCambio }: { deal: any; general: string | null; superAgencias: any[]; onCambio: () => Promise<void> }) {
+  const { alertDialog } = useConfirmDialog();
+  const [guardando, setGuardando] = useState(false);
+  const valor = deal.sa_propia ? deal.super_agencia_id ?? "__ninguna__" : "general";
+  async function cambiar(v: string) {
+    setGuardando(true);
+    try {
+      await api.asignarSuperAgenciaClub(deal.agent_id, deal.club_id, v === "general" ? "general" : v === "__ninguna__" ? null : v);
+      await onCambio();
+    } catch (err: any) {
+      await alertDialog(err.message || "No se pudo cambiar la super agencia.");
+    } finally {
+      setGuardando(false);
+    }
+  }
+  return (
+    <div className="deal-sa">
+      <span>Super agencia en {deal.club_name}</span>
+      <select value={valor} disabled={guardando} onChange={(e) => cambiar(e.target.value)}>
+        <option value="general">{general ? `La general (${general})` : "La general (ninguna)"}</option>
+        <option value="__ninguna__">Ninguna en este club</option>
+        {superAgencias.map((sa) => <option key={sa.id} value={sa.id}>Solo acá: {sa.name}</option>)}
+      </select>
     </div>
   );
 }

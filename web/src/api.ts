@@ -413,6 +413,9 @@ export const api = {
   resumenSuperAgencias: (weekStart?: string) => request(`/dashboard/super-agencias${weekStart ? `?weekStart=${weekStart}` : ""}`),
   asignarProveedorSuperAgencia: (id: string, proveedorId: string | null) =>
     request(`/catalog/super-agencias/${id}`, { method: "PATCH", body: JSON.stringify({ proveedorId }) }),
+  // Super agencia por club (02/12/2026): "general" = la del agente, null = ninguna en ese club.
+  asignarSuperAgenciaClub: (agentId: string, clubId: string, superAgenciaId: string | null | "general") =>
+    request(`/catalog/agents/${agentId}/super-agencia-club/${clubId}`, { method: "PUT", body: JSON.stringify({ superAgenciaId }) }),
   crearSuperAgencia: (name: string) => request("/catalog/super-agencias", { method: "POST", body: JSON.stringify({ name }) }),
   crearAgente: (data: { name: string; defaultSystem: "PREPAGO" | "WIN_LOSE"; supervisor?: string; accountType?: AccountType; superAgenciaId?: string }) =>
     request("/catalog/agents", { method: "POST", body: JSON.stringify(data) }),
