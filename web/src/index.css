@@ -4155,3 +4155,24 @@ body.dp-dragging-menu .dock-fichas.df-arrastrable { cursor: grabbing; }
   line-height: 16px;
   vertical-align: 1px;
 }
+
+/* ---------- Pendientes de la auditoría visual (02/12/2026) -- solo celular ----------
+   1) Las tablas dentro de las tarjetas nuevas (.wm-card.wm-tabla, ej. Usuarios) no tenían el
+      "salvavidas" de .panel: en el celular la tabla se salía de la tarjeta y arrastraba toda la
+      página de costado. Ahora scrollea sola adentro de su tarjeta, igual que en .panel.
+   2) Resumen: el encabezado ocupaba un pantallazo entero y la primera cifra (Ganancia semanal)
+      quedaba debajo del dock. Se compacta el encabezado para que las cifras se vean sin bajar.
+   En PC no cambia nada. */
+@media (max-width: 768px) {
+  .wm-tabla { overflow-x: auto; }
+
+  .dash-header { padding: 12px 14px; gap: 6px; margin-bottom: 14px; }
+  .dash-header h2 { font-size: var(--fs-2xl); }
+  .dash-header::after { font-size: 48px; }
+  .dash-header .ctx-chips { margin-top: 6px; gap: 6px; }
+  .dash-header-right { width: 100%; }
+  .dash-updated-at { text-align: left; }
+  .dash-updated-at strong { display: inline; margin-left: 4px; }
+  .dash-header + .dash-section { margin-top: 0; margin-bottom: 8px; }
+  .dash-header + .dash-section .dash-section-subtitle { display: none; }
+}
