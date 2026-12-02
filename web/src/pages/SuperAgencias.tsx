@@ -80,6 +80,30 @@ export default function SuperAgencias() {
   const [weekStart, setWeekStart] = useState("");
   const [error, setError] = useState("");
   const [abiertos, setAbiertos] = useState<Record<string, boolean>>({});
+  const [proveedores, setProveedores] = useState<any[]>([]);
+  const [guardando, setGuardando] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.proveedores().then(setProveedores).catch(() => {});
+  }, []);
+
+  // Proveedor de la super agencia (02/12/2026, pedido de Leo): opcional; con proveedor, se puede liquidar en el cierre de ese proveedor.
+  async function cambiarProveedor(saId: string, proveedorId: string) {
+    setGuardando(saId);
+    setError("");
+    try {
+      await api.asignarProveedorSuperAgencia(saId, proveedorId || null);
+      const p = proveedores.find((x) => x.id === proveedorId);
+      setData((d: any) => ({
+        ...d,
+        superAgencias: d.superAgencias.map((x: any) => (x.id === saId ? { ...x, proveedorId: proveedorId || null, proveedorName: p?.name ?? null } : x)),
+      }));
+    } catch (e: any) {
+      setError(e.message || "No se pudo guardar el proveedor.");
+    } finally {
+      setGuardando(null);
+    }
+  }
 
   useEffect(() => {
     setError("");
@@ -166,6 +190,13 @@ export default function SuperAgencias() {
                       </div>
                       <div className="saldo-sub m-0 mt-1">
                         {sa.agentes.length === 0 ? "Sin agentes asignados" : sa.agentes.map((a: any) => a.name).join(" · ")}
+                      </div>
+                      <div className="sa-prov mt-2" onClick={(e) => e.stopPropagation()}>
+                        <span className="saldo-sub m-0">Proveedor</span>
+                        <select value={sa.proveedorId ?? ""} disabled={guardando === sa.id} onChange={(e) => cambiarProveedor(sa.id, e.target.value)}>
+                          <option value="">Sin proveedor</option>
+                          {proveedores.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                        </select>
                       </div>
                     </div>
                     <div className="rd-nums">

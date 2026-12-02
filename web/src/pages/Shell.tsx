@@ -226,6 +226,7 @@ const NAV_ITEMS: { key: string; to: string; end?: boolean; icon: keyof typeof ic
   { key: "wallet", to: "/dashboard/wallet", icon: "wallet", label: "Wallet", group: "finanzas" },
   { key: "garantias", to: "/dashboard/garantias", icon: "garantias", label: "Garantías", group: "finanzas" },
   { key: "proveedores", to: "/dashboard/proveedores", icon: "proveedores", label: "Proveedores", group: "finanzas" },
+  { key: "superAgencias", to: "/dashboard/super-agencias", icon: "agentes", label: "Super agencias", group: "finanzas" },
   { key: "supervisores", to: "/dashboard/supervisores", icon: "supervisores", label: "Supervisores", group: "finanzas" },
   { key: "cuentasAgentes", to: "/dashboard/cuentas-agentes", icon: "cuenta", label: "Agentes", group: "finanzas" },
   // "Rakeback pendiente" salió del menú (21/10/2026, pedido de Leo): todos los agentes se manejan desde Supervisores o Agentes. La ruta
@@ -236,7 +237,6 @@ const NAV_ITEMS: { key: string; to: string; end?: boolean; icon: keyof typeof ic
   { key: "comisionesReferidos", to: "/dashboard/comisiones-referidos", icon: "comisionesReferidos", label: "Comisiones por referido", group: "finanzas" },
   { key: "resumenClub", to: "/dashboard/resumen-club", icon: "resumenClub", label: "Resumen por club", group: "reportes" },
   { key: "rodeo", to: "/dashboard/rodeo", icon: "rodeo", label: "Resumen de Rodeo", group: "reportes" },
-  { key: "superAgencias", to: "/dashboard/super-agencias", icon: "agentes", label: "Super agencias", group: "reportes" },
   // "Resumen por agente" salió del menú (22/10/2026, pedido de Leo): ya no se usa. La ruta /dashboard/resumen-agentes sigue existiendo (con un aviso) porque algunas alertas de la campana
   // todavía llevan ahí, y por si hay que volver a usarla.
   { key: "resumenFinanciero", to: "/dashboard/resumen-financiero", icon: "resumenFinanciero", label: "Resumen financiero", group: "reportes" },

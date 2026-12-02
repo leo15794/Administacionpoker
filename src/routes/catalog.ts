@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { listSuperAgencias, crearSuperAgencia } from "../repo/superAgencias.js";
+import { listSuperAgencias, crearSuperAgencia, asignarProveedorSuperAgencia } from "../repo/superAgencias.js";
 import { z } from "zod";
 import { requireAuth, requireAdmin, type AuthedRequest } from "../lib/auth.js";
 import {
@@ -102,6 +102,17 @@ catalogRouter.post("/super-agencias", requireAuth, requireAdmin, async (req, res
   if (!parsed.success) return res.status(400).json({ error: "Escribí el nombre de la super agencia." });
   try {
     res.status(201).json(await crearSuperAgencia(parsed.data.name));
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Proveedor de una super agencia (02/12/2026): opcional, null la deja sin proveedor.
+catalogRouter.patch("/super-agencias/:id", requireAuth, requireAdmin, async (req, res) => {
+  const parsed = z.object({ proveedorId: z.string().nullable() }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Datos inválidos." });
+  try {
+    res.json(await asignarProveedorSuperAgencia(req.params.id, parsed.data.proveedorId));
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }

@@ -3,7 +3,8 @@ import { getResumenClubSemanal } from "./clubResumen.js";
 
 // Super agencias (01/12/2026, pedido de Leo): dato SOLO informativo del agente. Catálogo de nombres
 // para elegir al crear/editar un agente en Administración (web/src/components/SelectorSuperAgencia.tsx).
-// No interviene en saldos, cierres, deals ni liquidaciones. El nombre es único sin distinguir
+// No interviene en saldos ni deals. Desde el 02/12/2026 puede tener un proveedor y liquidarse como línea "Super agencia"
+// dentro del cierre de ese proveedor (ver calcularLineaSuperAgenciaPreview en repo/proveedores.ts). El nombre es único sin distinguir
 // mayúsculas, así "norte poker" y "Norte Poker" no quedan como dos super agencias distintas.
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS super_agencias (
@@ -12,7 +13,9 @@ CREATE TABLE IF NOT EXISTS super_agencias (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_super_agencias_name ON super_agencias (lower(name));
-ALTER TABLE agents ADD COLUMN IF NOT EXISTS super_agencia_id TEXT REFERENCES super_agencias(id) ON DELETE SET NULL;`;
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS super_agencia_id TEXT REFERENCES super_agencias(id) ON DELETE SET NULL;
+-- Proveedor de la super agencia (02/12/2026, pedido de Leo): opcional. Se liquida dentro del cierre de ese proveedor.
+ALTER TABLE super_agencias ADD COLUMN IF NOT EXISTS proveedor_id TEXT REFERENCES proveedores(id) ON DELETE SET NULL;`;
 
 let schema: Promise<void> | null = null;
 export function asegurarSchemaSuperAgencias(): Promise<void> {
@@ -20,10 +23,27 @@ export function asegurarSchemaSuperAgencias(): Promise<void> {
   return schema;
 }
 
-export async function listSuperAgencias(): Promise<{ id: string; name: string }[]> {
+export async function listSuperAgencias(): Promise<{ id: string; name: string; proveedor_id: string | null; proveedor_name: string | null }[]> {
   await asegurarSchemaSuperAgencias();
-  const r = await pool.query(`SELECT id, name FROM super_agencias ORDER BY lower(name)`);
+  const r = await pool.query(
+    `SELECT sa.id, sa.name, sa.proveedor_id, p.name AS proveedor_name
+     FROM super_agencias sa LEFT JOIN proveedores p ON p.id = sa.proveedor_id
+     ORDER BY lower(sa.name)`
+  );
   return r.rows;
+}
+
+/** Asigna (o saca, con null) el proveedor de una super agencia. */
+export async function asignarProveedorSuperAgencia(id: string, proveedorId: string | null) {
+  await asegurarSchemaSuperAgencias();
+  try {
+    const r = await pool.query(`UPDATE super_agencias SET proveedor_id = $2 WHERE id = $1 RETURNING id, name, proveedor_id`, [id, proveedorId || null]);
+    if (!r.rows[0]) throw new Error("Esa super agencia ya no existe.");
+    return r.rows[0];
+  } catch (e: any) {
+    if (e?.code === "23503") throw new Error("Ese proveedor no existe.");
+    throw e;
+  }
 }
 
 /** Crea la super agencia, o devuelve la existente si ya hay una con ese nombre (sin distinguir mayúsculas). */
@@ -62,7 +82,7 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
   const weekStart = weekStartIn && semanas.includes(weekStartIn) ? weekStartIn : semanas[0] ?? null;
 
   const [sasR, agentesR] = await Promise.all([
-    pool.query(`SELECT id, name FROM super_agencias ORDER BY lower(name)`),
+    pool.query(`SELECT sa.id, sa.name, sa.proveedor_id, p.name AS proveedor_name FROM super_agencias sa LEFT JOIN proveedores p ON p.id = sa.proveedor_id ORDER BY lower(sa.name)`),
     pool.query(
       `SELECT a.id, a.name, a.super_agencia_id, a.active,
               COALESCE(bal.saldo_balance,0) + COALESCE(mesas.total_mesas,0) AS saldo_total
@@ -141,6 +161,8 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
     return {
       id: sa.id,
       name: sa.name,
+      proveedorId: sa.proveedor_id ?? null,
+      proveedorName: sa.proveedor_name ?? null,
       agentes: agentes.map((a: any) => ({ id: a.id, name: a.name, active: a.active, saldo: r2(Number(a.saldo_total)) })),
       saldoAgentes: r2(agentes.reduce((t: number, a: any) => t + Number(a.saldo_total), 0)),
       semana: {

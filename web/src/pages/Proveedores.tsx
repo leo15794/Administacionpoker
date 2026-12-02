@@ -877,7 +877,7 @@ function LineasCierre({ lineas }: { lineas: any[] | null }) {
             const rodeo = esAgente ? l.wc_rodeo : l.impacto_rodeo;
             return (
               <tr key={l.id}>
-                <td>{l.tipo === "CLUB" ? "Club total" : l.tipo === "AJUSTE" ? `Ajuste${l.notes ? `: ${l.notes}` : ""}` : "Agente"}</td>
+                <td>{l.tipo === "CLUB" ? "Club total" : l.tipo === "SUPER_AGENCIA" ? `Super agencia ${l.super_agencia_name ?? ""}`.trim() : l.tipo === "AJUSTE" ? `Ajuste${l.notes ? `: ${l.notes}` : ""}` : "Agente"}</td>
                 <td>{l.club_name}</td>
                 <td>{l.agent_name ?? "—"}</td>
                 <td>{resultado !== null && resultado !== undefined ? usd(resultado) : "—"}</td>
@@ -1158,13 +1158,16 @@ function AutoCierreClubesEditor({ proveedorId, clubes }: { proveedorId: string; 
 // del club (nunca se re-tipea, sale de "Resumen por club"), se guarda invertido -- esa
 // inversión es exclusiva de acá. Línea AGENTE: el cierre YA APLICADO de un agente puntual en
 // Cierres semanales, tal cual, sin invertir.
-type LineaTipo = "CLUB" | "AGENTE";
+// Línea SUPER_AGENCIA (02/12/2026, pedido de Leo): elegís una super agencia del proveedor y su %; se calcula como un "Club total"
+// pero solo con los agentes de esa super agencia, y esos agentes salen del Club total del mismo cierre (Leo eligió no contarlos dos veces).
+type LineaTipo = "CLUB" | "AGENTE" | "SUPER_AGENCIA";
 interface LineaState {
   key: number;
   tipo: LineaTipo;
   clubId: string;
-  rakebackPct: string; // solo CLUB
+  rakebackPct: string; // CLUB y SUPER_AGENCIA
   agentId: string; // solo AGENTE
+  superAgenciaId: string; // solo SUPER_AGENCIA
 }
 
 // Ajuste manual del popup de confirmación del cierre (27/10/2026): signo + monto + motivo, se guarda como una línea tipo AJUSTE.
@@ -1179,7 +1182,7 @@ let ajusteSeq = 1;
 
 let lineaKeySeq = 1;
 function nuevaLinea(): LineaState {
-  return { key: lineaKeySeq++, tipo: "CLUB", clubId: "", rakebackPct: "75", agentId: "" };
+  return { key: lineaKeySeq++, tipo: "CLUB", clubId: "", rakebackPct: "75", agentId: "", superAgenciaId: "" };
 }
 
 function LineaClubEditor({
@@ -1187,6 +1190,7 @@ function LineaClubEditor({
   clubes,
   weekStart,
   proveedorId,
+  excluirSa,
   onChange,
   onRemove,
   soloUna,
@@ -1195,6 +1199,7 @@ function LineaClubEditor({
   clubes: any[];
   weekStart: string;
   proveedorId: string;
+  excluirSa: string[];
   onChange: (l: LineaState) => void;
   onRemove: () => void;
   soloUna: boolean;
@@ -1210,11 +1215,11 @@ function LineaClubEditor({
     const pctNum = (Number(linea.rakebackPct) || 0) / 100;
     setCargando(true);
     api
-      .cierreClubPreview(linea.clubId, weekStart, pctNum, proveedorId)
+      .cierreClubPreview(linea.clubId, weekStart, pctNum, proveedorId, excluirSa)
       .then(setPreview)
       .catch((err) => setError(err.message || "No se pudo calcular el preview."))
       .finally(() => setCargando(false));
-  }, [linea.tipo, linea.clubId, linea.rakebackPct, weekStart, proveedorId]);
+  }, [linea.tipo, linea.clubId, linea.rakebackPct, weekStart, proveedorId, excluirSa.join(",")]);
 
   const resumen = preview?.resumen ?? null;
 
@@ -1242,12 +1247,86 @@ function LineaClubEditor({
           {Number(preview.clubRebate) !== 0 && <> · Rebate del club: {usd(preview.clubRebate)}</>}
           {Number(preview.impactoRodeo) !== 0 && <> · Rodeo: {usd(preview.impactoRodeo)}</>}
           {" "}· Cierre bruto = {usd(preview.montoCrudo)} · Se guarda invertido: <b>{usd(preview.montoAplicado)}</b>
+          {preview.excluido && (
+            <div className="mt-1">
+              Sin {preview.excluido.agentes.join(", ")} (resultado {usd(preview.excluido.resultado)}, rake {usd(preview.excluido.rake)}): se liquidan en su línea de super agencia.
+            </div>
+          )}
         </div>
       )}
       {preview && resumen && !error && preview.rodeo && (Math.abs(Number(preview.rodeo.netoClub)) > 0.004 || Number(preview.rodeo.memoriaAnterior) > 0.004) && (
         <div className="mt-2" style={{ maxWidth: 360 }}>
           <div className="muted text-xs mb-1" style={{ fontWeight: 650 }}>RODEO CON MEMORIA DEL PROVEEDOR</div>
           <RodeoProveedorDesglose detalle={preview.rodeo} />
+        </div>
+      )}
+      {!soloUna && (
+        <button type="button" className="btn secondary small mt-2" onClick={onRemove}>Quitar línea</button>
+      )}
+    </div>
+  );
+}
+
+function LineaSuperAgenciaEditor({
+  linea,
+  opciones,
+  weekStart,
+  onChange,
+  onRemove,
+  soloUna,
+}: {
+  linea: LineaState;
+  opciones: any[];
+  weekStart: string;
+  onChange: (l: LineaState) => void;
+  onRemove: () => void;
+  soloUna: boolean;
+}) {
+  const [preview, setPreview] = useState<any | null>(null);
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPreview(null);
+    setError(null);
+    if (!linea.superAgenciaId || !weekStart || !(Number(linea.rakebackPct) >= 0)) return;
+    setCargando(true);
+    api
+      .cierreSuperAgenciaPreview(linea.superAgenciaId, weekStart, (Number(linea.rakebackPct) || 0) / 100)
+      .then(setPreview)
+      .catch((err) => setError(err.message || "No se pudo calcular."))
+      .finally(() => setCargando(false));
+  }, [linea.superAgenciaId, linea.rakebackPct, weekStart]);
+
+  return (
+    <div className="panel mb-3" style={{ background: "rgba(255,255,255,0.02)" }}>
+      <div className="form-grid">
+        <div className="field">
+          <label>Super agencia</label>
+          <select value={linea.superAgenciaId} onChange={(e) => onChange({ ...linea, superAgenciaId: e.target.value })}>
+            <option value="">Elegir...</option>
+            {opciones.map((sa) => <option key={sa.id} value={sa.id}>{sa.name}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label>% rakeback sobre el rake de sus agentes</label>
+          <input value={linea.rakebackPct} onChange={(e) => onChange({ ...linea, rakebackPct: e.target.value })} type="number" step="0.01" />
+        </div>
+      </div>
+      {opciones.length === 0 && (
+        <div className="muted text-xs">Este proveedor no tiene super agencias asignadas. Se asignan en Finanzas › Super agencias.</div>
+      )}
+      {cargando && <div className="muted text-xs">Calculando...</div>}
+      {error && <div className="error text-xs">{error}</div>}
+      {preview && !error && (
+        <div className="muted text-xs mt-2">
+          {preview.clubes.map((c: any) => (
+            <div key={c.clubId}>
+              {c.clubName} ({c.agentes.map((a: any) => a.agentName).join(", ")}): resultado {usd(c.resultado)} + rake {usd(c.rake)} × {Number(linea.rakebackPct) || 0}% ={" "}
+              {usd(c.montoCrudo)} · se guarda invertido: <b>{usd(c.montoAplicado)}</b>
+            </div>
+          ))}
+          <div className="mt-1">Sus agentes salen del Club total de este cierre para no contarlos dos veces. Sin rodeo ni rebate del club.</div>
         </div>
       )}
       {!soloUna && (
@@ -1352,8 +1431,17 @@ function CierreForm({
   const [lineas, setLineas] = useState<LineaState[]>([nuevaLinea()]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
-  const [revision, setRevision] = useState<Array<{ label: string; monto: number }> | null>(null);
+  const [revision, setRevision] = useState<Array<{ label: string; monto: number; clubId?: string }> | null>(null);
   const [ajustes, setAjustes] = useState<AjusteState[]>([]);
+  const [superAgencias, setSuperAgencias] = useState<any[]>([]);
+  // Cierre que el proveedor ya tiene esa semana (ej. el automático de Fénix GG): las líneas nuevas se le suman.
+  const [existente, setExistente] = useState<{ id: string; cierre: number } | null>(null);
+
+  useEffect(() => {
+    api.superAgencias().then(setSuperAgencias).catch(() => {});
+  }, []);
+  const saDelProveedor = superAgencias.filter((sa) => sa.proveedor_id && sa.proveedor_id === proveedorId);
+  const saElegidas = lineas.filter((l) => l.tipo === "SUPER_AGENCIA" && l.superAgenciaId).map((l) => l.superAgenciaId);
 
   function actualizarLinea(idx: number, l: LineaState) {
     setLineas((prev) => prev.map((x, i) => (i === idx ? l : x)));
@@ -1371,6 +1459,11 @@ function CierreForm({
     if (!proveedorId) return setMsg({ ok: false, text: "Elegí un proveedor." });
     if (!weekStart) return setMsg({ ok: false, text: "Elegí la semana." });
     for (const l of lineas) {
+      if (l.tipo === "SUPER_AGENCIA") {
+        if (!l.superAgenciaId) return setMsg({ ok: false, text: "Elegí la super agencia de cada línea de super agencia." });
+        if (!(Number(l.rakebackPct) >= 0) || Number(l.rakebackPct) > 100) return setMsg({ ok: false, text: "El % de cada super agencia tiene que ser un número entre 0 y 100." });
+        continue;
+      }
       if (!l.clubId) return setMsg({ ok: false, text: "Todas las líneas necesitan un club." });
       if (l.tipo === "CLUB" && !(Number(l.rakebackPct) >= 0)) {
         return setMsg({ ok: false, text: "El % de rakeback de cada línea de club tiene que ser un número." });
@@ -1381,22 +1474,64 @@ function CierreForm({
     }
     // Antes de aplicar: popup "¿querés agregar algo más?" con lo calculado de cada línea y los ajustes manuales
     // (27/10/2026, pedido de Leo). Se calcula con los mismos previews que ya muestra cada línea.
+    if (new Set(saElegidas).size !== saElegidas.length) return setMsg({ ok: false, text: "Elegiste la misma super agencia dos veces." });
     setLoading(true);
     try {
-      const calculo = await Promise.all(
-        lineas.map(async (l) => {
-          const club = clubes.find((c) => c.id === l.clubId)?.name ?? "Club";
-          if (l.tipo === "CLUB") {
-            const pv: any = await api.cierreClubPreview(l.clubId, weekStart, (Number(l.rakebackPct) || 0) / 100, proveedorId);
-            return { label: `${club} · club total (rakeback ${Number(l.rakebackPct) || 0}%)`, monto: Number(pv.montoAplicado) };
+      // ¿Ya hay un cierre de este proveedor esa semana? (02/12/2026) Entonces el cálculo es el de antes + lo nuevo, todo junto, igual
+      // que lo va a guardar el servidor (una línea nueva del mismo club/agente/super agencia reemplaza a la vieja).
+      const cierres: any[] = await api.cierresProveedor(proveedorId);
+      const ex = cierres.find((c) => c.status !== "REVERTIDO" && String(c.week_start).slice(0, 10) === weekStart) ?? null;
+      const previas: LineaState[] = [];
+      const ajustesPrevios: Array<{ label: string; monto: number; clubId?: string }> = [];
+      if (ex) {
+        const filas: any[] = await api.lineasCierreProveedor(ex.id);
+        const clave = (l: { tipo: string; clubId: string; agentId: string; superAgenciaId: string }) =>
+          l.tipo === "CLUB" ? `C:${l.clubId}` : l.tipo === "AGENTE" ? `A:${l.agentId}:${l.clubId}` : `S:${l.superAgenciaId}`;
+        const nuevas = new Set(lineas.map(clave));
+        const vistas = new Set<string>();
+        for (const f of filas) {
+          if (f.tipo === "AJUSTE") {
+            ajustesPrevios.push({ label: `Ajuste ya cargado: ${f.notes ?? ""}`, monto: Number(f.monto_aplicado), clubId: f.club_id });
+            continue;
           }
-          const pv: any = await api.cierreAgentePreview(l.agentId, l.clubId, weekStart);
-          if (!pv) throw new Error(`${agentes.find((a) => a.id === l.agentId)?.name ?? "El agente"} no tiene un cierre aplicado en ${club} para esa semana -- cargalo primero en "Cierres semanales".`);
-          return { label: `${club} · agente ${pv.agent_name ?? ""}`.trim(), monto: Number(pv.final_closing) };
-        })
-      );
+          const l: LineaState = {
+            key: -1,
+            tipo: f.tipo,
+            clubId: f.club_id,
+            rakebackPct: f.rakeback_pct != null ? String(Math.round(Number(f.rakeback_pct) * 10000) / 100) : "",
+            agentId: f.agent_id ?? "",
+            superAgenciaId: f.super_agencia_id ?? "",
+          };
+          const k = clave(l);
+          if (nuevas.has(k) || vistas.has(k)) continue;
+          vistas.add(k);
+          previas.push(l);
+        }
+      }
+      setExistente(ex ? { id: ex.id, cierre: Number(ex.cierre) } : null);
+      const todas = [...previas.map((l) => ({ l, previa: true })), ...lineas.map((l) => ({ l, previa: false }))];
+      const excluir = Array.from(new Set(todas.filter((x) => x.l.tipo === "SUPER_AGENCIA").map((x) => x.l.superAgenciaId)));
+      const calculo = (
+        await Promise.all(
+          todas.map(async ({ l, previa }) => {
+            const ya = previa ? " (ya estaba)" : "";
+            const club = clubes.find((c) => c.id === l.clubId)?.name ?? "Club";
+            if (l.tipo === "CLUB") {
+              const pv: any = await api.cierreClubPreview(l.clubId, weekStart, (Number(l.rakebackPct) || 0) / 100, proveedorId, excluir);
+              return [{ label: `${club} · club total (rakeback ${Number(l.rakebackPct) || 0}%)${pv.excluido ? ` sin ${pv.excluido.agentes.join(", ")}` : ""}${ya}`, monto: Number(pv.montoAplicado), clubId: l.clubId }];
+            }
+            if (l.tipo === "SUPER_AGENCIA") {
+              const pv: any = await api.cierreSuperAgenciaPreview(l.superAgenciaId, weekStart, (Number(l.rakebackPct) || 0) / 100);
+              return pv.clubes.map((c: any) => ({ label: `${c.clubName} · super agencia ${pv.superAgenciaName} (${Number(l.rakebackPct) || 0}%)${ya}`, monto: Number(c.montoAplicado), clubId: c.clubId }));
+            }
+            const pv: any = await api.cierreAgentePreview(l.agentId, l.clubId, weekStart);
+            if (!pv) throw new Error(`${agentes.find((a) => a.id === l.agentId)?.name ?? "El agente"} no tiene un cierre aplicado en ${club} para esa semana -- cargalo primero en "Cierres semanales".`);
+            return [{ label: `${club} · agente ${pv.agent_name ?? ""}${ya}`.trim(), monto: Number(pv.final_closing), clubId: l.clubId }];
+          })
+        )
+      ).flat();
       setAjustes([]);
-      setRevision(calculo);
+      setRevision([...calculo, ...ajustesPrevios]);
     } catch (err: any) {
       setMsg({ ok: false, text: err.message || "No se pudo calcular el cierre." });
     } finally {
@@ -1405,7 +1540,7 @@ function CierreForm({
   }
 
   function agregarAjuste() {
-    setAjustes((prev) => [...prev, { key: ++ajusteSeq, signo: "+", motivo: "", monto: "", clubId: lineas[0]?.clubId ?? "" }]);
+    setAjustes((prev) => [...prev, { key: ++ajusteSeq, signo: "+", motivo: "", monto: "", clubId: clubesDelCierre[0] ?? "" }]);
   }
   function actualizarAjuste(key: number, patch: Partial<AjusteState>) {
     setAjustes((prev) => prev.map((a) => (a.key === key ? { ...a, ...patch } : a)));
@@ -1415,7 +1550,7 @@ function CierreForm({
   const ajustesCargados = ajustes.filter((a) => Math.abs(Number(a.monto)) > 0);
   const calculado = (revision ?? []).reduce((acc, r) => acc + r.monto, 0);
   const totalAjustes = ajustesCargados.reduce((acc, a) => acc + montoAjuste(a), 0);
-  const clubesDelCierre = Array.from(new Set(lineas.map((l) => l.clubId)));
+  const clubesDelCierre = Array.from(new Set((revision ?? []).map((r) => r.clubId).filter(Boolean) as string[]));
 
   async function aplicar(conAjustes: boolean) {
     const validos = conAjustes ? ajustesCargados : [];
@@ -1432,11 +1567,14 @@ function CierreForm({
           ...lineas.map((l) =>
             l.tipo === "CLUB"
               ? { tipo: "CLUB" as const, clubId: l.clubId, rakebackPct: (Number(l.rakebackPct) || 0) / 100 }
-              : { tipo: "AGENTE" as const, clubId: l.clubId, agentId: l.agentId }
+              : l.tipo === "SUPER_AGENCIA"
+                ? { tipo: "SUPER_AGENCIA" as const, clubId: "", superAgenciaId: l.superAgenciaId, rakebackPct: (Number(l.rakebackPct) || 0) / 100 }
+                : { tipo: "AGENTE" as const, clubId: l.clubId, agentId: l.agentId }
           ),
-          ...validos.map((a) => ({ tipo: "AJUSTE" as const, clubId: a.clubId || lineas[0].clubId, monto: montoAjuste(a), notes: a.motivo.trim() })),
+          ...validos.map((a) => ({ tipo: "AJUSTE" as const, clubId: a.clubId || clubesDelCierre[0], monto: montoAjuste(a), notes: a.motivo.trim() })),
         ],
         notes: notes.trim() || undefined,
+        sumarAlExistente: !!existente,
       });
       onDone();
     } catch (err: any) {
@@ -1453,6 +1591,11 @@ function CierreForm({
         <p className="muted m-0 mb-3 text-md">
           {proveedores.find((p) => p.id === proveedorId)?.name ?? "Proveedor"} · semana del {dateShort(weekStart)}. ¿Querés agregar algo más? Podés sumar o restar ajustes manuales.
         </p>
+        {existente && (
+          <div className="aviso-ic warn mb-3">
+            Este proveedor ya tiene el cierre de esa semana ({usd(existente.cierre)}). Al aplicar, se vuelve a calcular junto con lo nuevo: queda un solo cierre con todas las líneas de abajo.
+          </div>
+        )}
         <div className="py-3 px-4 mb-4" style={{ background: "var(--panel-2)", borderRadius: 14 }}>
           {revision.map((r, i) => (
             <div className="flex justify-between gap-3 text-md py-1 px-0" key={i}>
@@ -1533,14 +1676,25 @@ function CierreForm({
             <select value={l.tipo} onChange={(e) => actualizarLinea(idx, { ...l, tipo: e.target.value as LineaTipo })}>
               <option value="CLUB">Club total (ej. "es la unión")</option>
               <option value="AGENTE">Cierre de un agente puntual</option>
+              <option value="SUPER_AGENCIA">Super agencia</option>
             </select>
           </div>
-          {l.tipo === "CLUB" ? (
+          {l.tipo === "SUPER_AGENCIA" ? (
+            <LineaSuperAgenciaEditor
+              linea={l}
+              opciones={saDelProveedor.filter((sa) => sa.id === l.superAgenciaId || !saElegidas.includes(sa.id))}
+              weekStart={weekStart}
+              onChange={(nl) => actualizarLinea(idx, nl)}
+              onRemove={() => quitarLinea(idx)}
+              soloUna={lineas.length === 1}
+            />
+          ) : l.tipo === "CLUB" ? (
             <LineaClubEditor
               linea={l}
               clubes={clubes}
               weekStart={weekStart}
               proveedorId={proveedorId}
+              excluirSa={saElegidas}
               onChange={(nl) => actualizarLinea(idx, nl)}
               onRemove={() => quitarLinea(idx)}
               soloUna={lineas.length === 1}
@@ -2052,7 +2206,11 @@ async function generarLiquidacionPdf(input: {
   ];
   const body = input.lineasSeleccionadas.map((l) => {
     const d = datosLinea(l);
-    const label = d.esAgente ? (l.agent_name ?? "?") : `TOTAL ${(l.club_name ?? "?").toUpperCase()}`;
+    const label = d.esAgente
+      ? (l.agent_name ?? "?")
+      : l.tipo === "SUPER_AGENCIA"
+        ? `SUPER AGENCIA ${(l.super_agencia_name ?? "?").toUpperCase()}`
+        : `TOTAL ${(l.club_name ?? "?").toUpperCase()}`;
     return [
       label, l.club_name, usd(d.resultado), usd(d.rakeTotal), usd(d.rakeback),
       ...(mostrarRebate ? [usd(d.rebateClub)] : []),
@@ -2318,7 +2476,7 @@ function LiquidacionProveedorForm({
                 checked={!!seleccion[l.id]}
                 onChange={(e) => setSeleccion((prev) => ({ ...prev, [l.id]: e.target.checked }))}
               />
-              {l.tipo === "AGENTE" ? `${l.agent_name ?? "?"} (agente) -- ${l.club_name}` : l.tipo === "AJUSTE" ? `Ajuste manual -- ${l.club_name}` : `Club total -- ${l.club_name}`}
+              {l.tipo === "AGENTE" ? `${l.agent_name ?? "?"} (agente) -- ${l.club_name}` : l.tipo === "AJUSTE" ? `Ajuste manual -- ${l.club_name}` : l.tipo === "SUPER_AGENCIA" ? `Super agencia ${l.super_agencia_name ?? "?"} -- ${l.club_name}` : `Club total -- ${l.club_name}`}
               <span className="muted">({usd(l.monto_aplicado)})</span>
             </label>
           ))}

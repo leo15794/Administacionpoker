@@ -411,6 +411,8 @@ export const api = {
   // Super agencias (01/12/2026): catálogo solo informativo, ver components/SelectorSuperAgencia.tsx.
   superAgencias: () => request("/catalog/super-agencias"),
   resumenSuperAgencias: (weekStart?: string) => request(`/dashboard/super-agencias${weekStart ? `?weekStart=${weekStart}` : ""}`),
+  asignarProveedorSuperAgencia: (id: string, proveedorId: string | null) =>
+    request(`/catalog/super-agencias/${id}`, { method: "PATCH", body: JSON.stringify({ proveedorId }) }),
   crearSuperAgencia: (name: string) => request("/catalog/super-agencias", { method: "POST", body: JSON.stringify({ name }) }),
   crearAgente: (data: { name: string; defaultSystem: "PREPAGO" | "WIN_LOSE"; supervisor?: string; accountType?: AccountType; superAgenciaId?: string }) =>
     request("/catalog/agents", { method: "POST", body: JSON.stringify(data) }),
@@ -551,21 +553,28 @@ export const api = {
   lineasCierreProveedor: (cierreId: string) => request(`/proveedores/cierres/${cierreId}/lineas`),
   cierreAgentePreview: (agentId: string, clubId: string, weekStart: string) =>
     request(`/proveedores/cierre-agente-preview?agentId=${agentId}&clubId=${clubId}&weekStart=${weekStart}`),
-  cierreClubPreview: (clubId: string, weekStart: string, rakebackPct: number, proveedorId?: string) =>
-    request(`/proveedores/cierre-club-preview?clubId=${clubId}&weekStart=${weekStart}&rakebackPct=${rakebackPct}${proveedorId ? `&proveedorId=${proveedorId}` : ""}`),
+  cierreClubPreview: (clubId: string, weekStart: string, rakebackPct: number, proveedorId?: string, excluirSuperAgencias: string[] = []) =>
+    request(
+      `/proveedores/cierre-club-preview?clubId=${clubId}&weekStart=${weekStart}&rakebackPct=${rakebackPct}${proveedorId ? `&proveedorId=${proveedorId}` : ""}${excluirSuperAgencias.length ? `&excluirSuperAgencias=${excluirSuperAgencias.join(",")}` : ""}`
+    ),
+  cierreSuperAgenciaPreview: (superAgenciaId: string, weekStart: string, rakebackPct: number) =>
+    request(`/proveedores/cierre-super-agencia-preview?superAgenciaId=${superAgenciaId}&weekStart=${weekStart}&rakebackPct=${rakebackPct}`),
   aplicarCierreProveedor: (data: {
     proveedorId: string;
     weekStart: string;
     lineas: Array<{
-      tipo: "CLUB" | "AGENTE" | "AJUSTE";
+      tipo: "CLUB" | "AGENTE" | "AJUSTE" | "SUPER_AGENCIA";
       clubId: string;
       rakebackPct?: number;
       agentId?: string;
+      superAgenciaId?: string;
       /** Solo AJUSTE: monto con signo que se suma al cierre. */
       monto?: number;
       notes?: string;
     }>;
     notes?: string;
+    /** Si ya hay un cierre de ese proveedor esa semana, sumarle estas líneas (revierte y vuelve a aplicar todo junto). */
+    sumarAlExistente?: boolean;
   }) => request("/proveedores/cierres", { method: "POST", body: JSON.stringify(data) }),
   revertirCierreProveedor: (id: string) => request(`/proveedores/cierres/${id}`, { method: "DELETE" }),
   recalcularCierreProveedor: (id: string) => request(`/proveedores/cierres/${id}/recalcular`, { method: "POST" }),

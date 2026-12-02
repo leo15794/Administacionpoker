@@ -27,6 +27,8 @@ import {
   eliminarGarantiaProveedorDefinitivo,
   eliminarProveedorDefinitivo,
   calcularLineaClubPreview,
+  calcularLineaSuperAgenciaPreview,
+  agentesDeSuperAgencias,
   proveedorRodeoAFavorNuestro,
   listAutoCierreClubesProveedor,
   listAutoCierreClubesTodos,
@@ -141,8 +143,9 @@ proveedoresRouter.get("/saldos/movimientos", requireAuth, requireAdmin, async (r
 });
 
 const lineaCierreSchema = z.object({
-  tipo: z.enum(["CLUB", "AGENTE", "AJUSTE"]),
+  tipo: z.enum(["CLUB", "AGENTE", "AJUSTE", "SUPER_AGENCIA"]),
   clubId: z.string(),
+  superAgenciaId: z.string().optional(),
   rakebackPct: z.number().optional(),
   agentId: z.string().optional(),
   monto: z.number().optional(),
@@ -153,6 +156,7 @@ const cierreSchema = z.object({
   weekStart: z.string(),
   lineas: z.array(lineaCierreSchema).min(1),
   notes: z.string().optional(),
+  sumarAlExistente: z.boolean().optional(),
 });
 proveedoresRouter.post("/cierres", requireAuth, requireAdmin, async (req: AuthedRequest, res) => {
   const parsed = cierreSchema.safeParse(req.body);
@@ -188,7 +192,24 @@ proveedoresRouter.get("/cierre-club-preview", requireAuth, requireAdmin, async (
   }
   try {
     const provId = typeof req.query.proveedorId === "string" ? req.query.proveedorId : undefined;
-    res.json(await calcularLineaClubPreview(clubId, weekStart, pct, await proveedorRodeoAFavorNuestro(provId)));
+    // Super agencias liquidadas en el mismo cierre (02/12/2026): sus agentes no entran en el Club total.
+    const saIds = typeof req.query.excluirSuperAgencias === "string" && req.query.excluirSuperAgencias ? req.query.excluirSuperAgencias.split(",") : [];
+    res.json(await calcularLineaClubPreview(clubId, weekStart, pct, await proveedorRodeoAFavorNuestro(provId), await agentesDeSuperAgencias(saIds)));
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Preview de una línea "Super agencia" (02/12/2026): misma función que usa aplicarCierreProveedor.
+proveedoresRouter.get("/cierre-super-agencia-preview", requireAuth, requireAdmin, async (req, res) => {
+  const { superAgenciaId, weekStart, rakebackPct } = req.query;
+  if (typeof superAgenciaId !== "string" || typeof weekStart !== "string" || typeof rakebackPct !== "string") {
+    return res.status(400).json({ error: "Faltan parámetros (superAgenciaId, weekStart, rakebackPct)." });
+  }
+  const pct = Number(rakebackPct);
+  if (!Number.isFinite(pct) || pct < 0 || pct > 1) return res.status(400).json({ error: "El % tiene que estar entre 0 y 100." });
+  try {
+    res.json(await calcularLineaSuperAgenciaPreview(superAgenciaId, weekStart, pct));
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }
