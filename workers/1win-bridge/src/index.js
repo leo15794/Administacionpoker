@@ -12,7 +12,7 @@
 // Variables (wrangler.toml / panel de Cloudflare):
 //   DEST_URL  link de 1win al que se redirige (con ?p=...). Default abajo.
 
-const DEFAULT_DEST = 'https://one-vv1796.com/?p=qinc';
+const DEFAULT_DEST = 'https://r1wqqtz.com/v3/landing-page/casino?p=hkbq';
 const CHUNK = 100;
 // Destinos por ruta: "/" = Peru (DEST_URL), "/br" y "/br-bonus" = Brasil. Ruta desconocida = 404 (no se redirige a otro pais).
 const ROUTES = {
