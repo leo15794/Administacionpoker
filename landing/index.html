@@ -35,6 +35,30 @@
   .sub { font-size: 14px; color: #b9c4e6; margin: 0; }
   footer { padding: 16px 24px 24px; font-size: 13px; line-height: 1.5; color: var(--muted); }
   footer strong { color: #fff; }
+
+  /* Animaciones: solo CSS, solo transform/opacity, y solo si el usuario no pidio reducir movimiento.
+     El boton (#cta) no se anima a proposito. */
+  @media (prefers-reduced-motion: no-preference) {
+    body::before {
+      content: ""; position: fixed; left: 50%; top: 35%; width: 140vmax; height: 140vmax;
+      transform: translate(-50%, -50%); pointer-events: none; z-index: 0;
+      background: radial-gradient(closest-side, rgba(66, 187, 255, 0.16), transparent 70%);
+      animation: glow 6s ease-in-out infinite alternate;
+    }
+    main, footer { position: relative; z-index: 1; }
+    .brand { animation: rise .6s cubic-bezier(.2,.7,.2,1) both, float 4.5s ease-in-out .6s infinite alternate; }
+    h1 { animation: rise .6s cubic-bezier(.2,.7,.2,1) .12s both; }
+    .sub { animation: fade .6s ease-out .3s both; }
+    footer { animation: fade .6s ease-out .4s both; }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes float { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+    @keyframes glow {
+      from { opacity: .55; transform: translate(-50%, -50%) scale(.92); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+    }
+  }
 </style>
 
 <!-- Meta Pixel (dataset "win"). El ID tambien esta en api/event.js (META_PIXEL_ID). -->
