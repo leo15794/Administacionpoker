@@ -8,8 +8,18 @@ enabled = true
 
 [vars]
 META_PIXEL_ID = "1089915630582788"
-# 1win no manda la moneda en el postback: confirmar en que moneda llega {amount}.
+# 1win no manda la moneda en el postback: confirmar con 1win en que moneda llega {amount}.
 CURRENCY = "USD"
+# Cuando 1win confirme la moneda, descomentar y ajustar (pisa a CURRENCY segun {country}):
+# CURRENCY_MAP = '{"PE":"PEN","BR":"BRL"}'
+# Cuando 1win confirme los valores de {event}, separar el primer deposito de las recargas:
+# EVENT_MAP = '{"registration":"CompleteRegistration","first_deposit":"Purchase","ftd":"Purchase","deposit":"Recarga"}'
+
+# Guardar cada postback en D1 (opcional). Pasos en workers/README.md. Mientras este comentado, no se guarda nada.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "1win-postbacks"
+# database_id = "PEGAR_ID_QUE_DEVUELVE_wrangler_d1_create"
 
 # Secrets (no van en el repo):
 #   npx wrangler secret put META_ACCESS_TOKEN
