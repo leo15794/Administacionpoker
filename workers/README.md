@@ -8,42 +8,79 @@ Codigo traido desde Cloudflare el 2026-10-19 (sin cambios de logica, solo reform
 Ambos deben mantenerse sincronizados: si cambia el formato de `afp` en el bridge,
 se actualiza la extraccion de `fbc` en el postback.
 
-- `1win-postback`: postback global de 1win -> Meta CAPI (v2: moneda configurable con `CURRENCY`).
-- `1win-bridge` rutas: `/` = Peru (DEST_URL), `/br` = Brasil (p=vnxp), `/br-bonus` = Brasil con bono (p=9cal); otra ruta = 404. Todas arman sub1..sub4 igual y usan el mismo postback.
+- `1win-postback`: postback global de 1win -> Meta CAPI (o RichAds si `sub1` empieza con `ra.`).
+- `1win-bridge`: clic del anuncio -> arma `sub1..sub4` -> redirige (302) a 1win. Rutas: `/` = Peru (`DEST_URL`),
+  `/br` = Brasil (p=vnxp), `/br-bonus` = Brasil con bono (p=9cal); otra ruta = 404. Todas usan el mismo postback.
+
+Ambos deben mantenerse sincronizados: si cambia el formato de los `sub` en el bridge, se actualiza el postback
+y la URL del postback cargada en 1win.
+
+### 1win-bridge (puente de clic)
+
+1win corta cada sub a 128 caracteres y el `fbclid` mide 150-190, por eso va repartido:
+
+- `sub1` = `<utm_content>_<ms del clic>` (o `<utm_content>_noclid_<ms>` si no hay fbclid). El nombre se limpia a
+  letras, numeros, `-` y `_`, maximo 60 caracteres.
+- `sub2`, `sub3`, `sub4` = el fbclid en trozos de 100 caracteres.
+
+El postback rearma `fbc = fb.1.<ms>.<sub2+sub3+sub4>`. Redireccion simple: todos los visitantes van al mismo
+destino, sin logica por bot ni revisor.
+
+- Variable: `DEST_URL` (link de 1win de Peru).
+- URL del anuncio en Meta: `https://1win-bridge.<subdominio>.workers.dev/?utm_content={{ad.name}}` (Meta agrega `fbclid` solo).
+- Prueba: abrir esa URL con `&fbclid=PRUEBA123` y mirar que redirija con `sub1` y `sub2` en la query.
+- El link de 1win tiene que ser de la MISMA cuenta que tiene configurado el Postback global; si no, el postback no llega.
 
 ### 1win-postback: puesta en marcha
 
 1. Cargar secrets en Cloudflare: `META_ACCESS_TOKEN` y `POSTBACK_SECRET` (cualquier texto largo y aleatorio).
 2. En `wrangler.toml` confirmar `META_PIXEL_ID` y `CURRENCY` (moneda en la que 1win manda `{amount}`).
-3. En 1win Partners, Perfil > Postback global, pegar (cambiando `<subdominio>` y `TU_SECRETO`):
+3. En 1win Partners, Perfil > Postback global, pegar (cambiando `<subdominio>` y `TU_SECRETO`).
+   **Tiene que incluir `sub2`, `sub3` y `sub4`**, si no se pierde el fbc:
 
 ```
-https://1win-postback.<subdominio>.workers.dev/?key=TU_SECRETO&sub1={sub1}&event={event}&amount={amount}&country={country}&user_id={user_id}&tx={transaction_id}&ts={date}
+https://1win-postback.<subdominio>.workers.dev/?key=TU_SECRETO&sub1={sub1}&sub2={sub2}&sub3={sub3}&sub4={sub4}&event={event}&amount={amount}&country={country}&user_id={user_id}&tx={transaction_id}&ts={date}
 ```
 
 4. Probar sin tocar produccion: mandar un evento falso con `test_event_code` (sale en Events Manager > Probar eventos):
 
 ```bash
-curl "https://1win-postback.<subdominio>.workers.dev/?key=TU_SECRETO&event=registration&sub1=ad%5BPrueba%5D_fb.1.1700000000000.CLICKTEST&country=AR&user_id=prueba1&tx=prueba-1&test_event_code=TEST12345"
+curl "https://1win-postback.<subdominio>.workers.dev/?key=TU_SECRETO&event=registration&sub1=Prueba_1700000000000&sub2=CLICKTEST&country=PE&user_id=prueba1&tx=prueba-1&test_event_code=TEST12345"
 ```
 
-5. Los valores reales de `{event}` quedan en los logs (`evento desconocido` / `meta_ok`). Si 1win usa otros nombres, definir `EVENT_MAP`.
+5. Los valores reales de `{event}` quedan en los logs y en D1 (`evento desconocido` / `meta_ok`). Si 1win usa otros
+   nombres, definir `EVENT_MAP`.
 
-### 1win-bridge (puente de clic)
+### 1win-postback: como trata cada dato
 
-Recibe el clic del anuncio, arma `sub1 = ad[<utm_content>]_fb.1.<ms>.<fbclid>` y redirige (302) a `DEST_URL`
-(el link de 1win). Redireccion simple: todos los visitantes van al mismo destino, sin logica por bot ni revisor.
+- **Fecha (`ts={date}`)**: acepta milisegundos, segundos o fecha en texto. Si falta, no se entiende, o cae a mas
+  de 7 dias atras (Meta no lo acepta), se usa la hora actual y queda anotado en `time_note`.
+- **Deduplicacion**: `event_id` = `{transaction_id}`. Si 1win no lo manda, se arma uno estable con
+  usuario + evento + fecha, asi un reintento del mismo postback no cuenta doble.
+- **Errores de Meta**: si Meta esta caido (5xx) o limita (429) se responde 502 para que 1win reintente. Si Meta
+  rechaza el dato (4xx), reintentar no sirve: se responde 200 y el error queda guardado.
+- **Moneda**: `CURRENCY` (default USD) o `CURRENCY_MAP` (JSON por pais, ej. `{"PE":"PEN","BR":"BRL"}`).
+  1win no manda la moneda: confirmarla con 1win antes de usar valores u optimizar por ROAS.
+- **Primer deposito vs recargas**: por defecto `deposit`, `first_deposit` y `ftd` van todos a `Purchase`. Cuando
+  1win confirme que valores manda, separar con `EVENT_MAP`, por ejemplo
+  `{"registration":"CompleteRegistration","first_deposit":"Purchase","ftd":"Purchase","deposit":"Recarga"}`.
+  `Recarga` llega a Meta como evento personalizado, con valor y moneda. En RichAds, todo lo que no es registro va
+  como `conversion1`.
 
-- Crear un Worker `1win-bridge` en Cloudflare y pegar `1win-bridge/src/index.js`.
-- Variables: `DEST_URL` (link de 1win) y `SUB_PARAM` (default `sub1`; confirmar en la prueba real que 1win lo toma).
-- URL del anuncio en Meta: `https://1win-bridge.<subdominio>.workers.dev/?utm_content={{ad.name}}` (Meta agrega `fbclid` solo).
-- Prueba: abrir esa URL con `&fbclid=PRUEBA123` y mirar que redirija a `DEST_URL` con `sub1` en la query.
-- El link de 1win tiene que ser de la MISMA cuenta que tiene configurado el Postback global; si no, el postback no llega.
+### 1win-postback: guardar cada postback en D1 (opcional)
 
-### 1win-postback: moneda por pais
+Sin esto solo quedan los logs de Observability. Con D1 queda una fila por postback (tambien los eventos
+desconocidos y los errores de Meta) para auditar cuando haga falta. Entra de sobra en el plan gratis.
 
-`CURRENCY` (default USD) o `CURRENCY_MAP` (JSON, ej. `{"MX":"MXN","CL":"CLP"}`) segun el `{country}` del postback.
-1win no manda la moneda: confirmar en una prueba real en cual llega `{amount}`.
+```bash
+cd workers/1win-postback
+npx wrangler d1 create 1win-postbacks            # devuelve un database_id
+# pegar ese id en wrangler.toml y descomentar el bloque [[d1_databases]]
+npx wrangler d1 execute 1win-postbacks --remote --file=schema.sql
+npx wrangler deploy
+# consultar:
+npx wrangler d1 execute 1win-postbacks --remote --command "SELECT received_at, outcome, raw_event, amount, tx FROM postbacks ORDER BY id DESC LIMIT 20"
+```
 
 ## Deploy
 
