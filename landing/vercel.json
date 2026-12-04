@@ -1,7 +1,8 @@
 {
-  "cleanUrls": true,
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/pe", "destination": "/index.html" },
+    { "source": "/br", "destination": "/index.html" },
+    { "source": "/br-bonus", "destination": "/index.html" }
   ],
   "headers": [
     {
