@@ -7,14 +7,14 @@ Mismo contenido para todos los visitantes (sin cloaking). Se identifica como sit
 
 | Landing      | Idioma | Bridge                |
 |--------------|--------|-----------------------|
-| `/` o `/pe`  | es     | `/` (Perú)            |
+| `/`          | es     | `/` (link universal)  |
 | `/br`        | pt-BR  | `/br`                 |
 | `/br-bonus`  | pt-BR  | `/br-bonus`           |
 
 El botón reenvía al bridge todos los parámetros de la URL (`fbclid`, `utm_content`, etc.),
 así el bridge sigue armando `sub1..sub4` igual que con el link directo.
 
-URL del anuncio en Meta: `https://<dominio>/pe?utm_content={{ad.name}}` (Meta agrega `fbclid`).
+URL del anuncio en Meta: `https://<dominio>/?utm_content={{ad.name}}` (Meta agrega `fbclid`).
 
 ## Tracking
 

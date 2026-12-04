@@ -1,16 +1,34 @@
 {
   "rewrites": [
-    { "source": "/pe", "destination": "/index.html" },
-    { "source": "/br", "destination": "/index.html" },
-    { "source": "/br-bonus", "destination": "/index.html" }
+    {
+      "source": "/br",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/br-bonus",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, must-revalidate" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/pe",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }
