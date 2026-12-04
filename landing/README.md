@@ -35,7 +35,7 @@ Proyecto **nuevo** en Vercel, separado del de la app (que reescribe todo a `/api
 
 ## Pendiente
 
-- Confirmar el host del bridge (`BRIDGE` en `index.html`).
+- Host del bridge confirmado: `1win-bridge.digiplayers.workers.dev`.
 - Texto legal por país con datos reales de licencia (hoy solo +18 y "afiliado independiente").
 - Si se quiere usar `_fbp`/IP/UA también en el postback de registro/FTD, hay que guardarlos del lado
   del bridge (no entran en los sub de 1win). Va en un PR aparte.
