@@ -1,6 +1,6 @@
 # Landing simple 1win (pre-lander para test A/B)
 
-Una sola pantalla: "1win", "¡Registrate acá!" y un botón que lleva al `1win-bridge`.
+Pre-lander mobile-first: hero con CTA, beneficios, 3 pasos, bloque de juego responsable y botón fijo abajo. Todos los botones llevan al `1win-bridge`.
 Mismo contenido para todos los visitantes (sin cloaking). Se identifica como sitio de afiliado independiente.
 
 ## Rutas
