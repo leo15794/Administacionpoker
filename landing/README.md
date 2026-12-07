@@ -18,7 +18,7 @@ URL del anuncio en Meta: `https://<dominio>/?utm_content={{ad.name}}` (Meta agre
 
 ## Tracking
 
-- Píxel `1089915630582788` (dataset "win"): `PageView` al cargar y `Lead` al tocar el botón.
+- Píxel `1677437227204912` (dataset nuevo, 2026-12-07): `PageView` al cargar y `Lead` al tocar el botón.
 - Cada evento se manda también por la Conversions API desde `api/event.js` con el mismo `event_id`
   (Meta deduplica), sumando IP y user agent reales, `_fbp` y `_fbc`.
 - El registro y el depósito siguen llegando por `1win-postback` (CompleteRegistration / Purchase).

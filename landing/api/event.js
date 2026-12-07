@@ -8,7 +8,7 @@
 //   META_TEST_EVENT_CODE  opcional. Si esta, los eventos salen en Events Manager > Probar eventos.
 //   GRAPH_VERSION         opcional. Default v21.0 (igual que los workers de postback).
 
-const DEFAULT_PIXEL_ID = '1089915630582788';
+const DEFAULT_PIXEL_ID = '1677437227204912';
 const ALLOWED_EVENTS = new Set(['PageView', 'Lead']);
 
 function clean(value, max, pattern) {
