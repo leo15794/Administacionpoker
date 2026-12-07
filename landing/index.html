@@ -19,7 +19,12 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 32px 28px; }
-  .brand { font-size: 64px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+  .brand {
+    font-size: clamp(110px, 36vw, 168px); font-weight: 900; letter-spacing: -0.06em; line-height: .9;
+    background: linear-gradient(100deg, #fff 0%, #fff 40%, #8fd6ff 50%, #fff 60%, #fff 100%) 0 0 / 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 8px 30px rgba(0, 163, 255, 0.45));
+  }
   h1 {
     margin: 0; font-size: clamp(30px, 9vw, 44px); line-height: 1.1; font-weight: 900; text-transform: uppercase;
     background: linear-gradient(180deg, #fff 40%, #54b7ef 160%); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -46,14 +51,16 @@
       animation: glow 6s ease-in-out infinite alternate;
     }
     main, footer { position: relative; z-index: 1; }
-    .brand { animation: rise .6s cubic-bezier(.2,.7,.2,1) both, float 4.5s ease-in-out .6s infinite alternate; }
+    .brand { animation: pop .7s cubic-bezier(.2,.9,.3,1.2) both, float 4.5s ease-in-out .7s infinite alternate, shine 3.2s ease-in-out 1s infinite; }
     h1 { animation: rise .6s cubic-bezier(.2,.7,.2,1) .12s both; }
     .sub { animation: fade .6s ease-out .3s both; }
     footer { animation: fade .6s ease-out .4s both; }
 
     @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes float { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+    @keyframes float { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+    @keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+    @keyframes shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: -50% 0; } }
     @keyframes glow {
       from { opacity: .55; transform: translate(-50%, -50%) scale(.92); }
       to { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
@@ -73,8 +80,8 @@
 <body>
 <main>
   <div class="brand">1win</div>
-  <h1 id="title">¡Registrate acá!</h1>
-  <a id="cta" class="cta" href="#" rel="nofollow">Registrarme</a>
+  <h1 id="title">Los mejores slots están aquí</h1>
+  <a id="cta" class="cta" href="#" rel="nofollow">Registrate</a>
   <p class="sub" id="sub">Te lleva al sitio oficial</p>
 </main>
 <footer>
@@ -90,12 +97,12 @@
 
   // Ruta de la landing -> ruta del bridge + textos. Mismo contenido para todos los visitantes.
   var ES = {
-    lang: 'es', title: '¡Registrate acá!', cta: 'Registrarme', sub: 'Te lleva al sitio oficial',
+    lang: 'es', title: 'Los mejores slots están aquí', cta: 'Registrate', sub: 'Te lleva al sitio oficial',
     rg: '+18 · Jugá con responsabilidad',
     legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.'
   };
   var PT = {
-    lang: 'pt-BR', title: 'Cadastre-se aqui!', cta: 'Cadastrar', sub: 'Você vai para o site oficial',
+    lang: 'pt-BR', title: 'Os melhores slots estão aqui', cta: 'Cadastre-se', sub: 'Você vai para o site oficial',
     rg: '+18 · Jogue com responsabilidade',
     legal: 'Site afiliado independente. Proibido para menores de 18 anos.'
   };
@@ -115,7 +122,7 @@
   document.getElementById('sub').textContent = t.sub;
   document.getElementById('rg').textContent = t.rg;
   document.getElementById('legal').textContent = t.legal;
-  document.title = '1win · ' + t.cta;
+  document.title = '1win · ' + t.title;
 
   var params = new URLSearchParams(location.search);
   var fbclid = params.get('fbclid') || '';
