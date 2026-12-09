@@ -45,21 +45,22 @@ const ms = (n: number) => (Math.abs(n) < 0.005 ? "" : `${n > 0 ? "+" : ""}${m(n)
 
 const archivo = (h: HistorialSaldo, ext: string) => `historial-saldo-${slug(h.nombre)}-${hoy()}.${ext}`;
 
+// Detalle va al final (09/12/2026, Leo no veía los importes: las notas largas los empujaban fuera de pantalla).
 // CSV con punto y coma: es lo que Excel en español abre directo en columnas (con coma queda todo en una sola).
 export function descargarHistorialCsv(h: HistorialSaldo) {
   const wl = h.sistema === "WIN_LOSE";
   const head = wl
-    ? ["Fecha", "Tipo", "Club", "Agente", "Detalle", "Importe", "Saldo"]
-    : ["Fecha", "Tipo", "Club", "Agente", "Detalle", "Fichas reales", "Cuenta corriente", "Importe", "Saldo fichas reales", "Saldo cuenta corriente", "Saldo total"];
+    ? ["Fecha", "Tipo", "Club", "Agente", "Importe", "Saldo", "Detalle"]
+    : ["Fecha", "Tipo", "Club", "Agente", "Importe", "Saldo total", "Fichas reales", "Cuenta corriente", "Saldo fichas reales", "Saldo cuenta corriente", "Detalle"];
   const fila = (l: HistorialSaldo["lineas"][number]) =>
     wl
-      ? [fechaHora(l.fecha), TIPO_HISTORIAL[l.tipo] ?? l.tipo, l.club, l.agente, l.detalle, nx(l.importe), nx(l.saldo)]
-      : [fechaHora(l.fecha), TIPO_HISTORIAL[l.tipo] ?? l.tipo, l.club, l.agente, l.detalle, nx(l.fichas), nx(l.cuentaCorriente), nx(l.importe), nx(l.saldoFichas), nx(l.saldoCuentaCorriente), nx(l.saldo)];
+      ? [fechaHora(l.fecha), TIPO_HISTORIAL[l.tipo] ?? l.tipo, l.club, l.agente, nx(l.importe), nx(l.saldo), l.detalle]
+      : [fechaHora(l.fecha), TIPO_HISTORIAL[l.tipo] ?? l.tipo, l.club, l.agente, nx(l.importe), nx(l.saldo), nx(l.fichas), nx(l.cuentaCorriente), nx(l.saldoFichas), nx(l.saldoCuentaCorriente), l.detalle];
   const esc = (v: string) => (/[";\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const filas: string[][] = [head, ...h.lineas.map(fila)];
   const vacio = head.map(() => "");
   const total = (label: string, f: number, c: number, s: number) =>
-    wl ? [label, "", "", "", "", "", nx(s)] : [label, "", "", "", "", "", "", "", nx(f), nx(c), nx(s)];
+    wl ? [label, "", "", "", "", nx(s), ""] : [label, "", "", "", "", nx(s), "", "", nx(f), nx(c), ""];
   filas.push(vacio);
   filas.push(total("Saldo al " + new Date().toLocaleDateString("es-AR"), h.calculado.fichas, h.calculado.cuentaCorriente, h.calculado.saldo));
   if (!h.cuadra) {
