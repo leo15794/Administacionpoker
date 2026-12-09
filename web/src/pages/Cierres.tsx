@@ -69,6 +69,13 @@ export default function Cierres() {
   // La selección se guarda por id, así que sobrevive al cambiar de pestaña, semana o página.
   const [seleccion, setSeleccion] = useState<Set<string>>(new Set());
   const ultimoTildado = useRef<string | null>(null);
+  // Las casillas solo aparecen con el botón "Seleccionar" (pedido de Leo: que no queden siempre a la vista).
+  const [modoSel, setModoSel] = useState(false);
+  function salirDeSeleccion() {
+    setModoSel(false);
+    setSeleccion(new Set());
+    ultimoTildado.current = null;
+  }
 
   const esRaro = (c: any) => !!c.is_manual || String(c.week_end).slice(0, 10) <= String(c.week_start).slice(0, 10);
   const filasRaras = cierres.filter(esRaro);
@@ -356,7 +363,7 @@ export default function Cierres() {
             signo={totFinal >= 0 ? "pos" : "neg"}
             sub={<>
               {`${vigentes.length} cierre${vigentes.length === 1 ? "" : "s"} · ${new Set(vigentes.map((c) => c.club_id)).size} club${new Set(vigentes.map((c) => c.club_id)).size === 1 ? "" : "es"}${haySel ? ` · ${new Set(vigentes.map((c) => c.week_start)).size} semana${new Set(vigentes.map((c) => c.week_start)).size === 1 ? "" : "s"}` : ""}${base.length > vigentes.length ? ` · ${base.length - vigentes.length} revertido${base.length - vigentes.length === 1 ? "" : "s"} (no suma${base.length - vigentes.length === 1 ? "" : "n"})` : ""}`}
-              {haySel && <button type="button" className="cz-limpiar" onClick={() => setSeleccion(new Set())}>Quitar selección</button>}
+              {haySel && <button type="button" className="cz-limpiar" onClick={salirDeSeleccion}>Volver al total de la semana</button>}
             </>}
           >
             <WmConteos
@@ -381,6 +388,15 @@ export default function Cierres() {
             {cantEnCero > 0 && (
               <button type="button" className={`wm-in wm-btn ${mostrarCero ? "on" : ""}`} onClick={() => setMostrarCero((v) => !v)}>Mostrar los {cantEnCero} en US$ 0</button>
             )}
+            <button
+              type="button"
+              className={`wm-in wm-btn cz-btn-sel${modoSel ? " on" : ""}`}
+              disabled={!modoSel && filasVisibles.length === 0}
+              onClick={() => (modoSel ? salirDeSeleccion() : setModoSel(true))}
+              title={modoSel ? "Salir del modo selección (borra lo marcado)" : "Marcar varios cierres y ver su suma"}
+            >
+              {modoSel ? "Cancelar selección" : "Seleccionar"}
+            </button>
             <button
               type="button"
               className="wm-in wm-btn"
@@ -467,9 +483,9 @@ export default function Cierres() {
               }
             />
 
-            <div className="ag-table-wrap">
+            <div className={`ag-table-wrap${modoSel ? " cz-modo-sel" : ""}`}>
               <div className="cz-th">
-                <span className="cz-chk">
+                {modoSel && <span className="cz-chk">
                   <input
                     type="checkbox"
                     aria-label="Seleccionar todos los de esta vista"
@@ -479,7 +495,7 @@ export default function Cierres() {
                     onChange={tildarTodosVisibles}
                     disabled={filasVisibles.length === 0}
                   />
-                </span>
+                </span>}
                 <span>AGENTE · CLUB</span><span>SISTEMA</span><span>RESULTADO</span><span>RAKE</span><span>RAKEBACK</span><span>CIERRE FINAL</span><span>EXTRA</span><span />
               </div>
               {pgCierres.recorte.map((c) => {
@@ -489,7 +505,7 @@ export default function Cierres() {
                 return (
                   <Fragment key={c.id}>
                     <div className={`cz-fila${resaltada ? " fila-destacada" : ""}${seleccion.has(c.id) ? " sel" : ""}`} style={c.status === "REVERTIDO" ? { opacity: 0.55 } : undefined}>
-                      <span className="cz-chk">
+                      {modoSel && <span className="cz-chk">
                         <input
                           type="checkbox"
                           aria-label={`Seleccionar ${c.agent_name} en ${c.club_name}`}
@@ -497,7 +513,7 @@ export default function Cierres() {
                           onChange={() => {}}
                           onClick={(e) => tildar(c.id, e.shiftKey)}
                         />
-                      </span>
+                      </span>}
                       <div className="wm-who">
                         <span className={`wm-av ${final < -0.004 ? "n" : ""}`}>{iniciales(c.agent_name)}</span>
                         <div>
@@ -534,7 +550,7 @@ export default function Cierres() {
                     <div className="saldo-card-body">
                       <div className="saldo-card-top">
                         <label className="saldo-name flex items-center gap-2">
-                          <input type="checkbox" checked={seleccion.has(c.id)} onChange={() => tildar(c.id, false)} />
+                          {modoSel && <input type="checkbox" checked={seleccion.has(c.id)} onChange={() => tildar(c.id, false)} />}
                           {c.agent_name}
                         </label>
                         <div className={`saldo-big ${final > 0 ? "pos" : final < 0 ? "neg" : "neutral"}`}>{montoTxt(final)}</div>
@@ -558,6 +574,12 @@ export default function Cierres() {
               })}
               {filasVisibles.length === 0 && <div className="muted">No hay cierres para mostrar con estos filtros.</div>}
             </div>
+            {modoSel && !haySel && (
+              <div className="cz-barra cz-barra-vacia" role="status">
+                <span>Marcá los cierres que quieras sumar. Podés cambiar de semana o de club y seguir marcando. <small>Shift+clic marca un tramo.</small></span>
+                <div className="cz-barra-acc"><button type="button" className="wm-in wm-btn" onClick={salirDeSeleccion}>Cancelar</button></div>
+              </div>
+            )}
             {haySel && (
               <div className="cz-barra" role="status">
                 <div className="cz-barra-n">
@@ -570,7 +592,8 @@ export default function Cierres() {
                 <div className="cz-barra-v fin"><span>Cierre final</span><b className={totFinal > 0.004 ? "p" : totFinal < -0.004 ? "r" : ""}>{montoTxt(totFinal)}</b></div>
                 <div className="cz-barra-acc">
                   <button type="button" className="wm-in wm-btn" onClick={() => exportCsv("cierres_seleccionados.csv", seleccionados.map(filaCsv))}>Exportar CSV</button>
-                  <button type="button" className="wm-in wm-btn" onClick={() => setSeleccion(new Set())}>Quitar selección</button>
+                  <button type="button" className="wm-in wm-btn" onClick={() => setSeleccion(new Set())}>Desmarcar todo</button>
+                  <button type="button" className="wm-in wm-btn" onClick={salirDeSeleccion}>Cancelar</button>
                 </div>
               </div>
             )}
