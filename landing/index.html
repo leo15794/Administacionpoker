@@ -174,11 +174,18 @@
     rt: 'Seu bônus de boas-vindas', ra: 'Até 500%', rd: 'dividido nos seus 4 primeiros depósitos', cta: 'Resgatar', going: 'Levando você ao cadastro…',
     rg: '+18 · Jogue com responsabilidade', legal: 'Site afiliado independente. Proibido para menores de 18 anos.'
   };
+  // Ingles (Canada). Bridge "/" = link general dln1t hasta que Leo confirme otro. Bono a confirmar para Canada.
+  var EN = {
+    lang: 'en', t1: 'Welcome', t2: 'bonus', spin: 'Spin', hint: 'Tap «Spin» or the lever',
+    rt: 'Your welcome bonus', ra: 'Up to 500%', rd: 'split across your first 4 deposits', cta: 'Claim it', going: 'Taking you to sign-up…',
+    rg: '19+ · Play responsibly', legal: 'Independent affiliate site. 19+ only. Not available in Ontario.'
+  };
   var ROUTES = {
     '': { bridge: '/', t: ES },
     'pe': { bridge: '/', t: ES },
     'br': { bridge: '/br', t: PT },
-    'br-bonus': { bridge: '/br-bonus', t: PT }
+    'br-bonus': { bridge: '/br-bonus', t: PT },
+    'en': { bridge: '/', t: EN }
   };
 
   var path = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();

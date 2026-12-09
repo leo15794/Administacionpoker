@@ -7,6 +7,10 @@
     {
       "source": "/br-bonus",
       "destination": "/index.html"
+    },
+    {
+      "source": "/en",
+      "destination": "/index.html"
     }
   ],
   "headers": [
