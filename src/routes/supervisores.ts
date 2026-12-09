@@ -17,6 +17,7 @@ import {
   editarMovimientoSupervisor,
   migrarSaldoHistoricoSupervisor,
   listMigracionHistorica,
+  getHistorialSaldoSupervisor,
   previsualizarImportacionSaldos,
   importarSaldosSupervisor,
   listSaldosPorAgenteSupervisor,
@@ -169,6 +170,14 @@ supervisoresRouter.post("/movimientos/:movId/revertir", requireAuth, requireAdmi
   try {
     const result = await revertirMovimientoSupervisor(req.params.movId);
     res.json(result);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+supervisoresRouter.get("/:id/historial-saldo", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    res.json(await getHistorialSaldoSupervisor(req.params.id));
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }
