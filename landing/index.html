@@ -245,7 +245,16 @@
     leaving = true;
     sendLead();
     // ~150 ms para que salga el evento del pixel y despues redirigimos.
-    setTimeout(function () { location.href = dest.toString(); }, 150);
+    setTimeout(function () { location.href = finalDest(); }, 150);
+  }
+  // Al momento del clic se suman fbp y fbc (cookies del pixel; fbc se arma desde fbclid si falta).
+  // El bridge los guarda para mejorar la coincidencia del postback con Meta.
+  function finalDest() {
+    var u = new URL(dest.toString());
+    var fbp = cookie('_fbp'), c = fbc();
+    if (fbp) u.searchParams.set('fbp', fbp);
+    if (c) u.searchParams.set('fbc', c);
+    return u.toString();
   }
 
   var cta = document.getElementById('cta');
