@@ -1274,6 +1274,99 @@ export async function listMigracionHistorica(supervisorAgentId: string) {
   return r.rows;
 }
 
+// Historial del saldo (09/12/2026, pedido de Leo: "descargar el saldo total, pero cómo se fue conformando hasta el día
+// de la fecha"). Extracto cronológico de TODO lo que movió la cuenta: el saldo importado al alta (migración histórica),
+// los movimientos APLICADOS (cargas, descargas, ajustes, pagos, cobros, descuentos) y los cierres semanales no
+// revertidos. Un revertido no se lista: al revertir se deshace su efecto, así que no suma ni resta al saldo de hoy.
+// El acumulado de la última línea se compara contra supervisor_cuentas (lo que se ve en pantalla); si no cuadra,
+// se devuelve la diferencia para que el archivo lo diga en vez de esconderlo.
+export async function getHistorialSaldoSupervisor(supervisorAgentId: string) {
+  const sup = await getSupervisorConCuenta(supervisorAgentId);
+  if (!sup) throw new Error("Cuenta no encontrada.");
+  const winLose = esSupervisorWinLose(sup);
+
+  const [mig, movs, cierres] = await Promise.all([
+    pool.query(
+      `SELECT smh.created_at as fecha, smh.fichas_migradas, smh.pendiente_migrado, smh.notes, smh.semana_corte,
+              a.name as agent_name, c.name as club_name
+       FROM supervisor_migracion_historica smh
+       LEFT JOIN agents a ON a.id = smh.agent_id
+       LEFT JOIN clubs c ON c.id = smh.club_id
+       WHERE smh.supervisor_agent_id = $1`,
+      [supervisorAgentId]
+    ),
+    pool.query(
+      `SELECT sm.occurred_at as fecha, sm.type, sm.fichas_reales_delta, sm.cuenta_corriente_delta, sm.notes, sm.concepto,
+              sm.created_by, c.name as club_name, a.name as agent_name
+       FROM supervisor_movimientos sm
+       LEFT JOIN clubs c ON c.id = sm.club_id
+       LEFT JOIN agents a ON a.id = sm.agent_id
+       WHERE sm.supervisor_agent_id = $1 AND sm.status = 'APLICADO'`,
+      [supervisorAgentId]
+    ),
+    pool.query(
+      `SELECT sc.created_at as fecha, sc.week_start, sc.week_end, sc.resultado_total, sc.rakeback_total, sc.notes,
+              (SELECT COUNT(DISTINCT scl.agent_id) FROM supervisor_cierre_lineas scl WHERE scl.cierre_id = sc.id) as agentes
+       FROM supervisor_cierres sc
+       WHERE sc.supervisor_agent_id = $1 AND sc.status <> 'REVERTIDO'`,
+      [supervisorAgentId]
+    ),
+  ]);
+
+  const d10 = (v: any) => (v ? String(v instanceof Date ? v.toISOString() : v).slice(0, 10) : "");
+  type Linea = { fecha: string; orden: number; tipo: string; club: string; agente: string; detalle: string; fichas: number; cc: number };
+  const crudas: Linea[] = [];
+  for (const r of mig.rows) {
+    crudas.push({
+      fecha: new Date(r.fecha).toISOString(), orden: 0, tipo: "SALDO_INICIAL", club: r.club_name ?? "", agente: r.agent_name ?? "",
+      detalle: [r.semana_corte ? `Incluye cierres hasta la semana del ${d10(r.semana_corte)}` : "", r.notes ?? ""].filter(Boolean).join(" · "),
+      fichas: Number(r.fichas_migradas), cc: Number(r.pendiente_migrado),
+    });
+  }
+  for (const r of movs.rows) {
+    crudas.push({
+      fecha: new Date(r.fecha).toISOString(), orden: 1, tipo: r.type, club: r.club_name ?? "", agente: r.agent_name ?? "",
+      detalle: [r.concepto ?? "", r.notes ?? ""].filter(Boolean).join(" · "),
+      fichas: Number(r.fichas_reales_delta), cc: Number(r.cuenta_corriente_delta),
+    });
+  }
+  for (const r of cierres.rows) {
+    const n = Number(r.agentes);
+    crudas.push({
+      fecha: new Date(r.fecha).toISOString(), orden: 2, tipo: "CIERRE", club: "", agente: n ? `${n} agente${n === 1 ? "" : "s"}` : "",
+      detalle: [`Semana ${d10(r.week_start)} al ${d10(r.week_end)}`, r.notes ?? ""].filter(Boolean).join(" · "),
+      fichas: Number(r.resultado_total), cc: Number(r.rakeback_total),
+    });
+  }
+  crudas.sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.orden - b.orden));
+
+  const saldoDe = (f: number, c: number) => round2(winLose ? c : f + c);
+  let fichas = 0;
+  let cc = 0;
+  const lineas = crudas.map((l) => {
+    fichas = round2(fichas + l.fichas);
+    cc = round2(cc + l.cc);
+    return {
+      fecha: l.fecha, tipo: l.tipo, club: l.club, agente: l.agente, detalle: l.detalle,
+      fichas: round2(l.fichas), cuentaCorriente: round2(l.cc), importe: saldoDe(l.fichas, l.cc),
+      saldoFichas: fichas, saldoCuentaCorriente: cc, saldo: saldoDe(fichas, cc),
+    };
+  });
+
+  const actual = { fichas: round2(Number(sup.fichas_reales)), cuentaCorriente: round2(Number(sup.cuenta_corriente)) };
+  const diferencia = { fichas: round2(actual.fichas - fichas), cuentaCorriente: round2(actual.cuentaCorriente - cc) };
+  return {
+    nombre: sup.name,
+    sistema: winLose ? "WIN_LOSE" : "PREPAGO",
+    generado: new Date().toISOString(),
+    lineas,
+    calculado: { fichas, cuentaCorriente: cc, saldo: saldoDe(fichas, cc) },
+    actual: { ...actual, saldo: saldoDe(actual.fichas, actual.cuentaCorriente) },
+    diferencia,
+    cuadra: Math.abs(diferencia.fichas) < 0.005 && Math.abs(diferencia.cuentaCorriente) < 0.005,
+  };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Importar saldos de los agentes a cargo (20/10/2026, pedido de Leo: "un botón dentro de supervisor para mover los
 // saldos" al crear un supervisor y asignarle agentes). Generaliza los scripts migrarSaldoHistorico*/ajustarSaldoInicial*:

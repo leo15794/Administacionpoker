@@ -492,6 +492,7 @@ export const api = {
   ) => request(`/supervisores/movimientos/${movId}`, { method: "PUT", body: JSON.stringify(data) }),
   linkPagoMovimientoSupervisor: (movId: string, paymentLink: string | null) =>
     request(`/supervisores/movimientos/${movId}/link-pago`, { method: "PUT", body: JSON.stringify({ paymentLink }) }),
+  historialSaldoSupervisor: (supervisorId: string) => request(`/supervisores/${supervisorId}/historial-saldo`),
   migracionHistoricaSupervisor: (supervisorId: string) => request(`/supervisores/${supervisorId}/migracion-historica`),
   previsualizarImportacionSaldos: (supervisorId: string) => request(`/supervisores/${supervisorId}/importar-saldos`),
   importarSaldosSupervisor: (supervisorId: string, agentIds: string[]) =>

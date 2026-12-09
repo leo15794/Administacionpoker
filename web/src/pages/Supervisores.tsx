@@ -8,6 +8,7 @@ import DarDeBajaAgente from "../components/DarDeBajaAgente";
 import { generarPdfCuentasAgentes, type ContenidoPdf, type FormatoPdf } from "../pdfCuentasAgentes";
 import Ayuda from "../components/Ayuda";
 import { exportCsv } from "../csv";
+import { descargarHistorialCsv, descargarHistorialPdf, type HistorialSaldo } from "../historialSaldo";
 import { usePaginado, WmPaginacion, WmTabs, WmSaldoCard, WmConteos, type WmTab } from "../components/ListaWm";
 import Cifra from "../components/Cifra";
 import { Contexto, ParaHacer, BarraSaldo, Portada, type ItemParaHacer } from "../components/Identidad";
@@ -73,6 +74,8 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
   const [ocultando, setOcultando] = useState<string | null>(null);
   const [tabDet, setTabDet] = useState<"resumen" | "cierre" | "agentes" | "movs" | "origen">("resumen");
   const [verRevertidos, setVerRevertidos] = useState(false);
+  // Historial del saldo (09/12/2026, pedido de Leo): descarga del extracto cronológico que termina en el saldo de hoy.
+  const [bajandoHistorial, setBajandoHistorial] = useState(false);
   // Desglose por club de cada agente en el cierre semanal (19/10/2026, pedido de Leo: igual que en Mi supervisión).
   const [cierreAbiertos, setCierreAbiertos] = useState<Set<string>>(new Set());
 
@@ -153,6 +156,22 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
         cargarCierreSemana(s.id, ws);
       }
     });
+  }
+
+  async function descargarHistorial(formato: "CSV" | "PDF") {
+    if (!seleccionado || bajandoHistorial) return;
+    setBajandoHistorial(true);
+    try {
+      const h: HistorialSaldo = await api.historialSaldoSupervisor(seleccionado.id);
+      if (h.lineas.length === 0) return alert("Esta cuenta todavía no tiene movimientos.");
+      if (formato === "CSV") descargarHistorialCsv(h);
+      else await descargarHistorialPdf(h);
+      if (!h.cuadra) alert(`Ojo: la suma de los movimientos da ${usdCents(h.calculado.saldo)} y la cuenta muestra ${usdCents(h.actual.saldo)}. La diferencia quedó anotada al final del archivo.`);
+    } catch (e: any) {
+      alert(e.message || "No se pudo descargar el historial.");
+    } finally {
+      setBajandoHistorial(false);
+    }
   }
 
   async function cargarCierreSemana(supervisorId: string, ws: string) {
@@ -703,13 +722,25 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
               </div>
             </div>
             {esWinLose(seleccionado) ? (
-              <div className="mt-4">
+              <div className="mt-4 flex justify-between items-end gap-3 flex-wrap">
+                <div>
                 <div className="saldo-sub m-0">
                   {Number(seleccionado.cuenta_corriente) < -0.004 ? (agentesModo ? "Cuenta corriente · el agente nos debe" : "Cuenta corriente · el grupo nos debe") : Number(seleccionado.cuenta_corriente) > 0.004 ? "Cuenta corriente · le debemos" : "Cuenta corriente"}
                 </div>
                 <div className={`saldo-big ${Number(seleccionado.cuenta_corriente) > 0 ? "pos" : Number(seleccionado.cuenta_corriente) < 0 ? "neg" : "neutral"} text-3xl`}>
                   <Cifra texto={montoSignoSup(Number(seleccionado.cuenta_corriente), true)} />
                 </div>
+                </div>
+              <div className="sp-kp-acc sp-kp-acc-wl">
+                <ActionsMenu
+                  label={bajandoHistorial ? "Preparando…" : "⬇ Historial del saldo ▾"}
+                  title="Descargá cómo se fue formando el saldo, movimiento por movimiento, hasta hoy"
+                  items={[
+                    { label: "Excel (CSV)", onClick: () => descargarHistorial("CSV"), disabled: bajandoHistorial },
+                    { label: "PDF", onClick: () => descargarHistorial("PDF"), disabled: bajandoHistorial },
+                  ]}
+                />
+              </div>
               </div>
             ) : (
             <div className="sp-kp">
@@ -726,6 +757,16 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
               <div>
                 <div className="saldo-sub m-0">Cuenta corriente</div>
                 <div className={`saldo-big ${Number(seleccionado.cuenta_corriente) < -0.004 ? "neg" : ""} text-2xl`}><Cifra texto={montoSignoSup(Number(seleccionado.cuenta_corriente), true)} /></div>
+              </div>
+              <div className="sp-kp-acc">
+                <ActionsMenu
+                  label={bajandoHistorial ? "Preparando…" : "⬇ Historial del saldo ▾"}
+                  title="Descargá cómo se fue formando el saldo, movimiento por movimiento, hasta hoy"
+                  items={[
+                    { label: "Excel (CSV)", onClick: () => descargarHistorial("CSV"), disabled: bajandoHistorial },
+                    { label: "PDF", onClick: () => descargarHistorial("PDF"), disabled: bajandoHistorial },
+                  ]}
+                />
               </div>
             </div>
             )}

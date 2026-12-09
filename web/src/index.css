@@ -3148,6 +3148,11 @@ body.vd-completa .vd-barra { margin-bottom: 6px; }
 .sp-kp { display: flex; margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; flex-wrap: wrap; row-gap: 12px; }
 .sp-kp > div { padding: 0 28px; border-left: 1px solid var(--border); }
 .sp-kp > div:first-child { padding-left: 0; border-left: 0; }
+/* Botón "Historial del saldo" (09/12/2026): a la derecha de los saldos, sin la línea separadora. */
+.sp-kp > .sp-kp-acc { margin-left: auto; padding-right: 0; border-left: 0; align-self: center; }
+.sp-kp-acc button { white-space: nowrap; }
+/* El menú que se abre desde la cabecera de la cuenta tiene que quedar por encima del panel de pestañas de abajo. */
+#cuenta-supervisor > .panel:first-child { position: relative; z-index: 3; }
 
 /* Proveedores > cierres y pagos con el estilo de la Wallet (23/10/2026, mockup aprobado) */
 .wm-card .saldos-table th { font-size: var(--fs-2xs); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
