@@ -82,6 +82,7 @@
   .reveal .t { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold2); }
   .reveal .a { font-size: clamp(32px, 10vw, 44px); white-space: nowrap; font-weight: 900; line-height: 1.05;
     background: linear-gradient(180deg, var(--gold1), var(--gold2) 60%, var(--gold3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .reveal .d { font-size: 13px; color: #f3e6b8; margin-top: 2px; }
   .done .reveal { display: block; }
   .done #spin { display: none; }
   .claim { display: none; }
@@ -145,7 +146,7 @@
     <div class="lever" aria-hidden="true"></div>
   </div>
 
-  <div class="reveal" id="reveal" aria-live="polite"><div class="t" id="rt">Tu bono de bienvenida</div><div class="a" id="ra">Hasta 500%</div></div>
+  <div class="reveal" id="reveal" aria-live="polite"><div class="t" id="rt">Tu bono de bienvenida</div><div class="a" id="ra">Hasta 500%</div><div class="d" id="rd">repartido en tus primeros 4 depósitos</div></div>
   <button class="cta" id="spin" type="button">Girar</button>
   <a class="cta claim" id="cta" href="#" rel="nofollow">Reclamalo</a>
   <p class="hint" id="hint">Tocá «Girar» o la palanca</p>
@@ -162,15 +163,15 @@
   var BRIDGE = 'https://1win-bridge.digiplayers.workers.dev';
 
   // Textos por idioma (mismo contenido para todos, sin cloaking).
-  // PROVISORIO: "500%" sale de la landing de 1win; confirmar la oferta real del codigo antes de pautar.
+  // Bono confirmado por Leo (2026-12-09): hasta 500% repartido en 4 depositos (100/120/130/150% + FS).
   var ES = {
     lang: 'es', t1: 'Bono de', t2: 'bienvenida', spin: 'Girar', hint: 'Tocá «Girar» o la palanca',
-    rt: 'Tu bono de bienvenida', ra: 'Hasta 500%', cta: 'Reclamalo', going: 'Te llevamos al registro…',
+    rt: 'Tu bono de bienvenida', ra: 'Hasta 500%', rd: 'repartido en tus primeros 4 depósitos', cta: 'Reclamalo', going: 'Te llevamos al registro…',
     rg: '+18 · Jugá con responsabilidad', legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.'
   };
   var PT = {
     lang: 'pt-BR', t1: 'Bônus de', t2: 'boas-vindas', spin: 'Girar', hint: 'Toque em «Girar» ou na alavanca',
-    rt: 'Seu bônus de boas-vindas', ra: 'Até 500%', cta: 'Resgatar', going: 'Levando você ao cadastro…',
+    rt: 'Seu bônus de boas-vindas', ra: 'Até 500%', rd: 'dividido nos seus 4 primeiros depósitos', cta: 'Resgatar', going: 'Levando você ao cadastro…',
     rg: '+18 · Jogue com responsabilidade', legal: 'Site afiliado independente. Proibido para menores de 18 anos.'
   };
   var ROUTES = {
@@ -184,7 +185,7 @@
   var route = ROUTES[path] || ROUTES[''];
   var t = route.t;
   document.documentElement.lang = t.lang;
-  ['t1', 't2', 'spin', 'hint', 'rt', 'ra', 'cta', 'rg', 'legal'].forEach(function (id) {
+  ['t1', 't2', 'spin', 'hint', 'rt', 'ra', 'rd', 'cta', 'rg', 'legal'].forEach(function (id) {
     document.getElementById(id).textContent = t[id === 'spin' ? 'spin' : id];
   });
   document.title = '1win · ' + t.t1 + ' ' + t.t2;
