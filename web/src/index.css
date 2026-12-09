@@ -3157,9 +3157,28 @@ body.vd-completa .vd-barra { margin-bottom: 6px; }
 .wm-av.n { background: rgba(198, 40, 40, 0.12); color: #c62828; }
 
 /* Cierres semanales > historial con el estilo de la Wallet (23/10/2026, mockup aprobado) */
-.cz-th, .cz-fila { display: grid; grid-template-columns: minmax(0, 1.5fr) 100px 1fr 1fr 1fr 1fr 1.1fr 44px; gap: 10px; align-items: center; }
+.cz-th, .cz-fila { display: grid; grid-template-columns: 22px minmax(0, 1.5fr) 100px 1fr 1fr 1fr 1fr 1.1fr 44px; gap: 10px; align-items: center; }
 .cz-th { padding: 10px 8px; font-size: var(--fs-2xs); font-weight: 800; letter-spacing: 0.08em; color: var(--text-dim); }
-.cz-th > span:nth-child(n+3):nth-child(-n+6) { text-align: right; }
+.cz-th > span:nth-child(n+4):nth-child(-n+7) { text-align: right; }
+/* Selección múltiple en el historial de cierres (09/12/2026) */
+.cz-chk { display: grid; place-items: center; }
+.cz-chk input, .saldo-card-top input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.cz-fila.sel { background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.cz-fila.sel:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.cz-limpiar { margin-left: 10px; background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cz-barra { position: sticky; bottom: 14px; z-index: 5; margin: 12px 0 4px; display: flex; align-items: center; gap: 26px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); }
+.cz-barra-n { font-size: var(--fs-sm); color: var(--text-dim); }
+.cz-barra-n b { font-size: var(--fs-xl); color: var(--text); margin-right: 4px; }
+.cz-barra-n small { display: block; font-size: var(--fs-2xs); }
+.cz-barra-v { display: flex; flex-direction: column; align-items: flex-end; }
+.cz-barra-v span { font-size: var(--fs-2xs); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+.cz-barra-v b { font-size: var(--fs-md); white-space: nowrap; }
+.cz-barra-v.fin b { font-size: var(--fs-xl); }
+.cz-barra .p { color: #34c759; } .cz-barra .r { color: #ff6b6b; }
+:root[data-theme="light"] .cz-barra .p { color: #167a32; }
+:root[data-theme="light"] .cz-barra .r { color: #c62828; }
+:root[data-theme="light"] .cz-barra { box-shadow: 0 10px 30px rgba(20, 30, 60, 0.12); }
+.cz-barra-acc { margin-left: auto; display: flex; gap: 8px; }
 .cz-fila { padding: 10px 8px; border-top: 1px solid var(--border); }
 .cz-fila:hover { background: var(--panel-2); }
 .cz-fila .n { text-align: right; font-size: var(--fs-md); white-space: nowrap; }
@@ -3168,7 +3187,7 @@ body.vd-completa .vd-barra { margin-bottom: 6px; }
 :root[data-theme="light"] .cz-fila .p { color: #167a32; }
 :root[data-theme="light"] .cz-fila .r { color: #c62828; }
 .cz-fila .ex { font-size: var(--fs-xs); color: var(--text-dim); min-width: 0; }
-.cz-desglose { padding: 6px 12px 12px 54px; border-top: 1px dashed var(--border); }
+.cz-desglose { padding: 6px 12px 12px 86px; border-top: 1px dashed var(--border); }
 
 /* Cuentas de socios > lista con el estilo de la Wallet (23/10/2026, mockup aprobado) */
 .cs-th, .cs-fila { display: grid; grid-template-columns: minmax(0, 1.6fr) 1.3fr 130px 190px 300px; gap: 12px; align-items: center; }

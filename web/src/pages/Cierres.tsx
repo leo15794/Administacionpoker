@@ -64,6 +64,11 @@ export default function Cierres() {
   // Historial con el estilo de la Wallet (23/10/2026, pedido de Leo, mockup aprobado): buscador, filtro de sistema y paginación.
   const [busca, setBusca] = useState("");
   const [sistemaFiltro, setSistemaFiltro] = useState("");
+  // Selección múltiple (09/12/2026, pedido de Leo): tildar cierres de cualquier semana/club y ver la
+  // suma de lo tildado (mismo bloque de arriba: cierre final, rake + rakeback, resultado de mesas).
+  // La selección se guarda por id, así que sobrevive al cambiar de pestaña, semana o página.
+  const [seleccion, setSeleccion] = useState<Set<string>>(new Set());
+  const ultimoTildado = useRef<string | null>(null);
 
   const esRaro = (c: any) => !!c.is_manual || String(c.week_end).slice(0, 10) <= String(c.week_start).slice(0, 10);
   const filasRaras = cierres.filter(esRaro);
@@ -95,13 +100,44 @@ export default function Cierres() {
     .filter((c) => mostrarCero || !enCero(c))
     .filter((c) => (sistemaFiltro === "" || c.system === sistemaFiltro) && (qb === "" || `${c.agent_name} ${c.club_name}`.toLowerCase().includes(qb)))
     .sort((a, b) => Math.abs(Number(b.final_closing)) - Math.abs(Number(a.final_closing)));
+  const seleccionados = cierres.filter((c) => seleccion.has(c.id));
+  const hayVisiblesSel = filasVisibles.some((c) => seleccion.has(c.id));
+  const todosVisiblesSel = filasVisibles.length > 0 && filasVisibles.every((c) => seleccion.has(c.id));
+  const visiblesIds = new Set(filasVisibles.map((c) => c.id));
+  const selFueraDeVista = seleccionados.filter((c) => !visiblesIds.has(c.id)).length;
+  function tildar(id: string, conShift: boolean) {
+    setSeleccion((prev) => {
+      const next = new Set(prev);
+      const marcar = !prev.has(id);
+      // Shift+clic: marca/desmarca todo el tramo entre el último tildado y este (en el orden visible).
+      const desde = ultimoTildado.current ? filasVisibles.findIndex((c) => c.id === ultimoTildado.current) : -1;
+      const hasta = filasVisibles.findIndex((c) => c.id === id);
+      if (conShift && desde >= 0 && hasta >= 0) {
+        const [a, b] = desde < hasta ? [desde, hasta] : [hasta, desde];
+        for (const c of filasVisibles.slice(a, b + 1)) marcar ? next.add(c.id) : next.delete(c.id);
+      } else if (marcar) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+    ultimoTildado.current = id;
+  }
+  function tildarTodosVisibles() {
+    setSeleccion((prev) => {
+      const next = new Set(prev);
+      if (todosVisiblesSel) filasVisibles.forEach((c) => next.delete(c.id));
+      else filasVisibles.forEach((c) => next.add(c.id));
+      return next;
+    });
+  }
   const pgCierres = usePaginado(filasVisibles, "dp_cierres_tamano", [semanaActiva, clubFiltro, mostrarCero, busca, sistemaFiltro]);
   const iniciales = (n: string) => {
     const p = String(n ?? "").trim().split(/\s+/).filter(Boolean);
     return p.length === 0 ? "?" : ((p[0][0] ?? "") + (p.length > 1 ? p[1][0] ?? "" : p[0][1] ?? "")).toUpperCase();
   };
   // Las cifras de arriba no cuentan los cierres revertidos (ya no valen).
-  const vigentes = filasDelClub.filter((c) => c.status !== "REVERTIDO");
+  const haySel = seleccionados.length > 0;
+  const base = haySel ? seleccionados : filasDelClub;
+  const vigentes = base.filter((c) => c.status !== "REVERTIDO");
   const sumar = (k: string) => vigentes.reduce((s, c) => s + Number(c[k] ?? 0), 0);
   const totFinal = sumar("final_closing");
   const totRake = sumar("rake_total");
@@ -315,10 +351,13 @@ export default function Cierres() {
       <div id="cierres-semana" className="wm">
         {cierres.length > 0 && (
           <WmSaldoCard
-            etiqueta={`CIERRE FINAL${semanaActiva === RAROS ? "" : " DE LA SEMANA"}${grupoActivo ? ` · ${dm(grupoActivo.weekStart)} AL ${dm(grupoActivo.weekEnd)}` : " · CARGAS APARTE"}`}
+            etiqueta={haySel ? `CIERRE FINAL DE LOS SELECCIONADOS · ${seleccionados.length}` : `CIERRE FINAL${semanaActiva === RAROS ? "" : " DE LA SEMANA"}${grupoActivo ? ` · ${dm(grupoActivo.weekStart)} AL ${dm(grupoActivo.weekEnd)}` : " · CARGAS APARTE"}`}
             monto={montoTxt(totFinal)}
             signo={totFinal >= 0 ? "pos" : "neg"}
-            sub={`${vigentes.length} cierre${vigentes.length === 1 ? "" : "s"} · ${new Set(vigentes.map((c) => c.club_id)).size} club${new Set(vigentes.map((c) => c.club_id)).size === 1 ? "" : "es"}${filasDelClub.length > vigentes.length ? ` · ${filasDelClub.length - vigentes.length} revertido${filasDelClub.length - vigentes.length === 1 ? "" : "s"}` : ""}`}
+            sub={<>
+              {`${vigentes.length} cierre${vigentes.length === 1 ? "" : "s"} · ${new Set(vigentes.map((c) => c.club_id)).size} club${new Set(vigentes.map((c) => c.club_id)).size === 1 ? "" : "es"}${haySel ? ` · ${new Set(vigentes.map((c) => c.week_start)).size} semana${new Set(vigentes.map((c) => c.week_start)).size === 1 ? "" : "s"}` : ""}${base.length > vigentes.length ? ` · ${base.length - vigentes.length} revertido${base.length - vigentes.length === 1 ? "" : "s"} (no suma${base.length - vigentes.length === 1 ? "" : "n"})` : ""}`}
+              {haySel && <button type="button" className="cz-limpiar" onClick={() => setSeleccion(new Set())}>Quitar selección</button>}
+            </>}
           >
             <WmConteos
               items={[
@@ -329,7 +368,7 @@ export default function Cierres() {
           </WmSaldoCard>
         )}
 
-        <div className="wm-card">
+        <div className={`wm-card${haySel ? " cz-con-sel" : ""}`}>
         <div className="wm-cab">
           <div className="wm-h">Historial de cierres <span className="wm-n">{filasDelClub.length}</span></div>
           <div className="wm-fil">
@@ -430,6 +469,17 @@ export default function Cierres() {
 
             <div className="ag-table-wrap">
               <div className="cz-th">
+                <span className="cz-chk">
+                  <input
+                    type="checkbox"
+                    aria-label="Seleccionar todos los de esta vista"
+                    title="Seleccionar todos los de esta vista (todas las páginas)"
+                    checked={todosVisiblesSel}
+                    ref={(el) => { if (el) el.indeterminate = hayVisiblesSel && !todosVisiblesSel; }}
+                    onChange={tildarTodosVisibles}
+                    disabled={filasVisibles.length === 0}
+                  />
+                </span>
                 <span>AGENTE · CLUB</span><span>SISTEMA</span><span>RESULTADO</span><span>RAKE</span><span>RAKEBACK</span><span>CIERRE FINAL</span><span>EXTRA</span><span />
               </div>
               {pgCierres.recorte.map((c) => {
@@ -438,7 +488,16 @@ export default function Cierres() {
                 const resaltada = c.week_start === weekObjetivo && (!clubObjetivo || c.club_id === clubObjetivo);
                 return (
                   <Fragment key={c.id}>
-                    <div className={`cz-fila${resaltada ? " fila-destacada" : ""}`} style={c.status === "REVERTIDO" ? { opacity: 0.55 } : undefined}>
+                    <div className={`cz-fila${resaltada ? " fila-destacada" : ""}${seleccion.has(c.id) ? " sel" : ""}`} style={c.status === "REVERTIDO" ? { opacity: 0.55 } : undefined}>
+                      <span className="cz-chk">
+                        <input
+                          type="checkbox"
+                          aria-label={`Seleccionar ${c.agent_name} en ${c.club_name}`}
+                          checked={seleccion.has(c.id)}
+                          onChange={() => {}}
+                          onClick={(e) => tildar(c.id, e.shiftKey)}
+                        />
+                      </span>
                       <div className="wm-who">
                         <span className={`wm-av ${final < -0.004 ? "n" : ""}`}>{iniciales(c.agent_name)}</span>
                         <div>
@@ -474,7 +533,10 @@ export default function Cierres() {
                   >
                     <div className="saldo-card-body">
                       <div className="saldo-card-top">
-                        <div className="saldo-name">{c.agent_name}</div>
+                        <label className="saldo-name flex items-center gap-2">
+                          <input type="checkbox" checked={seleccion.has(c.id)} onChange={() => tildar(c.id, false)} />
+                          {c.agent_name}
+                        </label>
                         <div className={`saldo-big ${final > 0 ? "pos" : final < 0 ? "neg" : "neutral"}`}>{montoTxt(final)}</div>
                       </div>
                       <div className="saldo-card-mid">
@@ -496,6 +558,22 @@ export default function Cierres() {
               })}
               {filasVisibles.length === 0 && <div className="muted">No hay cierres para mostrar con estos filtros.</div>}
             </div>
+            {haySel && (
+              <div className="cz-barra" role="status">
+                <div className="cz-barra-n">
+                  <b>{seleccionados.length}</b> seleccionado{seleccionados.length === 1 ? "" : "s"}
+                  {selFueraDeVista > 0 && <small>{selFueraDeVista} en otras semanas/clubes</small>}
+                </div>
+                <div className="cz-barra-v"><span>Resultado</span><b className={totResultado < -0.004 ? "r" : ""}>{montoTxt(totResultado)}</b></div>
+                <div className="cz-barra-v"><span>Rake</span><b>{usd(totRake)}</b></div>
+                <div className="cz-barra-v"><span>Rakeback</span><b>{usd(totRakeback)}</b></div>
+                <div className="cz-barra-v fin"><span>Cierre final</span><b className={totFinal > 0.004 ? "p" : totFinal < -0.004 ? "r" : ""}>{montoTxt(totFinal)}</b></div>
+                <div className="cz-barra-acc">
+                  <button type="button" className="wm-in wm-btn" onClick={() => exportCsv("cierres_seleccionados.csv", seleccionados.map(filaCsv))}>Exportar CSV</button>
+                  <button type="button" className="wm-in wm-btn" onClick={() => setSeleccion(new Set())}>Quitar selección</button>
+                </div>
+              </div>
+            )}
             <div className="wm-pie">
               <div className="wm-tot">
                 <span>Cierre final de lo filtrado <b className={filasVisibles.filter((c) => c.status !== "REVERTIDO").reduce((a, c) => a + Number(c.final_closing), 0) >= 0 ? "in" : "out"}>{montoTxt(filasVisibles.filter((c) => c.status !== "REVERTIDO").reduce((a, c) => a + Number(c.final_closing), 0))}</b></span>
