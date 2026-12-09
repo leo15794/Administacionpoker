@@ -9,7 +9,7 @@ Ambos deben mantenerse sincronizados: si cambia el formato de `afp` en el bridge
 se actualiza la extraccion de `fbc` en el postback.
 
 - `1win-postback`: postback global de 1win -> Meta CAPI (o RichAds si `sub1` empieza con `ra.`).
-- `1win-bridge`: clic del anuncio -> arma `sub1..sub4` -> redirige (302) a 1win. Rutas: `/` = Peru (`DEST_URL`),
+- `1win-bridge`: clic del anuncio -> arma `sub1..sub4` -> redirige (302) a 1win. Rutas: `/` = link general (`DEST_URL`),
   `/br` = Brasil (p=vnxp), `/br-bonus` = Brasil con bono (p=9cal); otra ruta = 404. Todas usan el mismo postback.
 
 Ambos deben mantenerse sincronizados: si cambia el formato de los `sub` en el bridge, se actualiza el postback
@@ -26,10 +26,21 @@ y la URL del postback cargada en 1win.
 El postback rearma `fbc = fb.1.<ms>.<sub2+sub3+sub4>`. Redireccion simple: todos los visitantes van al mismo
 destino, sin logica por bot ni revisor.
 
-- Variable: `DEST_URL` (link de 1win de Peru).
+- Variable: `DEST_URL` (link general de 1win).
 - URL del anuncio en Meta: `https://1win-bridge.<subdominio>.workers.dev/?utm_content={{ad.name}}` (Meta agrega `fbclid` solo).
 - Prueba: abrir esa URL con `&fbclid=PRUEBA123` y mirar que redirija con `sub1` y `sub2` en la query.
 - El link de 1win tiene que ser de la MISMA cuenta que tiene configurado el Postback global; si no, el postback no llega.
+
+### Datos del clic para Meta (bridge + postback, misma base D1)
+
+Con solo el fbc Meta une pocos registros al anuncio. Por eso, en cada clic el bridge guarda en D1 (tabla `clicks`,
+clave `sub1`) la IP y el navegador (user agent) del usuario, el `fbc` (cookie `_fbc` o armado con el fbclid), el
+`fbp` si la landing lo pasa en la URL (`?fbp=...&fbc=...`) y la pagina de origen. Cuando llega el registro, el
+postback busca ese `sub1` y manda todo a Meta como evento `website` con `event_source_url`. Los clics se borran a
+los 30 dias. Si no hay D1 o falla, la redireccion y el postback siguen funcionando igual.
+
+Los registros **sin `sub1`** no pasaron por el bridge (otro trafico del link de afiliado): por defecto ya no se
+mandan a Meta (quedan en D1 con `outcome = 'sin_sub1'`). Para volver a mandarlos: variable `SEND_WITHOUT_SUB1=1`.
 
 ### 1win-postback: puesta en marcha
 
@@ -81,6 +92,8 @@ npx wrangler deploy
 # consultar:
 npx wrangler d1 execute 1win-postbacks --remote --command "SELECT received_at, outcome, raw_event, amount, tx FROM postbacks ORDER BY id DESC LIMIT 20"
 ```
+
+El bridge usa la misma base: en el panel de 1win-bridge, Settings > Bindings, agregar D1 `DB` = `1win-postbacks`.
 
 ## Deploy
 

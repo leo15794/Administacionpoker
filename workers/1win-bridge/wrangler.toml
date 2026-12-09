@@ -3,4 +3,11 @@ main = "src/index.js"
 compatibility_date = "2026-09-01"
 
 [vars]
-DEST_URL = "https://r1wqqtz.com/v3/landing-page/casino?p=hkbq"
+# Link GENERAL de Leo (desde 2026-12-09). En el panel de Cloudflare hay una variable DEST_URL que manda.
+DEST_URL = "https://r1wqqtz.com/?open=register&p=dln1t"
+
+# Misma base D1 que 1win-postback: aca se guardan los clics (tabla clicks, ver 1win-postback/schema.sql).
+[[d1_databases]]
+binding = "DB"
+database_name = "1win-postbacks"
+database_id = "c14d8152-36cb-48ef-8847-990cc917a1a0"

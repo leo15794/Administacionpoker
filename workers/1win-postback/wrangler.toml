@@ -7,7 +7,7 @@ compatibility_date = "2026-09-01"
 enabled = true
 
 [vars]
-META_PIXEL_ID = "1089915630582788"
+META_PIXEL_ID = "1677437227204912"
 # 1win no manda la moneda en el postback: confirmar con 1win en que moneda llega {amount}.
 CURRENCY = "USD"
 # Cuando 1win confirme la moneda, descomentar y ajustar (pisa a CURRENCY segun {country}):
