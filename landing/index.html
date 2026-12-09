@@ -54,14 +54,17 @@
   .bonus .det { font-size: 14px; color: #f3e6b8; }
 
   /* Rodillos de tragamonedas decorativos: giran en loop, no muestran ningun resultado ni premio. */
-  .reels { display: flex; gap: 8px; padding: 8px; border-radius: 16px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.1); }
+  .reels { text-decoration: none; display: flex; gap: 8px; padding: 8px; border-radius: 16px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.1); }
   .reel { width: 58px; height: 58px; overflow: hidden; border-radius: 10px; background: linear-gradient(180deg, #1b2652, #0e1534 50%, #1b2652); }
   .strip { display: flex; flex-direction: column; font-size: 34px; line-height: 58px; }
   .strip span { height: 58px; }
+  /* Al frenar: cada rodillo queda quieto en un simbolo distinto (sin combinacion ganadora ni premio). */
+  .reel.stopped .strip { animation: none !important; transition: transform .45s cubic-bezier(.2,1.4,.4,1); }
+  .reels-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .reels-hint { font-size: 12px; color: var(--muted); }
 
   .cta { gap: 10px; }
-  .pay { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin: 0; }
-  .pay b { color: #fff; font-size: 13px; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
+
   footer { padding: 16px 24px 24px; font-size: 13px; line-height: 1.5; color: var(--muted); }
   footer strong { color: #fff; }
 
@@ -117,9 +120,8 @@
   <div class="brand"><img src="/logo-1win.webp" width="900" height="379" alt="1win" fetchpriority="high"></div>
   <h1 id="title" class="small">Los mejores slots están aquí</h1>
   <div class="bonus"><div class="tag" id="btag">Bono de bienvenida de hasta</div><div class="amt" id="bamt">500%</div><div class="det" id="bdet">en tus primeros depósitos</div></div>
-  <div class="reels" aria-hidden="true"><div class="reel"><div class="strip"><span>🍒</span><span>💎</span><span>🔔</span><span>🍋</span><span>⭐</span><span>🍒</span><span>💎</span><span>🔔</span><span>🍋</span><span>⭐</span></div></div><div class="reel"><div class="strip"><span>🔔</span><span>🍒</span><span>🔔</span><span>🍋</span><span>⭐</span><span>🔔</span><span>🍒</span><span>🔔</span><span>🍋</span><span>⭐</span></div></div><div class="reel"><div class="strip"><span>⭐</span><span>🍋</span><span>💎</span><span>🍋</span><span>⭐</span><span>🍒</span><span>💎</span><span>🔔</span><span>🍋</span><span>⭐</span></div></div></div>
-  <a id="cta" class="cta" href="#" rel="nofollow">Reclamá tu bono</a>
-  <p class="pay" id="pay"></p>
+  <div class="reels-wrap"><a class="reels js-cta" href="#" rel="nofollow" aria-label="Ir al registro"><div class="reel"><div class="strip"><span>🍒</span><span>💎</span><span>🔔</span><span>🍋</span><span>⭐</span><span>🍒</span><span>💎</span><span>🔔</span><span>🍋</span><span>⭐</span></div></div><div class="reel"><div class="strip"><span>🔔</span><span>⭐</span><span>🍒</span><span>💎</span><span>🍋</span><span>🔔</span><span>⭐</span><span>🍒</span><span>💎</span><span>🍋</span></div></div><div class="reel"><div class="strip"><span>💎</span><span>🍋</span><span>⭐</span><span>🔔</span><span>🍒</span><span>💎</span><span>🍋</span><span>⭐</span><span>🔔</span><span>🍒</span></div></div></a><span class="reels-hint" id="hint">Tocá los rodillos para empezar</span></div>
+  <a id="cta" class="cta js-cta" href="#" rel="nofollow">Reclamá tu bono</a>
   <p class="sub" id="sub">Te lleva al sitio oficial</p>
 </main>
 <footer>
@@ -137,16 +139,13 @@
   var ES = {
     lang: 'es', title: 'Los mejores slots están aquí', cta: 'Reclamá tu bono',
     // PROVISORIO: monto tomado de la landing de 1win; confirmar la oferta real para Peru antes de pautar.
-    btag: 'Bono de bienvenida de hasta', bamt: '500%', bdet: 'en tus primeros depósitos',
-    // PROVISORIO: confirmar en 1win Peru que estos medios esten habilitados.
-    payLabel: 'Depositá con', pay: ['Yape', 'Plin', 'Tarjeta'], sub: 'Te lleva al sitio oficial',
+    btag: 'Bono de bienvenida de hasta', hint: 'Tocá los rodillos para empezar', bamt: '500%', bdet: 'en tus primeros depósitos', sub: 'Te lleva al sitio oficial',
     rg: '+18 · Jugá con responsabilidad',
     legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.'
   };
   var PT = {
     lang: 'pt-BR', title: 'Os melhores slots estão aqui', cta: 'Resgate seu bônus',
-    btag: 'Bônus de boas-vindas de até', bamt: '500%', bdet: 'nos seus primeiros depósitos',
-    payLabel: 'Deposite com', pay: ['Pix', 'Cartão'], sub: 'Você vai para o site oficial',
+    btag: 'Bônus de boas-vindas de até', hint: 'Toque nos rolos para começar', bamt: '500%', bdet: 'nos seus primeiros depósitos', sub: 'Você vai para o site oficial',
     rg: '+18 · Jogue com responsabilidade',
     legal: 'Site afiliado independente. Proibido para menores de 18 anos.'
   };
@@ -167,9 +166,20 @@
   document.getElementById('btag').textContent = t.btag;
   document.getElementById('bamt').textContent = t.bamt;
   document.getElementById('bdet').textContent = t.bdet;
-  var pay = document.getElementById('pay');
-  pay.appendChild(document.createTextNode(t.payLabel));
-  t.pay.forEach(function (m) { var b = document.createElement('b'); b.textContent = m; pay.appendChild(b); });
+  document.getElementById('hint').textContent = t.hint;
+
+  // Rodillos: giran un momento y frenan uno por uno en simbolos distintos (nunca 3 iguales, sin "ganaste").
+  var STOPS = [3, 0, 4]; // limon, campana, cereza: tres simbolos distintos
+  Array.prototype.forEach.call(document.querySelectorAll('.reel'), function (reel, i) {
+    var strip = reel.querySelector('.strip');
+    function stop() {
+      reel.classList.add('stopped');
+      strip.style.transform = 'translateY(-' + (STOPS[i] * 58) + 'px)';
+    }
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) stop();
+    else setTimeout(stop, 1600 + i * 600);
+  });
+
   document.getElementById('rg').textContent = t.rg;
   document.getElementById('legal').textContent = t.legal;
   document.title = '1win · ' + t.title;
@@ -213,10 +223,9 @@
   var dest = new URL(route.bridge, BRIDGE);
   params.forEach(function (v, k) { dest.searchParams.set(k, v); });
 
-  var cta = document.getElementById('cta');
-  cta.href = dest.toString();
+  // Todos los .js-cta (boton y rodillos) van al mismo destino y comparten un solo Lead por visita.
   var sent = false;
-  cta.addEventListener('click', function (e) {
+  function onClick(e) {
     if (sent) return;
     sent = true;
     e.preventDefault();
@@ -226,6 +235,10 @@
     sendServer('Lead', leadId);
     // Damos ~150 ms para que salga el evento del pixel y despues redirigimos.
     setTimeout(function () { location.href = dest.toString(); }, 150);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.js-cta'), function (a) {
+    a.href = dest.toString();
+    a.addEventListener('click', onClick);
   });
 })();
 </script>
