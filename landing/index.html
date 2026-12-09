@@ -12,7 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800;900&display=swap" rel="stylesheet">
 <style>
-  :root { --gold1: #fff1b8; --gold2: #ffc83d; --gold3: #c47a0a; --cta: #00a3ff; --cta-light: #42bbff; --muted: #c3b8ef; --tile: 62px; }
+  :root { --gold1: #fff1b8; --gold2: #ffc83d; --gold3: #c47a0a; --cta: #00a3ff; --cta-light: #42bbff; --muted: #c3b8ef;
+    /* Tamaño de cada simbolo: se adapta al ancho y al alto del celular para que todo entre sin scroll. */
+    --tile: clamp(40px, min(calc((100vw - 140px) / 4.2), calc((100svh - 430px) / 3)), 66px); }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
@@ -27,7 +29,7 @@
     pointer-events: none; z-index: 0; opacity: .35;
     background: repeating-conic-gradient(from 0deg, rgba(190, 150, 255, .5) 0deg 6deg, transparent 6deg 18deg);
     -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 70%); mask: radial-gradient(closest-side, #000 15%, transparent 70%); }
-  main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px 18px 8px; }
+  main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px 12px 6px; width: 100%; }
   .brand { width: min(150px, 40vw); line-height: 0; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
   .brand img { width: 100%; height: auto; }
   h1 { margin: 0; line-height: .95; font-weight: 900; text-transform: uppercase; }
@@ -37,7 +39,7 @@
     filter: drop-shadow(0 3px 0 #7a4300) drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
 
   /* Maquina: marco dorado en CSS + simbolos del creativo (un sprite de 22 KB). */
-  .machine { position: relative; margin-top: 22px; padding: 30px 16px 18px; border-radius: 34px 34px 22px 22px; margin-right: 26px;
+  .machine { position: relative; margin: 22px 30px 0; padding: 28px 14px 16px; border-radius: 34px 34px 22px 22px; 
     background: linear-gradient(160deg, #fff0a8, #e9a92a 30%, #a8620a 55%, #f6cc5a 80%, #b8700d);
     box-shadow: 0 0 0 3px #7a4300, 0 16px 40px rgba(0,0,0,.55), 0 0 40px rgba(255, 200, 61, .35); cursor: pointer; }
   .crest { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: 56px; height: 56px; border-radius: 50%;
@@ -85,6 +87,14 @@
   .claim { display: none; }
   .done .claim { display: flex; }
 
+  /* Pantallas bajas (navegador interno de Facebook/Instagram, celulares chicos). */
+  @media (max-height: 700px) {
+    .brand { width: min(120px, 32vw); }
+    h1 .l1 { font-size: 24px; } h1 .l2 { font-size: 36px; }
+    .cta { min-height: 54px; font-size: 20px; }
+    main { gap: 10px; }
+    footer { padding-top: 4px; padding-bottom: 12px; }
+  }
   footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
   footer strong { color: #fff; }
 
