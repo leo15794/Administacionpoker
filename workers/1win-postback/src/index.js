@@ -12,9 +12,14 @@
 //   CURRENCY_MAP   JSON opcional por pais, ej {"PE":"PEN","BR":"BRL"}; pisa a CURRENCY segun {country}
 //   EVENT_MAP      JSON opcional que reemplaza al mapa de abajo. Para separar el primer deposito de
 //                  las recargas: {"registration":"CompleteRegistration","first_deposit":"Purchase","deposit":"Recarga"}
-//   ACTION_SOURCE  default 'other'
+//   ACTION_SOURCE  default 'other' (si se encuentra el clic del bridge se usa 'website')
+//   SEND_WITHOUT_SUB1  '1' para mandar a Meta tambien los registros sin sub1 (que no pasaron por el bridge).
+//                  Por defecto NO se mandan: no vienen de los anuncios, Meta no los puede atribuir y bajan
+//                  la calidad del dataset. Igual quedan guardados en D1 con outcome 'sin_sub1'.
 // Binding opcional:
 //   DB             base D1 donde se guarda cada postback (ver schema.sql y README). Sin DB no se guarda nada.
+//                  Ademas, si 1win-bridge usa la misma base, se busca el clic por sub1 (tabla clicks) y se
+//                  agregan IP, user agent, fbp y fbc del clic para que Meta pueda unir el registro al anuncio.
 //
 // IMPORTANTE: los valores reales de {event} NO estan confirmados. Los eventos desconocidos NO se
 // mandan a Meta: se registran (logs y D1) con el valor crudo y se responde ignored:true.
@@ -29,7 +34,7 @@ const DEFAULT_EVENT_MAP = {
 };
 
 // Pixel ID (no es secreto). Se puede pisar con env.META_PIXEL_ID.
-const DEFAULT_PIXEL_ID = '1089915630582788';
+const DEFAULT_PIXEL_ID = '1677437227204912';
 
 // Meta acepta eventos de hasta 7 dias atras. Un poco de margen hacia adelante por relojes desfasados.
 const MAX_AGE_SEC = 7 * 24 * 3600;
@@ -61,13 +66,24 @@ export function parseEventTime(raw, nowSec) {
   return { time: sec, note: null };
 }
 
+// Busca en D1 los datos del clic que guardo 1win-bridge (misma base, tabla clicks). Nunca rompe nada.
+async function findClick(env, sub1) {
+  if (!env.DB || !sub1) return null;
+  try {
+    return await env.DB.prepare('SELECT fbc, fbp, ip, ua, source_url FROM clicks WHERE sub1 = ?').bind(sub1).first();
+  } catch (e) {
+    console.error('d1_click_lookup_error', e.message);
+    return null;
+  }
+}
+
 // Guarda el postback en D1 si hay binding DB. Nunca rompe la respuesta: si falla, solo lo loguea.
 function store(env, ctx, row) {
   if (!env.DB) return;
   const p = env.DB.prepare(
     `INSERT INTO postbacks (received_at, outcome, raw_event, event_name, event_id, tx, sub1, has_fbc,
-       country, amount, currency, user_hash, event_time, time_note, meta_status, detail)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       country, amount, currency, user_hash, event_time, time_note, meta_status, detail, has_click)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       new Date().toISOString(),
@@ -85,7 +101,8 @@ function store(env, ctx, row) {
       row.eventTime ?? null,
       row.timeNote ?? null,
       row.metaStatus ?? null,
-      row.detail ? String(row.detail).slice(0, 2000) : null
+      row.detail ? String(row.detail).slice(0, 2000) : null,
+      row.hasClick ? 1 : 0
     )
     .run()
     .catch((e) => console.error('d1_error', e.message));
@@ -154,6 +171,13 @@ export default {
         return json({ ok: true, eventName, sentTo: 'richads', action, status: r.status });
       }
 
+      // Registros que no pasaron por el bridge (sub1 vacio): vienen de otro trafico del link de afiliado,
+      // no de los anuncios. Meta no los puede atribuir, asi que por defecto no se mandan; quedan en D1.
+      if (!sub1 && env.SEND_WITHOUT_SUB1 !== '1') {
+        store(env, ctx, { ...row, outcome: 'sin_sub1' });
+        return json({ ok: true, eventName, sentTo: 'none', reason: 'sin_sub1' });
+      }
+
       // Meta CAPI
       const userData = {};
       // 1win corta cada sub a 128 caracteres: el bridge reparte el fbclid en sub2+sub3+sub4 y deja el
@@ -167,6 +191,15 @@ export default {
         const legacy = sub1.match(/fb\.\d+\.\d+\..+$/);
         if (legacy) userData.fbc = legacy[0];
       }
+      // Datos del clic guardados por el bridge: IP y navegador reales del usuario, fbp y fbc.
+      const click = await findClick(env, sub1);
+      if (click) {
+        if (click.ip) userData.client_ip_address = click.ip;
+        if (click.ua) userData.client_user_agent = click.ua;
+        if (click.fbp) userData.fbp = click.fbp;
+        if (!userData.fbc && click.fbc) userData.fbc = click.fbc;
+      }
+      row.hasClick = !!click;
       if (userId) userData.external_id = await sha256(userId);
       if (country) userData.country = await sha256(country.toLowerCase());
       row.hasFbc = !!userData.fbc;
@@ -194,9 +227,10 @@ export default {
           event_name: eventName,
           event_time: eventTime,
           event_id: eventId,
-          // Un postback servidor a servidor no tiene IP ni user agent del usuario, asi que
-          // 'website' (que los exige) no aplica. Configurable por si Events Manager sugiere otro.
-          action_source: env.ACTION_SOURCE || 'other',
+          // Con el clic encontrado hay IP, user agent y pagina de origen: es un evento 'website'.
+          // Sin el clic no hay user agent, y 'website' lo exige: queda 'other' (o ACTION_SOURCE).
+          action_source: click && click.ua ? 'website' : env.ACTION_SOURCE || 'other',
+          ...(click && click.ua ? { event_source_url: click.source_url } : {}),
           user_data: userData,
           custom_data: withValue ? { currency, value: amount } : {},
         }],
@@ -225,10 +259,10 @@ export default {
       }
       console.log(
         'meta_ok',
-        JSON.stringify({ eventName, rawEvent, tx, country, hasFbc: row.hasFbc, amount, currency, timeNote })
+        JSON.stringify({ eventName, rawEvent, tx, country, hasFbc: row.hasFbc, hasClick: row.hasClick, amount, currency, timeNote })
       );
       store(env, ctx, { ...row, outcome: 'meta_ok', metaStatus: res.status });
-      return json({ ok: true, eventName, country, hasFbc: row.hasFbc, metaResult });
+      return json({ ok: true, eventName, country, hasFbc: row.hasFbc, hasClick: row.hasClick, metaResult });
     } catch (err) {
       console.error('error', err.message);
       return json({ ok: false, error: err.message }, 500);
