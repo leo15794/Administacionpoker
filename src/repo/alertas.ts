@@ -417,7 +417,14 @@ async function idsDescartados(userId: string): Promise<Set<string>> {
   return new Set(r.rows.map((x: any) => x.alerta_id));
 }
 
-export async function listarAlertas(userId?: string): Promise<{ alertas: Alerta[]; descartadas: number }> {
+export interface ResultadoAlertas {
+  alertas: Alerta[];
+  descartadas: number;
+  /** Semana (lunes a domingo) que revisa la alerta de cierres, y cuántas alertas de cierres de esa semana se descartaron. */
+  semanaCierres: { desde: string; hasta: string; descartadas: number };
+}
+
+export async function listarAlertas(userId?: string): Promise<ResultadoAlertas> {
   const [saldos, movimientos, sinDeal, reversiones, solicitudesRetiro, solicitudesRetiroProveedor, cierres, descartados] = await Promise.all([
     alertasSaldoPendiente(),
     alertasMovimientosInusuales(),
@@ -432,5 +439,10 @@ export async function listarAlertas(userId?: string): Promise<{ alertas: Alerta[
   const todas = generadas.filter((a) => !descartados.has(a.id));
   const orden: Record<SeveridadAlerta, number> = { alta: 0, media: 1 };
   todas.sort((a, b) => orden[a.severidad] - orden[b.severidad] || new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
-  return { alertas: todas, descartadas: generadas.length - todas.length };
+  const desde = lunesSemanaPasada();
+  return {
+    alertas: todas,
+    descartadas: generadas.length - todas.length,
+    semanaCierres: { desde, hasta: sumarDias(desde, 6), descartadas: cierres.filter((a) => descartados.has(a.id)).length },
+  };
 }
