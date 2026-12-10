@@ -9,7 +9,7 @@
 //   GRAPH_VERSION         opcional. Default v21.0 (igual que los workers de postback).
 
 const DEFAULT_PIXEL_ID = '1677437227204912';
-const ALLOWED_EVENTS = new Set(['PageView', 'Lead']);
+const ALLOWED_EVENTS = new Set(['PageView', 'Lead', 'Contact']);
 
 function clean(value, max, pattern) {
   if (typeof value !== 'string') return '';
