@@ -11,6 +11,10 @@
     {
       "source": "/en",
       "destination": "/index.html"
+    },
+    {
+      "source": "/telegram",
+      "destination": "/telegram.html"
     }
   ],
   "headers": [

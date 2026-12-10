@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a0b4a">
+<link rel="preload" as="image" href="/logo-1win.webp">
+<title>1win · Canal de Telegram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --tg: #2aabee; --tg-light: #5cc4f5; --muted: #c3b8ef; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100svh; color: #fff; text-align: center; overflow-x: hidden;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: radial-gradient(120% 60% at 50% 40%, #5b2bd1 0%, #2a1170 45%, #12063a 100%) fixed, #12063a;
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .rays { position: fixed; left: 50%; top: 42%; width: 180vmax; height: 180vmax; transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 0; opacity: .3;
+    background: repeating-conic-gradient(from 0deg, rgba(120, 200, 255, .5) 0deg 6deg, transparent 6deg 18deg);
+    -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 70%); mask: radial-gradient(closest-side, #000 15%, transparent 70%); }
+  main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 24px 20px 8px; width: 100%; max-width: 440px; margin: 0 auto; }
+  .brand { width: min(150px, 40vw); line-height: 0; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+  .brand img { width: 100%; height: auto; }
+  .icon { width: clamp(96px, 28vw, 120px); height: auto; filter: drop-shadow(0 0 30px rgba(42,171,238,.6)); }
+  h1 { margin: 0; font-size: clamp(26px, 8vw, 34px); line-height: 1.05; font-weight: 900; text-transform: uppercase; }
+  h1 span { display: block; color: var(--tg-light); }
+  p.sub { margin: -4px 0 0; font-size: 16px; line-height: 1.45; color: #e4ddff; }
+  .cta {
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: min(320px, 100%); min-height: 62px;
+    background: radial-gradient(77% 53%, var(--tg-light), var(--tg)); color: #fff; font: 900 20px/1 Inter, system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: .04em; border-radius: 34px; text-decoration: none;
+    box-shadow: 0 0 0 3px #d6f0ff, 0 10px 30px rgba(42, 171, 238, .55); -webkit-tap-highlight-color: transparent;
+  }
+  .cta svg { width: 26px; height: 26px; flex: none; }
+  .cta:active { transform: scale(.97); }
+  .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .hint { font-size: 13px; color: var(--muted); margin: -6px 0 0; }
+  footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  footer strong { color: #fff; }
+  @media (max-height: 640px) {
+    main { gap: 12px; }
+    .brand { width: min(120px, 32vw); }
+    .icon { width: 84px; }
+    .cta { min-height: 54px; font-size: 18px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rays { animation: rot 40s linear infinite; }
+    .brand, .icon, h1, p.sub { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) both; }
+    .icon { animation-delay: .08s; } h1 { animation-delay: .14s; } p.sub { animation-delay: .2s; }
+    .cta { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) .26s both, beat 1.6s ease-in-out 1s infinite; }
+    @keyframes rot { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes drop { from { opacity: 0; transform: translateY(-14px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  }
+</style>
+<!-- Meta Pixel (mismo dataset que la landing). -->
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+</script>
+</head>
+<body>
+<div class="rays" aria-hidden="true"></div>
+<main>
+  <div class="brand"><img src="/logo-1win.webp" width="900" height="379" alt="1win" fetchpriority="high"></div>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="M5.4 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.4-3-.9c-.6-.2-.7-.6.1-.9z"/></svg>
+  <h1>Únete a nuestro <span>canal de Telegram</span></h1>
+  <p class="sub">Novedades, bonos y promociones de 1win en un solo lugar.</p>
+  <a class="cta" id="cta" href="https://t.me/onewinafiliado" rel="nofollow">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M2.6 11.2l17.4-6.7c.8-.3 1.5.2 1.2 1.4l-3 14c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.8 14.1l-4.5-1.4c-1-.3-1-1 .3-1.5z"/></svg>
+    Unirme gratis
+  </a>
+  <p class="hint">Se abre en la app de Telegram</p>
+</main>
+<footer>
+  <div><strong>+18 · Juega con responsabilidad</strong></div>
+  <div>Sitio de afiliado independiente. Solo para mayores de 18 años.</div>
+</footer>
+<script>
+(function () {
+  var PIXEL_ID = '1677437227204912';
+  var TG = 'https://t.me/onewinafiliado';
+  var params = new URLSearchParams(location.search);
+  var fbclid = params.get('fbclid') || '';
+  var landedAt = Date.now();
+  function uid(p) { return p + '.' + ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2) + landedAt); }
+  function cookie(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
+  function fbc() { return cookie('_fbc') || (fbclid ? 'fb.1.' + landedAt + '.' + fbclid : ''); }
+  // Copia server-side (CAPI) con el mismo event_id para que Meta deduplique.
+  function sendServer(name, id) {
+    var body = JSON.stringify({ event_name: name, event_id: id, event_source_url: location.href, fbp: cookie('_fbp'), fbc: fbc() });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }))) return; } catch (e) {}
+    try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+  }
+  var pv = uid('pv');
+  fbq('init', PIXEL_ID);
+  fbq('track', 'PageView', {}, { eventID: pv });
+  var pvSent = false;
+  function sendPV() { if (!pvSent) { pvSent = true; sendServer('PageView', pv); } }
+  setTimeout(sendPV, 1200);
+  // Clic al canal = Contact (evento propio de esta pagina, no Lead). Una vez por visita.
+  var leaving = false;
+  document.getElementById('cta').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (leaving) return;
+    leaving = true;
+    sendPV();
+    var id = uid('contact');
+    fbq('track', 'Contact', { content_name: 'telegram' }, { eventID: id });
+    sendServer('Contact', id);
+    setTimeout(function () { location.href = TG; }, 150);
+  });
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1677437227204912&ev=PageView&noscript=1"></noscript>
+</body>
+</html>

@@ -14,7 +14,7 @@
 <style>
   :root { --gold1: #fff1b8; --gold2: #ffc83d; --gold3: #c47a0a; --cta: #00a3ff; --cta-light: #42bbff; --muted: #c3b8ef;
     /* Tamaño de cada simbolo: se adapta al ancho y al alto del celular para que todo entre sin scroll. */
-    --tile: clamp(40px, min(calc((100vw - 140px) / 4.2), calc((100svh - 480px) / 3)), 66px); }
+    --tile: clamp(40px, min(calc((100vw - 140px) / 4.2), calc((100svh - 430px) / 3)), 66px); }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
@@ -88,21 +88,11 @@
   .claim { display: none; }
   .done .claim { display: flex; }
 
-  /* Telegram: boton secundario chico, no compite con el CTA de registro. */
-  .tg { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
-    border-radius: 22px; border: 1.5px solid #2aabee; background: rgba(42,171,238,.14); color: #e6f6ff;
-    font: 800 14px/1.2 Inter, system-ui, sans-serif; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-  .tg svg { width: 20px; height: 20px; flex: none; }
-  .tg:active { transform: scale(.97); }
-  .tg:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-  .done .tg { display: none; }
-
   /* Pantallas bajas (navegador interno de Facebook/Instagram, celulares chicos). */
   @media (max-height: 700px) {
     .brand { width: min(120px, 32vw); }
     h1 .l1 { font-size: 24px; } h1 .l2 { font-size: 36px; }
     .cta { min-height: 54px; font-size: 20px; }
-    .tg { min-height: 36px; font-size: 13px; }
     main { gap: 10px; }
     footer { padding-top: 4px; padding-bottom: 12px; }
   }
@@ -160,10 +150,6 @@
   <button class="cta" id="spin" type="button">Girar</button>
   <a class="cta claim" id="cta" href="#" rel="nofollow">Reclámalo</a>
   <p class="hint" id="hint">Toca «Girar» o la palanca</p>
-  <a class="tg" id="tg" href="https://t.me/onewinafiliado" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="M5.4 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.4-3-.9c-.6-.2-.7-.6.1-.9z"/></svg>
-    <span id="tgt">Únete a nuestro canal de Telegram</span>
-  </a>
 </main>
 <footer>
   <div><strong id="rg">+18 · Juega con responsabilidad</strong></div>
@@ -181,20 +167,17 @@
   var ES = {
     lang: 'es', t1: 'Bono de', t2: 'bienvenida', spin: 'Girar', hint: 'Toca «Girar» o la palanca',
     rt: 'Tu bono de bienvenida', ra: 'Hasta 500%', rd: 'repartido en tus primeros 4 depósitos', cta: 'Reclámalo', going: 'Te llevamos al registro…',
-    tg: 'Únete a nuestro canal de Telegram',
     rg: '+18 · Juega con responsabilidad', legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.'
   };
   var PT = {
     lang: 'pt-BR', t1: 'Bônus de', t2: 'boas-vindas', spin: 'Girar', hint: 'Toque em «Girar» ou na alavanca',
     rt: 'Seu bônus de boas-vindas', ra: 'Até 500%', rd: 'dividido nos seus 4 primeiros depósitos', cta: 'Resgatar', going: 'Levando você ao cadastro…',
-    tg: 'Entre no nosso canal do Telegram',
     rg: '+18 · Jogue com responsabilidade', legal: 'Site afiliado independente. Proibido para menores de 18 anos.'
   };
   // Ingles (Canada). Bridge "/" = link general dln1t hasta que Leo confirme otro. Bono a confirmar para Canada.
   var EN = {
     lang: 'en', t1: 'Welcome', t2: 'bonus', spin: 'Spin', hint: 'Tap «Spin» or the lever',
     rt: 'Your welcome bonus', ra: 'Up to 500%', rd: 'split across your first 4 deposits', cta: 'Claim it', going: 'Taking you to sign-up…',
-    tg: 'Join our Telegram channel',
     rg: '19+ · Play responsibly', legal: 'Independent affiliate site. 19+ only. Not available in Ontario.'
   };
   var ROUTES = {
@@ -212,7 +195,6 @@
   ['t1', 't2', 'spin', 'hint', 'rt', 'ra', 'rd', 'cta', 'rg', 'legal'].forEach(function (id) {
     document.getElementById(id).textContent = t[id === 'spin' ? 'spin' : id];
   });
-  document.getElementById('tgt').textContent = t.tg;
   document.title = '1win · ' + t.t1 + ' ' + t.t2;
 
   var params = new URLSearchParams(location.search);
@@ -281,17 +263,6 @@
     if (c) u.searchParams.set('fbc', c);
     return u.toString();
   }
-
-  // Telegram: evento propio (Contact), NO Lead, para no ensuciar la optimizacion de registro. Una vez por visita.
-  var contactSent = false;
-  document.getElementById('tg').addEventListener('click', function () {
-    if (contactSent) return;
-    contactSent = true;
-    sendPageView();
-    var cid = uid('contact');
-    fbq('track', 'Contact', { content_name: 'telegram' }, { eventID: cid });
-    sendServer('Contact', cid);
-  });
 
   var cta = document.getElementById('cta');
   cta.href = dest.toString();
