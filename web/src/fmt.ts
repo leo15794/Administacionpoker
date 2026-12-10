@@ -65,3 +65,15 @@ export function dateTime(s: string) {
   const hora = d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
   return `${fecha} ${hora}`;
 }
+
+/**
+ * Semana desde la que valen los % que un supervisor (o agente) guarda hoy: la última cerrada (lunes a domingo anterior),
+ * misma regla que el servidor (src/lib/acuerdoVigencia.ts). Devuelve "30/11 al 06/12".
+ */
+export function semanaUltimaCerrada(ahora: Date = new Date()) {
+  const local = new Date(+ahora - 3 * 3_600_000); // Argentina, UTC-3
+  const dia = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+  const lunes = dia - (((new Date(dia).getUTCDay() + 6) % 7) + 7) * 86_400_000;
+  const f = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  return `${dateShort(f(lunes)).slice(0, 5)} al ${dateShort(f(lunes + 6 * 86_400_000)).slice(0, 5)}`;
+}

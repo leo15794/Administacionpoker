@@ -15,6 +15,7 @@
 // con un nombre y elegir cuáles de sus jugadores le pertenecen (subagente_jugadores). Ese reparto vale para todas las semanas, también las
 // ya cargadas, y manda sobre lo que diga el archivo para ese jugador.
 import bcrypt from "bcryptjs";
+import { acuerdoParaSemana } from "../lib/acuerdoVigencia.js";
 import { pool, newId } from "../db/pool.js";
 import { calcularCierre } from "../engine/cierre.js";
 import { registrarHistorial } from "../lib/sesiones.js";
@@ -125,18 +126,6 @@ async function subagenteDelAgente(agentId: string, subagenteId: string) {
 }
 
 /** Acuerdo vigente para una semana (si se cargó después, vale el primero que hubo, igual que con los supervisores). */
-function acuerdoParaSemana(acuerdos: any[], clubId: string, weekEnd: string) {
-  const fecha = new Date(String(weekEnd).slice(0, 10) + "T23:59:59Z");
-  const delClub = acuerdos.filter((a) => a.club_id === clubId);
-  return (
-    delClub
-      .filter((a) => new Date(a.valid_from) <= fecha && (!a.valid_to || new Date(a.valid_to) > fecha))
-      .sort((x, y) => +new Date(y.valid_from) - +new Date(x.valid_from))[0] ??
-    delClub.sort((x, y) => +new Date(x.valid_from) - +new Date(y.valid_from))[0] ??
-    null
-  );
-}
-
 function calcular(agentId: string, clubId: string, ac: any, resultado: number, rake: number) {
   const c = calcularCierre({
     agentId,
