@@ -28,7 +28,15 @@ const DIAS_VENTANA_REVERSIONES_RECIENTES = 3;
 const DIAS_REVERSION_TARDIA = 4; // más de esto entre el movimiento original y su reversión
 
 export type SeveridadAlerta = "alta" | "media";
-export type TipoAlerta = "SALDO_PENDIENTE" | "MOVIMIENTO_INUSUAL" | "SIN_DEAL" | "REVERSION_TARDIA" | "SOLICITUD_RETIRO" | "SOLICITUD_RETIRO_PROVEEDOR";
+export type TipoAlerta =
+  | "SALDO_PENDIENTE"
+  | "MOVIMIENTO_INUSUAL"
+  | "SIN_DEAL"
+  | "REVERSION_TARDIA"
+  | "SOLICITUD_RETIRO"
+  | "SOLICITUD_RETIRO_PROVEEDOR"
+  | "CIERRE_FALTA_CLUB"
+  | "CIERRE_FALTA_SUPERVISOR";
 
 export interface Alerta {
   id: string;
@@ -252,17 +260,189 @@ async function alertasSolicitudesRetiroProveedor(): Promise<Alerta[]> {
   }));
 }
 
-export async function listarAlertas(): Promise<Alerta[]> {
-  const [saldos, movimientos, sinDeal, reversiones, solicitudesRetiro, solicitudesRetiroProveedor] = await Promise.all([
+// ---- Cierres que faltan (10/12/2026, pedido de Leo: "necesito que creemos una alerta para los cierres") ----
+// Desde el lunes (hora de Argentina) avisa lo que todavía no se cerró de la semana anterior (lunes a domingo).
+// Igual que el resto de la campana: se calcula en el momento y se va sola cuando el cierre se aplica.
+//   - Club: agentes que tuvieron cierre en ese club la semana de antes y todavía no tienen el de la semana pasada.
+//     Si al club no se le aplicó ningún cierre, es una sola alerta "alta" ("sin cierres").
+//   - Supervisor / cuenta de agente: algún agente de la cuenta ya tiene el cierre de la semana pasada aplicado,
+//     pero el cierre consolidado de la cuenta (Supervisores -> Cierre semanal) todavía no.
+const AR_MS = 3 * 3_600_000; // Argentina, UTC-3 (sin horario de verano)
+const MAX_NOMBRES_EN_MENSAJE = 4;
+
+/** Lunes (aaaa-mm-dd) de la semana pasada, contando el día en hora de Argentina. */
+export function lunesSemanaPasada(ahora: Date = new Date()): string {
+  const local = new Date(ahora.getTime() - AR_MS);
+  const dia = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+  const desdeLunes = (new Date(dia).getUTCDay() + 6) % 7;
+  return new Date(dia - (desdeLunes + 7) * 86400000).toISOString().slice(0, 10);
+}
+
+function sumarDias(iso: string, dias: number): string {
+  return new Date(Date.parse(iso + "T00:00:00Z") + dias * 86400000).toISOString().slice(0, 10);
+}
+
+function ddmm(iso: string): string {
+  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+}
+
+function listaNombres(nombres: string[]): string {
+  if (nombres.length <= MAX_NOMBRES_EN_MENSAJE) return nombres.length > 1 ? `${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}` : nombres.join("");
+  return `${nombres.slice(0, MAX_NOMBRES_EN_MENSAJE).join(", ")} y ${nombres.length - MAX_NOMBRES_EN_MENSAJE} más`;
+}
+
+async function alertasCierresFaltantes(ahora: Date = new Date()): Promise<Alerta[]> {
+  const semana = lunesSemanaPasada(ahora);
+  const anterior = sumarDias(semana, -7);
+  const etiqueta = `semana ${ddmm(semana)} al ${ddmm(sumarDias(semana, 6))}`;
+  const fechaRef = new Date(Date.parse(sumarDias(semana, 7) + "T03:00:00Z")).toISOString(); // lunes 00:00 AR
+
+  const [clubes, cuentas] = await Promise.all([
+    pool.query(
+      `SELECT c.id AS club_id, c.name AS club_name,
+              array_agg(a.name ORDER BY a.name) AS faltan,
+              EXISTS (SELECT 1 FROM weekly_closings x WHERE x.club_id = c.id AND x.week_start = $1 AND x.status <> 'REVERTIDO') AS club_con_algun_cierre
+       FROM weekly_closings prev
+       JOIN agents a ON a.id = prev.agent_id
+       JOIN clubs c ON c.id = prev.club_id
+       WHERE prev.week_start = $2 AND prev.status <> 'REVERTIDO' AND a.active <> false
+         AND NOT EXISTS (
+           SELECT 1 FROM weekly_closings w
+           WHERE w.agent_id = prev.agent_id AND w.club_id = prev.club_id AND w.week_start = $1 AND w.status <> 'REVERTIDO'
+         )
+       GROUP BY c.id, c.name
+       ORDER BY c.name`,
+      [semana, anterior]
+    ),
+    pool.query(
+      `WITH titulares AS (
+         SELECT a.id, a.name, a.account_type FROM agents a WHERE a.usa_cuenta_consolidada = true AND a.active = true
+       ), cuenta AS (
+         SELECT t.id AS owner_id, s.id AS agent_id FROM titulares t JOIN agents s ON s.supervisor = t.name
+         UNION
+         SELECT t.id, t.id FROM titulares t
+         WHERE t.account_type <> 'SUPERVISOR' AND NOT EXISTS (SELECT 1 FROM agents s WHERE s.supervisor = t.name)
+       )
+       SELECT t.id, t.name, COUNT(DISTINCT wc.id)::int AS cierres
+       FROM titulares t
+       JOIN cuenta cu ON cu.owner_id = t.id
+       JOIN weekly_closings wc ON wc.agent_id = cu.agent_id AND wc.week_start = $1 AND wc.status <> 'REVERTIDO'
+       WHERE NOT EXISTS (
+         SELECT 1 FROM supervisor_cierres sc WHERE sc.supervisor_agent_id = t.id AND sc.week_start = $1 AND sc.status <> 'REVERTIDO'
+       )
+       GROUP BY t.id, t.name
+       ORDER BY t.name`,
+      [semana]
+    ),
+  ]);
+
+  const out: Alerta[] = [];
+  for (const r of clubes.rows) {
+    const faltan: string[] = r.faltan ?? [];
+    const sinNada = !r.club_con_algun_cierre;
+    out.push({
+      id: `cierre_falta_club:${r.club_id}:${semana}`,
+      tipo: "CIERRE_FALTA_CLUB",
+      severidad: sinNada ? "alta" : "media",
+      mensaje: sinNada
+        ? `${r.club_name}: todavía no se aplicó ningún cierre de la ${etiqueta}.`
+        : `${r.club_name}: falta el cierre de la ${etiqueta} de ${faltan.length === 1 ? faltan[0] : `${faltan.length} agentes (${listaNombres(faltan)})`}, que sí cerraron la semana anterior.`,
+      agentId: null,
+      agentName: null,
+      clubId: r.club_id,
+      clubName: r.club_name,
+      monto: null,
+      fecha: fechaRef,
+    });
+  }
+  for (const r of cuentas.rows) {
+    out.push({
+      id: `cierre_falta_supervisor:${r.id}:${semana}`,
+      tipo: "CIERRE_FALTA_SUPERVISOR",
+      severidad: "media",
+      mensaje: `${r.name}: falta aplicar el cierre consolidado de la ${etiqueta} (ya hay ${r.cierres} cierre${r.cierres === 1 ? "" : "s"} de sus agentes).`,
+      agentId: r.id,
+      agentName: r.name,
+      clubId: null,
+      clubName: null,
+      monto: null,
+      fecha: fechaRef,
+    });
+  }
+  return out;
+}
+
+// ---- Alertas descartadas ("Limpiar" y la ✕ de cada una, 10/12/2026, pedido de Leo: "necesito limpiar las notificaciones") ----
+// Se guarda por login (no por navegador) qué alertas ya se descartaron. Como cada alerta tiene un id estable, una alerta
+// descartada no vuelve; lo nuevo (otro movimiento, otra solicitud, la semana siguiente) trae un id nuevo y sí aparece.
+let schemaDescartadas: Promise<void> | null = null;
+function asegurarSchemaDescartadas(): Promise<void> {
+  schemaDescartadas ??= pool
+    .query(
+      `CREATE TABLE IF NOT EXISTS alertas_descartadas (
+         user_id      TEXT NOT NULL,
+         alerta_id    TEXT NOT NULL,
+         descartada_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+         PRIMARY KEY (user_id, alerta_id)
+       )`
+    )
+    .then(() => undefined)
+    .catch((e) => {
+      schemaDescartadas = null;
+      throw e;
+    });
+  return schemaDescartadas;
+}
+
+export async function descartarAlertas(userId: string, alertaIds: string[]) {
+  const ids = [...new Set(alertaIds.filter((x) => typeof x === "string" && x.length > 0 && x.length <= 200))].slice(0, 500);
+  if (ids.length === 0) return 0;
+  await asegurarSchemaDescartadas();
+  const r = await pool.query(
+    `INSERT INTO alertas_descartadas (user_id, alerta_id) SELECT $1, x FROM unnest($2::text[]) AS x ON CONFLICT DO NOTHING`,
+    [userId, ids]
+  );
+  return r.rowCount ?? 0;
+}
+
+/** Vuelve a mostrar todo lo que ese login había descartado. */
+export async function restaurarAlertas(userId: string) {
+  await asegurarSchemaDescartadas();
+  await pool.query(`DELETE FROM alertas_descartadas WHERE user_id = $1`, [userId]);
+}
+
+async function idsDescartados(userId: string): Promise<Set<string>> {
+  await asegurarSchemaDescartadas();
+  const r = await pool.query(`SELECT alerta_id FROM alertas_descartadas WHERE user_id = $1`, [userId]);
+  return new Set(r.rows.map((x: any) => x.alerta_id));
+}
+
+export interface ResultadoAlertas {
+  alertas: Alerta[];
+  descartadas: number;
+  /** Semana (lunes a domingo) que revisa la alerta de cierres, y cuántas alertas de cierres de esa semana se descartaron. */
+  semanaCierres: { desde: string; hasta: string; descartadas: number };
+}
+
+export async function listarAlertas(userId?: string): Promise<ResultadoAlertas> {
+  const [saldos, movimientos, sinDeal, reversiones, solicitudesRetiro, solicitudesRetiroProveedor, cierres, descartados] = await Promise.all([
     alertasSaldoPendiente(),
     alertasMovimientosInusuales(),
     alertasSinDeal(),
     alertasReversionTardia(),
     alertasSolicitudesRetiro(),
     alertasSolicitudesRetiroProveedor(),
+    alertasCierresFaltantes(),
+    userId ? idsDescartados(userId) : Promise.resolve(new Set<string>()),
   ]);
-  const todas = [...saldos, ...movimientos, ...sinDeal, ...reversiones, ...solicitudesRetiro, ...solicitudesRetiroProveedor];
+  const generadas = [...cierres, ...saldos, ...movimientos, ...sinDeal, ...reversiones, ...solicitudesRetiro, ...solicitudesRetiroProveedor];
+  const todas = generadas.filter((a) => !descartados.has(a.id));
   const orden: Record<SeveridadAlerta, number> = { alta: 0, media: 1 };
   todas.sort((a, b) => orden[a.severidad] - orden[b.severidad] || new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
-  return todas;
+  const desde = lunesSemanaPasada();
+  return {
+    alertas: todas,
+    descartadas: generadas.length - todas.length,
+    semanaCierres: { desde, hasta: sumarDias(desde, 6), descartadas: cierres.filter((a) => descartados.has(a.id)).length },
+  };
 }

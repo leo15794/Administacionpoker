@@ -2653,3 +2653,13 @@ CREATE TABLE IF NOT EXISTS super_agencias (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_super_agencias_name ON super_agencias (lower(name));
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS super_agencia_id TEXT REFERENCES super_agencias(id) ON DELETE SET NULL;
+
+-- Alertas de la campana descartadas con "Limpiar" o la ✕ (10/12/2026, pedido de Leo: "necesito limpiar las
+-- notificaciones"). Por login: una alerta descartada no vuelve a aparecer; lo nuevo trae otro id y sí aparece.
+-- También la crea repo/alertas.ts en el primer pedido (asegurarSchemaDescartadas).
+CREATE TABLE IF NOT EXISTS alertas_descartadas (
+  user_id       TEXT NOT NULL,
+  alerta_id     TEXT NOT NULL,
+  descartada_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, alerta_id)
+);
