@@ -12,6 +12,7 @@ import bcrypt from "bcryptjs";
 import { pool, newId } from "../db/pool.js";
 import { calcularCierre } from "../engine/cierre.js";
 import { registrarHistorial } from "../lib/sesiones.js";
+import { acuerdoParaSemana } from "../lib/acuerdoVigencia.js";
 
 function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -172,7 +173,7 @@ export async function actualizarUsuarioAgente(supervisorAgentId: string, agentId
   return r.rows[0];
 }
 
-/** Guarda el acuerdo de un club (cierra el vigente y abre uno nuevo, así las semanas viejas se siguen viendo con el de antes). */
+/** Guarda el acuerdo de un club (cierra el vigente y abre uno nuevo). Vale desde la última semana cerrada; las de antes quedan con el de antes. */
 export async function guardarAcuerdo(
   supervisorAgentId: string,
   agentId: string,
@@ -210,7 +211,8 @@ export async function guardarAcuerdo(
 }
 
 /**
- * Para el portal del agente: sus cierres recalculados con el acuerdo de su supervisor vigente al cierre de cada semana.
+ * Para el portal del agente: sus cierres recalculados con el acuerdo de su supervisor que vale para cada semana
+ * (un cambio vale desde la última semana cerrada: ver lib/acuerdoVigencia.ts).
  * Sin acuerdo para ese club y semana, el cierre se muestra sin monto (nunca con nuestros %).
  */
 export async function cierresConAcuerdo(agentId: string, cierres: any[]) {
@@ -219,12 +221,6 @@ export async function cierresConAcuerdo(agentId: string, cierres: any[]) {
     `SELECT club_id, system, rakeback_pct, rebate_pct, valid_from, valid_to FROM supervisor_acuerdos_agente WHERE agent_id = $1`,
     [agentId]
   );
-  const vigente = (clubId: string, fecha: Date) =>
-    acuerdos.rows
-      .filter((a) => a.club_id === clubId && new Date(a.valid_from) <= fecha && (!a.valid_to || new Date(a.valid_to) > fecha))
-      .sort((x, y) => +new Date(y.valid_from) - +new Date(x.valid_from))[0] ??
-    // Si el acuerdo se cargó después de la semana, para esa semana vale el primero que hubo (así no quedan semanas viejas en blanco).
-    acuerdos.rows.filter((a) => a.club_id === clubId).sort((x, y) => +new Date(x.valid_from) - +new Date(y.valid_from))[0];
   return cierres.map((c) => {
     const base = {
       id: c.id,
@@ -236,7 +232,7 @@ export async function cierresConAcuerdo(agentId: string, cierres: any[]) {
       rake_total: Number(c.rake_total),
       status: c.status,
     };
-    const ac = vigente(c.club_id, new Date(String(c.week_end).slice(0, 10) + "T23:59:59Z"));
+    const ac = acuerdoParaSemana(acuerdos.rows, c.club_id, c.week_end);
     if (!ac) return { ...base, sin_acuerdo: true, system: null, rakeback_pct: null, rakeback: null, rebate_pct: null, rebate: null, final_closing: null };
     const calc = calcularCierre({
       agentId,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { usdCents, dateShort } from "../fmt";
+import { usdCents, dateShort, semanaUltimaCerrada } from "../fmt";
 import Loading from "../components/Loading";
 import PedidosClave from "../components/PedidosClave";
 
@@ -153,7 +153,7 @@ export default function MisSubagentes() {
               <div className="ma-blk">
                 <div className="ma-blk-h">
                   <b>Sus % por club</b>
-                  <small>valen desde que los guardás; las semanas anteriores quedan con los de antes</small>
+                  <small>valen desde la última semana cerrada ({semanaUltimaCerrada()}); las anteriores quedan con los de antes</small>
                 </div>
                 {sub.clubes.length === 0 ? (
                   <div className="muted">Elegí sus jugadores y acá te aparecen sus clubes para ponerle los %.</div>
