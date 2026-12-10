@@ -32,6 +32,10 @@
   .icon { width: clamp(96px, 28vw, 120px); height: auto; filter: drop-shadow(0 0 30px rgba(42,171,238,.6)); }
   h1 { margin: 0; font-size: clamp(26px, 8vw, 34px); line-height: 1.05; font-weight: 900; text-transform: uppercase; }
   h1 span { display: block; color: var(--tg-light); }
+  .promo { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 16px; max-width: 100%;
+    background: linear-gradient(160deg, rgba(255,200,61,.22), rgba(255,200,61,.06)); border: 2px solid #ffc83d;
+    box-shadow: 0 0 26px rgba(255,200,61,.35); font-weight: 800; font-size: 16px; line-height: 1.25; color: #fff1b8; }
+  .promo b { font-size: 22px; line-height: 1; }
   p.sub { margin: -4px 0 0; font-size: 16px; line-height: 1.45; color: #e4ddff; }
   .cta {
     display: flex; align-items: center; justify-content: center; gap: 10px; width: min(320px, 100%); min-height: 62px;
@@ -76,7 +80,8 @@
   <div class="brand"><img src="/logo-1win.webp" width="900" height="379" alt="1win" fetchpriority="high"></div>
   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="M5.4 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.4-3-.9c-.6-.2-.7-.6.1-.9z"/></svg>
   <h1>Únete a nuestro <span>canal de Telegram</span></h1>
-  <p class="sub">Novedades, bonos y promociones de 1win en un solo lugar.</p>
+  <div class="promo"><b aria-hidden="true">🎁</b><span>Recibe promociones exclusivas al unirte</span></div>
+  <p class="sub">Bonos y novedades de 1win en un solo lugar.</p>
   <a class="cta" id="cta" href="https://t.me/onewinafiliado" rel="nofollow">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M2.6 11.2l17.4-6.7c.8-.3 1.5.2 1.2 1.4l-3 14c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.8 14.1l-4.5-1.4c-1-.3-1-1 .3-1.5z"/></svg>
     Unirme gratis
