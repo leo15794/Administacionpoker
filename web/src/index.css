@@ -2310,6 +2310,10 @@ button.nav-link {
   padding: 6px;
 }
 .notif-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 8px 10px 6px;
   font-size: var(--fs-2xs);
   font-weight: 650;
@@ -2347,6 +2351,54 @@ button.nav-link {
 .notif-item-media::before { background: var(--gold, var(--accent)); }
 .notif-item:hover { background: var(--panel-hover); }
 .notif-item-fecha { font-size: var(--fs-2xs); margin-top: 3px; }
+
+/* "Limpiar" y ✕ por notificación (10/12/2026, pedido de Leo). */
+.notif-limpiar {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim, var(--text));
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.notif-limpiar:hover { background: var(--panel-hover); color: var(--text); border-color: var(--border-strong); }
+.notif-item { flex-direction: row; align-items: flex-start; padding: 0; cursor: default; }
+.notif-item-cuerpo {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 9px 4px 9px 14px;
+  cursor: pointer;
+}
+.notif-item-quitar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 7px 6px 0 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  opacity: 0;
+}
+.notif-item:hover .notif-item-quitar, .notif-item-quitar:focus-visible { opacity: 1; }
+.notif-item-quitar:hover { background: var(--border); color: var(--text); }
+@media (hover: none) { .notif-item-quitar { opacity: 1; } }
+.notif-item-tipo { font-size: var(--fs-3xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-faint); margin-bottom: 2px; }
+.notif-error { margin: 4px 6px; padding: 6px 10px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); font-size: var(--fs-2xs); }
+.notif-restaurar { margin-top: 8px; }
+.notif-restaurar button { background: none; border: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; font-size: var(--fs-2xs); text-decoration: underline; }
 
 /* ============================================================================================
    Mejoras visuales 19/10/2026 (pedido de Leo, mockups aprobados) -- componentes de presentación

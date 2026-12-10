@@ -919,7 +919,10 @@ export const api = {
     }),
   // Campana de notificaciones del sistema (06/10/2026, pedido de Leo) -- se recalcula en
   // caliente en cada pedido, ver repo/alertas.ts.
-  alertas: () => request(`/alertas`),
+  alertas: () => request(`/alertas?v=2`) as Promise<{ alertas: any[]; descartadas: number }>,
+  // "Limpiar" / ✕ de la campana (10/12/2026): lo descartado queda guardado por login y no vuelve.
+  descartarAlertas: (ids: string[]) => request(`/alertas/descartar`, { method: "POST", body: JSON.stringify({ ids }) }),
+  restaurarAlertas: () => request(`/alertas/restaurar`, { method: "POST" }),
   // Config vigente (deal propio o default del club) AHORA MISMO — para refrescar una fila de
   // importación cuyo % pudo haber cambiado después de analizar el archivo.
   configVigente: (agentId: string, clubId: string, fecha?: string) =>
