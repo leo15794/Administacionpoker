@@ -47,6 +47,17 @@
   .cta:active { transform: scale(.97); }
   .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   .hint { font-size: 13px; color: var(--muted); margin: -6px 0 0; }
+  .help { display: none; width: min(340px, 100%); padding: 16px 16px 14px; border-radius: 18px; text-align: left;
+    background: rgba(18, 6, 58, .78); border: 1px solid rgba(92, 196, 245, .5); font-size: 14px; line-height: 1.45; color: #e4ddff; }
+  .help.on { display: block; }
+  .help b { color: #fff; }
+  .help ol { margin: 8px 0 12px; padding-left: 20px; }
+  .help li { margin: 4px 0; }
+  .help .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .help .btn { flex: 1 1 140px; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px;
+    border-radius: 22px; border: 2px solid var(--tg-light); background: transparent; color: #fff; font: 800 14px/1 Inter, system-ui, sans-serif;
+    text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .help .btn.fill { background: var(--tg); border-color: var(--tg); }
   footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
   footer strong { color: #fff; }
   @media (max-height: 640px) {
@@ -87,6 +98,18 @@
     Unirme gratis
   </a>
   <p class="hint">Se abre en la app de Telegram</p>
+  <div class="help" id="help" role="status" aria-live="polite">
+    <b>¿No se abrió Telegram?</b>
+    <ol id="steps">
+      <li>Toca <b>Abrir Telegram</b> otra vez.</li>
+      <li>Si no tienes la app, descárgala gratis y vuelve a esta página.</li>
+    </ol>
+    <div class="row">
+      <a class="btn fill" id="retry" href="#">Abrir Telegram</a>
+      <a class="btn" id="store" href="https://telegram.org/dl" rel="nofollow">Descargar Telegram</a>
+      <button class="btn" id="copy" type="button">Copiar link</button>
+    </div>
+  </div>
 </main>
 <footer>
   <div><strong>+18 · Juega con responsabilidad</strong></div>
@@ -95,7 +118,17 @@
 <script>
 (function () {
   var PIXEL_ID = '1677437227204912';
-  var TG = 'https://t.me/+XxVxDBgotspmZWE5';
+  var INVITE = 'XxVxDBgotspmZWE5';
+  var TG = 'https://t.me/+' + INVITE;
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // Navegador interno de Instagram / Facebook / Messenger: ahi el t.me suele quedar en una pagina web sin saltar a la app.
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua);
+  // Deep link directo a la app. En Android, intent:// abre Telegram o cae al t.me si no esta instalada.
+  var APP_URL = isAndroid
+    ? 'intent://join?invite=' + INVITE + '#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=' + encodeURIComponent(TG) + ';end'
+    : 'tg://join?invite=' + INVITE;
   var params = new URLSearchParams(location.search);
   var fbclid = params.get('fbclid') || '';
   var landedAt = Date.now();
@@ -124,7 +157,39 @@
     var id = uid('contact');
     fbq('track', 'Contact', { content_name: 'telegram' }, { eventID: id });
     sendServer('Contact', id);
-    setTimeout(function () { location.href = TG; }, 150);
+    setTimeout(openTelegram, 150);
+  });
+
+  var help = document.getElementById('help');
+  var store = document.getElementById('store');
+  if (isAndroid) store.href = 'https://play.google.com/store/apps/details?id=org.telegram.messenger';
+  else if (isIOS) store.href = 'https://apps.apple.com/app/telegram-messenger/id686449807';
+  if (inApp) {
+    document.getElementById('steps').insertAdjacentHTML('afterbegin',
+      '<li>Toca <b>⋯</b> arriba a la derecha y elige <b>Abrir en el navegador</b>; desde ahí toca Unirme.</li>');
+  }
+
+  // Intenta abrir la app; si a los 1,6 s la pagina sigue visible, la app no se abrio: muestra la ayuda.
+  // En compu (sin app movil) va directo al t.me, que ofrece Telegram Web.
+  function openTelegram() {
+    if (!isAndroid && !isIOS) { location.href = TG; return; }
+    var left = false;
+    function gone() { if (document.hidden) left = true; }
+    document.addEventListener('visibilitychange', gone);
+    window.addEventListener('pagehide', function () { left = true; });
+    location.href = APP_URL;
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', gone);
+      if (!left) { help.classList.add('on'); help.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    }, 1600);
+  }
+
+  document.getElementById('retry').addEventListener('click', function (e) { e.preventDefault(); location.href = APP_URL; });
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this;
+    function ok() { b.textContent = '¡Copiado!'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(TG).then(ok, function () { prompt('Copia este link:', TG); });
+    else prompt('Copia este link:', TG);
   });
 })();
 </script>
