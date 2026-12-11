@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a0b4a">
+<title>1win · Información legal</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100svh; color: #eee; font: 400 15px/1.6 Inter, system-ui, -apple-system, sans-serif;
+    background: radial-gradient(120% 60% at 50% 0%, #3a1a9a 0%, #1c0b52 50%, #12063a 100%) fixed, #12063a;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 18px 28px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .top img { width: 90px; height: auto; }
+  .top a { color: #d9d0ff; font-size: 14px; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 14px 0 4px; color: #fff; }
+  h2 { font-size: 17px; margin: 22px 0 4px; color: #ffc83d; }
+  p, li { color: #ddd6f7; }
+  ul { padding-left: 20px; }
+  a { color: #d9b3ff; }
+  .upd { font-size: 13px; color: #a99fd6; }
+  nav.docs { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 28px; padding-top: 14px; border-top: 1px solid rgba(195,184,239,.25); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><img src="/logo-1win.webp" width="900" height="379" alt="1win"><a id="back" href="/">← Volver</a></div>
+  <h1 id="h"></h1>
+  <p class="upd" id="upd"></p>
+  <div id="c"></div>
+  <nav class="docs" id="docs"></nav>
+</main>
+<script>
+(function () {
+  // Una sola pagina para los 4 documentos, en 3 idiomas. Ruta = documento; ?l=pt|en = idioma.
+  var doc = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (['privacidad', 'terminos', 'cookies', 'juego-responsable'].indexOf(doc) < 0) doc = 'privacidad';
+  var l = new URLSearchParams(location.search).get('l');
+  var lang = (l === 'pt' || l === 'en') ? l : 'es';
+  var TG = '<a href="https://t.me/onewinbono" rel="nofollow">t.me/onewinbono</a>';
+
+  var D = {
+    es: {
+      back: '← Volver', home: '/', upd: 'Última actualización: 11 de diciembre de 2026',
+      names: { privacidad: 'Privacidad', terminos: 'Términos', cookies: 'Cookies', 'juego-responsable': 'Juego responsable' },
+      privacidad: ['Política de privacidad',
+        '<p>Este es un sitio de afiliado independiente que presenta la oferta de bienvenida de 1win. No somos el operador de juego ni procesamos registros, depósitos ni pagos.</p>' +
+        '<h2>Qué datos usamos</h2><ul><li>Datos técnicos de tu visita: dirección IP, tipo de navegador y dispositivo, página visitada y parámetros del anuncio (por ejemplo, el identificador de clic de Meta).</li>' +
+        '<li>Cookies propias y de Meta (por ejemplo _fbp y _fbc). Ver la <a href="/cookies">política de cookies</a>.</li>' +
+        '<li>El país aproximado según tu IP, solo para mostrarte los medios de depósito disponibles. No se guarda.</li></ul>' +
+        '<p>No pedimos nombre, correo, teléfono ni datos de pago en este sitio.</p>' +
+        '<h2>Para qué</h2><ul><li>Que el sitio funcione y te lleve al registro de 1win.</li><li>Medir el resultado de nuestros anuncios en Meta (Facebook e Instagram) mediante el Píxel y la API de Conversiones de Meta.</li>' +
+        '<li>Atribuir tu registro en 1win a nuestro enlace de afiliado.</li></ul>' +
+        '<h2>Con quién se comparte</h2><ul><li>Meta Platforms, para la medición de anuncios, según su propia <a href="https://www.facebook.com/privacy/policy" rel="nofollow">política de privacidad</a>.</li>' +
+        '<li>1win, al hacer clic en el botón: el enlace incluye identificadores técnicos del clic para atribuir el registro. Lo que hagas en 1win se rige por las políticas de 1win.</li>' +
+        '<li>Nuestros proveedores de alojamiento (Vercel y Cloudflare), que procesan las solicitudes técnicas.</li></ul>' +
+        '<p>No vendemos tus datos.</p><h2>Tus opciones</h2><p>Puedes borrar o bloquear las cookies desde tu navegador y administrar la publicidad que ves en la configuración de anuncios de tu cuenta de Meta. Para consultas sobre tus datos, escríbenos por ' + TG + '.</p>'],
+      terminos: ['Términos y condiciones',
+        '<ul><li>Este sitio es un afiliado independiente de 1win. No es un casino ni una casa de apuestas, y no acepta apuestas ni dinero.</li>' +
+        '<li>Solo para mayores de 18 años (o de la edad legal en tu país). Es tu responsabilidad comprobar que el juego en línea es legal donde vives.</li>' +
+        '<li>La ruleta de esta página es una animación de presentación: todos los visitantes ven el mismo bono de bienvenida. No es un sorteo ni un premio.</li>' +
+        '<li>El bono de bienvenida (hasta 500% repartido en los primeros 4 depósitos, con giros gratis) lo otorga 1win y está sujeto a sus términos y condiciones, requisitos de apuesta, montos mínimos y disponibilidad por país. 1win puede cambiar o retirar la oferta en cualquier momento.</li>' +
+        '<li>Ningún resultado está garantizado. Los juegos de azar implican riesgo de perder dinero.</li>' +
+        '<li>Al hacer clic en el botón sales de este sitio y pasas a 1win, que tiene sus propios términos.</li>' +
+        '<li>Este sitio no forma parte de Facebook, Instagram ni Meta Platforms, Inc. y no está respaldado por ellos.</li></ul>'],
+      cookies: ['Política de cookies',
+        '<p>Las cookies son pequeños archivos que el navegador guarda al visitar un sitio.</p>' +
+        '<h2>Cookies que usamos</h2><ul><li><b>_fbp</b> (Meta): identifica el navegador para medir los anuncios. Dura hasta 90 días.</li>' +
+        '<li><b>_fbc</b> (Meta): guarda el identificador del clic en el anuncio. Dura hasta 90 días.</li>' +
+        '<li><b>ck_ok</b> (propia, almacenamiento local): recuerda que cerraste el aviso de cookies.</li></ul>' +
+        '<p>Meta usa estas cookies según su <a href="https://www.facebook.com/privacy/policies/cookies/" rel="nofollow">política de cookies</a>.</p>' +
+        '<h2>Cómo desactivarlas</h2><p>Puedes borrarlas o bloquearlas en la configuración de tu navegador. El sitio seguirá funcionando, pero no podremos medir nuestros anuncios.</p>'],
+      'juego-responsable': ['Juego responsable',
+        '<p>El juego debe ser entretenimiento, no una forma de ganar dinero.</p><ul>' +
+        '<li>Juega solo si eres mayor de edad.</li><li>Define un presupuesto y un tiempo antes de empezar, y respétalos.</li>' +
+        '<li>No intentes recuperar lo que perdiste.</li><li>No juegues con dinero que necesitas para gastos básicos ni con dinero prestado.</li>' +
+        '<li>No juegues bajo los efectos del alcohol o si estás triste o estresado.</li>' +
+        '<li>Usa las herramientas de 1win para fijar límites de depósito o autoexcluirte.</li></ul>' +
+        '<h2>¿Necesitas ayuda?</h2><p>Si sientes que el juego dejó de ser un entretenimiento, pide ayuda:</p><ul>' +
+        '<li><a href="https://www.gamblingtherapy.org/es/" rel="nofollow">Gambling Therapy</a>: apoyo gratuito y confidencial en español.</li>' +
+        '<li><a href="https://www.gamblersanonymous.org/" rel="nofollow">Jugadores Anónimos</a>: grupos de apoyo en muchos países.</li></ul>']
+    },
+    pt: {
+      back: '← Voltar', home: '/br', upd: 'Última atualização: 11 de dezembro de 2026',
+      names: { privacidad: 'Privacidade', terminos: 'Termos', cookies: 'Cookies', 'juego-responsable': 'Jogo responsável' },
+      privacidad: ['Política de privacidade',
+        '<p>Este é um site afiliado independente que apresenta a oferta de boas-vindas da 1win. Não somos o operador de jogos e não processamos cadastros, depósitos ou pagamentos.</p>' +
+        '<h2>Quais dados usamos</h2><ul><li>Dados técnicos da visita: endereço IP, navegador e dispositivo, página visitada e parâmetros do anúncio (por exemplo, o identificador de clique da Meta).</li>' +
+        '<li>Cookies próprios e da Meta (por exemplo _fbp e _fbc). Veja a <a href="/cookies?l=pt">política de cookies</a>.</li>' +
+        '<li>O país aproximado pelo IP, apenas para mostrar os meios de depósito disponíveis. Não é armazenado.</li></ul>' +
+        '<p>Não pedimos nome, e-mail, telefone nem dados de pagamento neste site.</p>' +
+        '<h2>Para quê</h2><ul><li>Fazer o site funcionar e levar você ao cadastro da 1win.</li><li>Medir o resultado dos nossos anúncios na Meta (Facebook e Instagram) com o Pixel e a API de Conversões da Meta.</li>' +
+        '<li>Atribuir seu cadastro na 1win ao nosso link de afiliado.</li></ul>' +
+        '<h2>Com quem compartilhamos</h2><ul><li>Meta Platforms, para medição de anúncios, conforme a <a href="https://www.facebook.com/privacy/policy" rel="nofollow">política de privacidade</a> dela.</li>' +
+        '<li>1win, ao clicar no botão: o link inclui identificadores técnicos do clique para atribuir o cadastro.</li>' +
+        '<li>Nossos provedores de hospedagem (Vercel e Cloudflare).</li></ul>' +
+        '<p>Não vendemos seus dados.</p><h2>Suas opções</h2><p>Você pode apagar ou bloquear cookies no navegador e gerenciar os anúncios nas configurações da sua conta Meta. Para dúvidas sobre seus dados, fale conosco pelo ' + TG + '.</p>'],
+      terminos: ['Termos e condições',
+        '<ul><li>Este site é um afiliado independente da 1win. Não é um cassino nem uma casa de apostas e não aceita apostas nem dinheiro.</li>' +
+        '<li>Proibido para menores de 18 anos. É sua responsabilidade verificar se o jogo online é permitido onde você mora.</li>' +
+        '<li>A roleta desta página é uma animação de apresentação: todos os visitantes veem o mesmo bônus de boas-vindas. Não é um sorteio nem um prêmio.</li>' +
+        '<li>O bônus de boas-vindas é concedido pela 1win e está sujeito aos termos dela, requisitos de aposta, valores mínimos e disponibilidade por país. A 1win pode alterar ou retirar a oferta a qualquer momento.</li>' +
+        '<li>Nenhum resultado é garantido. Jogos de azar envolvem risco de perder dinheiro.</li>' +
+        '<li>Ao clicar no botão você sai deste site e vai para a 1win, que tem seus próprios termos.</li>' +
+        '<li>Este site não faz parte do Facebook, Instagram ou Meta Platforms, Inc. e não é endossado por eles.</li></ul>'],
+      cookies: ['Política de cookies',
+        '<p>Cookies são pequenos arquivos que o navegador guarda ao visitar um site.</p>' +
+        '<h2>Cookies que usamos</h2><ul><li><b>_fbp</b> (Meta): identifica o navegador para medir os anúncios. Dura até 90 dias.</li>' +
+        '<li><b>_fbc</b> (Meta): guarda o identificador do clique no anúncio. Dura até 90 dias.</li>' +
+        '<li><b>ck_ok</b> (próprio, armazenamento local): lembra que você fechou o aviso de cookies.</li></ul>' +
+        '<p>A Meta usa esses cookies conforme a <a href="https://www.facebook.com/privacy/policies/cookies/" rel="nofollow">política de cookies</a> dela.</p>' +
+        '<h2>Como desativar</h2><p>Você pode apagá-los ou bloqueá-los nas configurações do navegador.</p>'],
+      'juego-responsable': ['Jogo responsável',
+        '<p>O jogo deve ser diversão, não uma forma de ganhar dinheiro.</p><ul>' +
+        '<li>Jogue apenas se for maior de 18 anos.</li><li>Defina um orçamento e um tempo antes de começar.</li>' +
+        '<li>Não tente recuperar o que perdeu.</li><li>Não jogue com dinheiro de despesas básicas nem emprestado.</li>' +
+        '<li>Use as ferramentas da 1win para limitar depósitos ou se autoexcluir.</li></ul>' +
+        '<h2>Precisa de ajuda?</h2><ul>' +
+        '<li><a href="https://www.gamblingtherapy.org/pt-br/" rel="nofollow">Gambling Therapy</a>: apoio gratuito e confidencial.</li>' +
+        '<li><a href="https://www.gamblersanonymous.org/" rel="nofollow">Jogadores Anônimos</a>: grupos de apoio.</li></ul>']
+    },
+    en: {
+      back: '← Back', home: '/en', upd: 'Last updated: December 11, 2026',
+      names: { privacidad: 'Privacy', terminos: 'Terms', cookies: 'Cookies', 'juego-responsable': 'Responsible gambling' },
+      privacidad: ['Privacy policy',
+        '<p>This is an independent affiliate site presenting the 1win welcome offer. We are not the gambling operator and we do not process sign-ups, deposits or payments.</p>' +
+        '<h2>Data we use</h2><ul><li>Technical visit data: IP address, browser and device type, page visited and ad parameters (for example, Meta’s click ID).</li>' +
+        '<li>Our own and Meta cookies (for example _fbp and _fbc). See the <a href="/cookies?l=en">cookie policy</a>.</li>' +
+        '<li>Your approximate country from your IP, only to show available deposit methods. It is not stored.</li></ul>' +
+        '<p>We do not ask for your name, email, phone or payment details on this site.</p>' +
+        '<h2>Why</h2><ul><li>To run the site and take you to 1win sign-up.</li><li>To measure our Meta (Facebook and Instagram) ads using the Meta Pixel and Conversions API.</li>' +
+        '<li>To attribute your 1win sign-up to our affiliate link.</li></ul>' +
+        '<h2>Who we share it with</h2><ul><li>Meta Platforms, for ad measurement, under its <a href="https://www.facebook.com/privacy/policy" rel="nofollow">privacy policy</a>.</li>' +
+        '<li>1win, when you tap the button: the link carries technical click identifiers to attribute the sign-up.</li>' +
+        '<li>Our hosting providers (Vercel and Cloudflare).</li></ul>' +
+        '<p>We do not sell your data.</p><h2>Your choices</h2><p>You can delete or block cookies in your browser and manage ads in your Meta account settings. For questions about your data, contact us at ' + TG + '.</p>'],
+      terminos: ['Terms and conditions',
+        '<ul><li>This site is an independent 1win affiliate. It is not a casino or sportsbook and does not accept bets or money.</li>' +
+        '<li>19+ only (or the legal age where you live). Not available in Ontario. You are responsible for checking that online gambling is legal where you live.</li>' +
+        '<li>The wheel on this page is a presentation animation: every visitor sees the same welcome bonus. It is not a draw or a prize.</li>' +
+        '<li>The welcome bonus is granted by 1win and is subject to its terms, wagering requirements, minimum amounts and country availability. 1win may change or withdraw the offer at any time.</li>' +
+        '<li>No result is guaranteed. Gambling involves the risk of losing money.</li>' +
+        '<li>When you tap the button you leave this site and go to 1win, which has its own terms.</li>' +
+        '<li>This site is not part of Facebook, Instagram or Meta Platforms, Inc. and is not endorsed by them.</li></ul>'],
+      cookies: ['Cookie policy',
+        '<p>Cookies are small files your browser stores when you visit a site.</p>' +
+        '<h2>Cookies we use</h2><ul><li><b>_fbp</b> (Meta): identifies the browser for ad measurement. Up to 90 days.</li>' +
+        '<li><b>_fbc</b> (Meta): stores the ad click ID. Up to 90 days.</li>' +
+        '<li><b>ck_ok</b> (ours, local storage): remembers that you closed the cookie notice.</li></ul>' +
+        '<p>Meta uses these cookies under its <a href="https://www.facebook.com/privacy/policies/cookies/" rel="nofollow">cookie policy</a>.</p>' +
+        '<h2>How to turn them off</h2><p>You can delete or block them in your browser settings.</p>'],
+      'juego-responsable': ['Responsible gambling',
+        '<p>Gambling should be entertainment, not a way to make money.</p><ul>' +
+        '<li>Only play if you are of legal age.</li><li>Set a budget and a time limit before you start.</li>' +
+        '<li>Never chase losses.</li><li>Don’t gamble with money you need for essentials or with borrowed money.</li>' +
+        '<li>Use 1win’s tools to set deposit limits or self-exclude.</li></ul>' +
+        '<h2>Need help?</h2><ul>' +
+        '<li><a href="https://www.gamblingtherapy.org/" rel="nofollow">Gambling Therapy</a>: free, confidential support.</li>' +
+        '<li><a href="https://www.gamblersanonymous.org/" rel="nofollow">Gamblers Anonymous</a>: support groups.</li></ul>']
+    }
+  }[lang];
+
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+  var page = D[doc];
+  document.title = '1win · ' + page[0];
+  document.getElementById('h').textContent = page[0];
+  document.getElementById('upd').textContent = D.upd;
+  document.getElementById('c').innerHTML = page[1];
+  var back = document.getElementById('back');
+  back.textContent = D.back; back.href = D.home;
+  var q = lang === 'es' ? '' : '?l=' + lang;
+  document.getElementById('docs').innerHTML = Object.keys(D.names).map(function (k) {
+    return '<a href="/' + k + q + '">' + D.names[k] + '</a>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

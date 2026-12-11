@@ -19,6 +19,22 @@
     {
       "source": "/ruleta",
       "destination": "/index.html"
+    },
+    {
+      "source": "/privacidad",
+      "destination": "/legal.html"
+    },
+    {
+      "source": "/terminos",
+      "destination": "/legal.html"
+    },
+    {
+      "source": "/cookies",
+      "destination": "/legal.html"
+    },
+    {
+      "source": "/juego-responsable",
+      "destination": "/legal.html"
     }
   ],
   "headers": [
