@@ -210,8 +210,10 @@
   // Logos recortados de las capturas de la caja de 1win (carpeta /pagos, ~1-4 KB cada uno).
   var NAMES = { yape: 'Yape', plin: 'Plin', bbva: 'BBVA', kashio: 'Kashio', spei: 'SPEI', oxxo: 'OXXO Pay', tarjeta: 'Visa / Mastercard',
     codi: 'CoDi', webpay: 'Webpay', mach: 'MACH', pago46: 'Pago46', tigo: 'Tigo Money', pagofacil: 'Pago Fácil', itau: 'Itaú',
-    atlas: 'Banco Atlas', pagomovil: 'Pago Móvil', debito: 'Débito inmediato', interac: 'Interac', airtm: 'Airtm', peigo: 'peiGo' };
-  var SQUARE = { yape: 1, plin: 1, interac: 1, pagofacil: 1, itau: 1 };
+    atlas: 'Banco Atlas', pagomovil: 'Pago Móvil', debito: 'Débito inmediato', interac: 'Interac', airtm: 'Airtm', peigo: 'peiGo',
+    akisi: 'Akisi Cash', super24: 'Super24', astropay: 'AstroPay', ficohsa: 'Ficohsa', sinpe: 'SINPE Móvil', bancopopular: 'Banco Popular',
+    ekono: 'Ekono', qik: 'QIK Banco Digital', prex: 'Prex', redpagos: 'Redpagos', mercadopago: 'Mercado Pago', tigohn: 'Tigo Money' };
+  var SQUARE = { yape: 1, plin: 1, interac: 1, pagofacil: 1, itau: 1, qik: 1, redpagos: 1, tigohn: 1, sinpe: 1 };
   var PAY = {
     PE: ['yape', 'plin', 'bbva', 'kashio'],
     MX: ['spei', 'oxxo', 'tarjeta', 'codi'],
@@ -219,7 +221,13 @@
     BO: ['yape', 'tigo', 'tarjeta', 'pagofacil'],
     PY: ['tarjeta', 'itau', 'atlas'],
     VE: ['pagomovil', 'debito'],
-    CA: ['tarjeta', 'interac']
+    CA: ['tarjeta', 'interac'],
+    // 2026-12-11 (capturas de Leo): Centroamerica, Caribe y Uruguay. NI, PA y SV no se muestran (Leo no se enfoca ahi).
+    GT: ['tarjeta', 'akisi', 'super24', 'astropay'],
+    HN: ['tigohn', 'tarjeta', 'ficohsa', 'airtm'],
+    CR: ['sinpe', 'tarjeta', 'bancopopular', 'ekono'],
+    DO: ['qik', 'tarjeta'],
+    UY: ['mercadopago', 'redpagos', 'prex', 'tarjeta']
   };
   function showPay(cc) {
     var list = PAY[cc];
