@@ -6,15 +6,14 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1a0b4a">
 <link rel="preload" as="image" href="/logo-1win.webp">
-<link rel="preload" as="image" href="/simbolos.webp">
 <title>1win · Bono de bienvenida</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800;900&display=swap" rel="stylesheet">
 <style>
   :root { --gold1: #fff1b8; --gold2: #ffc83d; --gold3: #c47a0a; --cta: #00a3ff; --cta-light: #42bbff; --muted: #c3b8ef;
-    /* Tamaño de cada simbolo: se adapta al ancho y al alto del celular para que todo entre sin scroll. */
-    --tile: clamp(40px, min(calc((100vw - 140px) / 4.2), calc((100svh - 470px) / 3)), 66px); }
+    /* Diametro de la ruleta: se adapta al ancho y al alto del celular para que todo entre sin scroll. */
+    --wheel: clamp(200px, min(calc(100vw - 64px), calc(100svh - 420px)), 340px); }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
@@ -38,31 +37,25 @@
     background: linear-gradient(180deg, var(--gold1), var(--gold2) 55%, var(--gold3)); -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 3px 0 #7a4300) drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
 
-  /* Maquina: marco dorado en CSS + simbolos del creativo (un sprite de 22 KB). */
-  .machine { position: relative; margin: 22px 30px 0; padding: 28px 14px 16px; border-radius: 34px 34px 22px 22px; 
+  /* Ruleta: aro dorado con luces + disco SVG generado en JS + puntero fijo arriba + centro con logo. */
+  .wheel-wrap { position: relative; width: var(--wheel); height: var(--wheel); margin-top: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .rim { position: absolute; inset: 0; border-radius: 50%;
     background: linear-gradient(160deg, #fff0a8, #e9a92a 30%, #a8620a 55%, #f6cc5a 80%, #b8700d);
-    box-shadow: 0 0 0 3px #7a4300, 0 16px 40px rgba(0,0,0,.55), 0 0 40px rgba(255, 200, 61, .35); cursor: pointer; }
-  .crest { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: 56px; height: 56px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc83d 45%, #a8620a); box-shadow: 0 0 0 3px #7a4300, 0 0 18px rgba(255,200,61,.8);
-    display: grid; place-items: center; font-size: 30px; color: #fff7d0; text-shadow: 0 2px 0 #a8620a; }
-  .lights { position: absolute; inset: 8px; pointer-events: none; border-radius: 28px 28px 16px 16px;
-    background:
-      radial-gradient(circle, #fff 0 2.5px, transparent 3.5px) 0 0 / 22px 22px repeat-x,
-      radial-gradient(circle, #fff 0 2.5px, transparent 3.5px) 11px 100% / 22px 22px repeat-x;
-    opacity: .55; }
-  .window { display: flex; gap: 6px; padding: 6px; border-radius: 14px; background: #7a4300; box-shadow: inset 0 0 0 2px #ffe39a; }
-  .reel { width: calc(var(--tile) * 1.4); background: #f3e3c4; height: calc(var(--tile) * 3); overflow: hidden; border-radius: 9px; background: #fbf0dc; position: relative; }
-  .reel::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(180deg, rgba(90,50,0,.35), transparent 22%, transparent 78%, rgba(90,50,0,.35)); }
-  .strip { will-change: transform; }
-  .sym { width: 100%; height: var(--tile); background: url(/simbolos.webp) 0 0 / 100% 700% no-repeat; }
-  .lever { position: absolute; right: -30px; top: 46px; width: 12px; height: 96px; border-radius: 6px; transform-origin: 50% 100%;
-    background: linear-gradient(90deg, #a8620a, #ffe39a, #a8620a); box-shadow: 0 0 0 2px #7a4300; transition: transform .25s ease; }
-  .lever::before { content: ""; position: absolute; left: 50%; top: -18px; width: 30px; height: 30px; transform: translateX(-50%); border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #9fd8ff, #1d5fe0 55%, #0a2a7a); box-shadow: 0 0 0 2px #0a2a7a, 0 0 16px rgba(66,187,255,.8); }
-  .lever::after { content: ""; position: absolute; left: -10px; bottom: -8px; width: 32px; height: 20px; border-radius: 6px;
-    background: linear-gradient(180deg, #ffe39a, #a8620a); box-shadow: 0 0 0 2px #7a4300; }
-  .machine.pulled .lever { transform: rotate(18deg) scaleY(.82); }
+    box-shadow: 0 0 0 3px #7a4300, 0 16px 40px rgba(0,0,0,.55), 0 0 44px rgba(255, 200, 61, .4); }
+  .bulbs { position: absolute; inset: 0; pointer-events: none; }
+  .bulbs i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 6px 2px rgba(255, 240, 180, .9); }
+  .bulbs i:nth-child(even) { opacity: .45; }
+  .disc { position: absolute; inset: 7%; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 3px #7a4300, 0 0 0 2px #ffe39a; will-change: transform; }
+  .disc svg { display: block; width: 100%; height: 100%; }
+  .hub { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc83d 45%, #a8620a); box-shadow: 0 0 0 3px #7a4300, 0 4px 14px rgba(0,0,0,.5);
+    display: grid; place-items: center; }
+  .hub img { width: 78%; height: auto; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
+  /* Puntero: queda fijo; solo "rebota" (lo mueve el JS) cada vez que pasa un separador, como una ruleta real. */
+  .pointer { position: absolute; left: 50%; top: -8px; width: 34px; height: 44px; margin-left: -17px; z-index: 2;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+  .pointer svg { display: block; width: 100%; height: 100%; transform-origin: 50% 32%; }
 
   .cta {
     display: flex; align-items: center; justify-content: center; width: min(300px, 100%); min-height: 62px; border: 0; cursor: pointer;
@@ -91,6 +84,7 @@
   /* Medios de deposito del pais del visitante (por IP). Oculto hasta saber el pais. */
   .pay { display: none; width: min(340px, 100%); margin: -2px 0 0; }
   .pay.on { display: block; }
+  .done .pay.on { display: none; } /* tras girar se ve el bono y el boton; se redirige solo */
   .pay .pl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
   .pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
   .pay li { display: flex; align-items: center; height: 32px; padding: 0 7px; border-radius: 9px; background: #f1f2f3;
@@ -116,19 +110,18 @@
     .rays { animation: rot 40s linear infinite; }
     .brand, h1 { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) both; }
     h1 { animation-delay: .08s; }
-    .machine { animation: drop .7s cubic-bezier(.2,.9,.3,1.2) .15s both; }
+    .wheel-wrap { animation: drop .7s cubic-bezier(.2,.9,.3,1.2) .15s both; }
+    .disc { animation: idle 14s linear infinite; }
     #spin { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) .3s both, beat 1.6s ease-in-out 1s infinite; }
-    .lever::before { animation: glow 1.4s ease-in-out infinite alternate; }
-    .spinning .lights { animation: blink .18s steps(2) infinite; opacity: 1; }
-    .spinning { animation: shake .12s linear infinite !important; }
-    .done .lights { animation: blink .5s steps(2) 4; opacity: 1; }
+    .bulbs i { animation: blink 1.2s steps(2) infinite; }
+    .bulbs i:nth-child(even) { animation-delay: .6s; }
+    .spinning .bulbs i { animation-duration: .2s; }
     .reveal { animation: pop .5s cubic-bezier(.2,.9,.3,1.4) both; }
+    @keyframes idle { to { transform: rotate(360deg); } }
     @keyframes rot { to { transform: translate(-50%, -50%) rotate(360deg); } }
     @keyframes drop { from { opacity: 0; transform: translateY(-14px) scale(.96); } to { opacity: 1; transform: none; } }
     @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-    @keyframes glow { to { box-shadow: 0 0 0 2px #0a2a7a, 0 0 28px rgba(66,187,255,1); } }
     @keyframes blink { 50% { opacity: .2; } }
-    @keyframes shake { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(1.5px); } }
     @keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
   }
 </style>
@@ -148,21 +141,22 @@
   <div class="brand"><img src="/logo-1win.webp" width="900" height="379" alt="1win" fetchpriority="high"></div>
   <h1><span class="l1" id="t1">Bono de</span><span class="l2" id="t2">bienvenida</span></h1>
 
-  <div class="machine" id="machine" role="button" aria-label="Girar">
-    <div class="crest" aria-hidden="true">★</div>
-    <div class="lights" aria-hidden="true"></div>
-    <div class="window" aria-hidden="true">
-      <div class="reel"><div class="strip"></div></div>
-      <div class="reel"><div class="strip"></div></div>
-      <div class="reel"><div class="strip"></div></div>
-    </div>
-    <div class="lever" aria-hidden="true"></div>
+  <div class="wheel-wrap" id="wheel" role="button" aria-label="Girar">
+    <div class="rim" aria-hidden="true"></div>
+    <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+    <div class="disc" id="disc" aria-hidden="true"></div>
+    <div class="hub" aria-hidden="true"><img src="/logo-1win.webp" width="900" height="379" alt=""></div>
+    <div class="pointer" aria-hidden="true"><svg id="pointer" viewBox="0 0 34 44">
+      <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#a8620a"/></linearGradient></defs>
+      <path d="M17 43 L2 12 A15 15 0 1 1 32 12 Z" fill="url(#pg)" stroke="#7a4300" stroke-width="2.5"/>
+      <circle cx="17" cy="14" r="5" fill="#1d5fe0" stroke="#0a2a7a" stroke-width="2"/>
+    </svg></div>
   </div>
 
   <div class="reveal" id="reveal" aria-live="polite"><div class="t" id="rt">Tu bono de bienvenida</div><div class="a" id="ra">Hasta 500%</div><div class="d" id="rd">repartido en tus primeros 4 depósitos</div></div>
   <button class="cta" id="spin" type="button">Girar</button>
   <a class="cta claim" id="cta" href="#" rel="nofollow">Reclámalo</a>
-  <p class="hint" id="hint">Toca «Girar» o la palanca</p>
+  <p class="hint" id="hint">Toca «Girar» o la ruleta</p>
   <div class="pay" id="pay"><div class="pl" id="payl">Deposita con</div><ul id="payList"></ul></div>
 </main>
 <footer>
@@ -179,18 +173,18 @@
   // Textos por idioma (mismo contenido para todos, sin cloaking). "/" es la version general en español neutro (tuteo), no solo Peru.
   // Bono confirmado por Leo (2026-12-09): hasta 500% repartido en 4 depositos (100/120/130/150% + FS).
   var ES = {
-    lang: 'es', t1: 'Bono de', t2: 'bienvenida', spin: 'Girar', hint: 'Toca «Girar» o la palanca',
+    lang: 'es', t1: 'Bono de', t2: 'bienvenida', spin: 'Girar', hint: 'Toca «Girar» o la ruleta', dep: 'DEP.', fs: 'GIROS', bonus: 'BONO',
     rt: 'Tu bono de bienvenida', ra: 'Hasta 500%', rd: 'repartido en tus primeros 4 depósitos', cta: 'Reclámalo', going: 'Te llevamos al registro…',
     rg: '+18 · Juega con responsabilidad', legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.', pay: 'Deposita con'
   };
   var PT = {
-    lang: 'pt-BR', t1: 'Bônus de', t2: 'boas-vindas', spin: 'Girar', hint: 'Toque em «Girar» ou na alavanca',
+    lang: 'pt-BR', t1: 'Bônus de', t2: 'boas-vindas', spin: 'Girar', hint: 'Toque em «Girar» ou na roleta', dep: 'DEP.', fs: 'GIROS', bonus: 'BÔNUS',
     rt: 'Seu bônus de boas-vindas', ra: 'Até 500%', rd: 'dividido nos seus 4 primeiros depósitos', cta: 'Resgatar', going: 'Levando você ao cadastro…',
     rg: '+18 · Jogue com responsabilidade', legal: 'Site afiliado independente. Proibido para menores de 18 anos.', pay: 'Deposite com'
   };
   // Ingles (Canada). Bridge "/" = link general dln1t hasta que Leo confirme otro. Bono a confirmar para Canada.
   var EN = {
-    lang: 'en', t1: 'Welcome', t2: 'bonus', spin: 'Spin', hint: 'Tap «Spin» or the lever',
+    lang: 'en', t1: 'Welcome', t2: 'bonus', spin: 'Spin', hint: 'Tap «Spin» or the wheel', dep: 'DEP.', fs: 'SPINS', bonus: 'BONUS',
     rt: 'Your welcome bonus', ra: 'Up to 500%', rd: 'split across your first 4 deposits', cta: 'Claim it', going: 'Taking you to sign-up…',
     rg: '19+ · Play responsibly', legal: 'Independent affiliate site. 19+ only. Not available in Ontario.', pay: 'Deposit with'
   };
@@ -212,8 +206,8 @@
   document.title = '1win · ' + t.t1 + ' ' + t.t2;
 
   // ---- Medios de deposito segun el pais (IP via /api/geo) ----
-  // Lista vista por Leo en la caja de 1win el 2026-12-11. Pais sin lista (EC, BR, otros) = no se muestra nada.
-  // Logos recortados de las capturas de la caja de 1win (carpeta /pagos, ~1-4 KB cada uno). EC = cuenta en dolares (captura con peiGo).
+  // Lista vista por Leo en la caja de 1win el 2026-12-11. Pais sin lista (BR, EC, otros) = no se muestra nada. EC se saco el 2026-12-11.
+  // Logos recortados de las capturas de la caja de 1win (carpeta /pagos, ~1-4 KB cada uno).
   var NAMES = { yape: 'Yape', plin: 'Plin', bbva: 'BBVA', kashio: 'Kashio', spei: 'SPEI', oxxo: 'OXXO Pay', tarjeta: 'Visa / Mastercard',
     codi: 'CoDi', webpay: 'Webpay', mach: 'MACH', pago46: 'Pago46', tigo: 'Tigo Money', pagofacil: 'Pago Fácil', itau: 'Itaú',
     atlas: 'Banco Atlas', pagomovil: 'Pago Móvil', debito: 'Débito inmediato', interac: 'Interac', airtm: 'Airtm', peigo: 'peiGo' };
@@ -225,7 +219,6 @@
     BO: ['yape', 'tigo', 'tarjeta', 'pagofacil'],
     PY: ['tarjeta', 'itau', 'atlas'],
     VE: ['pagomovil', 'debito'],
-    EC: ['tarjeta', 'airtm', 'peigo'],
     CA: ['tarjeta', 'interac']
   };
   function showPay(cc) {
@@ -323,37 +316,86 @@
   cta.href = dest.toString();
   cta.addEventListener('click', function (e) { e.preventDefault(); go(); });
 
-  // ---- Tragamonedas decorativa ----
-  // Orden del sprite: 0 gema azul, 1 estrella, 2 gema violeta, 3 cereza, 4 caramelo naranja, 5 caramelo rosa, 6 gema verde.
-  var SEQ = [[0, 1, 2, 3, 6, 5, 4, 1], [3, 1, 4, 0, 5, 6, 1, 2], [5, 1, 6, 2, 4, 0, 3, 1]];
-  // Posicion final: ninguna fila ni diagonal repite simbolos (sin premio ni "casi ganaste").
-  var STOP = [0, 4, 4];
-  var REPS = 6;
-  var tile = function () { return document.querySelector('.reel').clientHeight / 3; };
-  var strips = Array.prototype.map.call(document.querySelectorAll('.strip'), function (strip, i) {
-    var html = '';
-    for (var r = 0; r < REPS; r++) SEQ[i].forEach(function (s) {
-      html += '<div class="sym" style="background-position:0 ' + (s * 100 / 6) + '%"></div>';
-    });
-    strip.innerHTML = html;
-    strip.style.transform = 'translateY(-' + (2 * tile()) + 'px)';
-    return strip;
+  // ---- Ruleta ----
+  // Todas las casillas son partes reales del bono de bienvenida (4 depositos: 100%+70FS, 120%+100FS, 130%+150FS, 150%+180FS)
+  // y la casilla dorada es el total "500%". No hay premios falsos: todos reciben el mismo bono y siempre frena en 500%.
+  var ORD = t.lang === 'en' ? ['1st', '2nd', '3rd', '4th'] : ['1º', '2º', '3º', '4º'];
+  var SEGS = [
+    { l: '500%', s: t.bonus, c: 'gold' },
+    { l: '100%', s: ORD[0] + ' ' + t.dep, c: 'b' }, { l: '70', s: t.fs, c: 'a' },
+    { l: '120%', s: ORD[1] + ' ' + t.dep, c: 'b' }, { l: '100', s: t.fs, c: 'a' },
+    { l: '130%', s: ORD[2] + ' ' + t.dep, c: 'b' }, { l: '150', s: t.fs, c: 'a' },
+    { l: '150%', s: ORD[3] + ' ' + t.dep, c: 'b' }, { l: '180', s: t.fs, c: 'a' }
+  ];
+  var FILL = { gold: 'url(#gg)', a: '#3b1aa8', b: '#0d7fd6' };
+  var N = SEGS.length, STEP = 360 / N, R = 100;
+  function pt(a, r) { var rad = (a - 90) * Math.PI / 180; return [(R + r * Math.cos(rad)).toFixed(2), (R + r * Math.sin(rad)).toFixed(2)]; }
+  var svg = '<svg viewBox="0 0 200 200"><defs><radialGradient id="gg" cx="50%" cy="20%" r="80%">' +
+    '<stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#ffc83d"/><stop offset="1" stop-color="#c47a0a"/></radialGradient></defs>';
+  SEGS.forEach(function (sg, i) {
+    // La casilla i queda centrada en el angulo i*STEP (0 = arriba).
+    var a0 = i * STEP - STEP / 2, a1 = a0 + STEP, p0 = pt(a0, R), p1 = pt(a1, R);
+    svg += '<path d="M100 100 L' + p0[0] + ' ' + p0[1] + ' A100 100 0 0 1 ' + p1[0] + ' ' + p1[1] + ' Z" fill="' + FILL[sg.c] + '" stroke="#ffe39a" stroke-width="1.2"/>';
+    var gold = sg.c === 'gold', col = gold ? '#5a2a00' : '#fff';
+    svg += '<g transform="rotate(' + (i * STEP) + ' 100 100)">' +
+      '<text x="100" y="' + (gold ? 32 : 30) + '" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="900" font-size="' + (gold ? 17 : 15) + '" fill="' + col + '">' + sg.l + '</text>' +
+      '<text x="100" y="' + (gold ? 44 : 42) + '" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="7.5" letter-spacing=".6" fill="' + col + '" opacity=".9">' + sg.s + '</text></g>';
   });
+  var disc = document.getElementById('disc');
+  disc.innerHTML = svg + '</svg>';
 
-  var machine = document.getElementById('machine');
+  var bulbsHtml = '';
+  for (var bI = 0; bI < 16; bI++) bulbsHtml += '<i style="transform:rotate(' + (bI * 22.5) + 'deg) translateY(calc(var(--wheel) * -0.465))"></i>';
+  document.getElementById('bulbs').innerHTML = bulbsHtml;
+
+  var wheel = document.getElementById('wheel');
+  var pointer = document.getElementById('pointer');
   var page = document.getElementById('page');
   var spinBtn = document.getElementById('spin');
   var hint = document.getElementById('hint');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var spun = false;
 
+  function angleOf(el) {
+    var m = getComputedStyle(el).transform, v = m && m.match(/matrix\(([^)]+)\)/);
+    if (!v) return 0;
+    var p = v[1].split(',');
+    return Math.atan2(+p[1], +p[0]) * 180 / Math.PI;
+  }
+
+  // Puntero: cada vez que un separador pasa por arriba, el puntero se dobla hacia atras y vuelve (rapido al principio, lento al frenar).
+  var ticking = false;
+  function watchTicks() {
+    var last = angleOf(disc), total = 0, lastSlot = Math.floor((last + STEP / 2) / STEP);
+    ticking = true;
+    (function frame() {
+      if (!ticking) return;
+      var a = angleOf(disc), d = a - last;
+      if (d < -180) d += 360;
+      last = a; total += d;
+      var slot = Math.floor((total + STEP / 2) / STEP);
+      if (slot !== lastSlot) {
+        lastSlot = slot;
+        pointer.style.transition = 'none';
+        pointer.style.transform = 'rotate(-22deg)';
+        void pointer.getBoundingClientRect();
+        pointer.style.transition = 'transform 140ms cubic-bezier(.3,1.6,.5,1)';
+        pointer.style.transform = 'rotate(0deg)';
+        if (navigator.vibrate && d < 8) try { navigator.vibrate(8); } catch (e) {}
+      }
+      requestAnimationFrame(frame);
+    })();
+  }
+
   function finish() {
-    machine.classList.remove('spinning');
+    ticking = false;
+    pointer.style.transform = 'rotate(0deg)';
+    page.classList.remove('spinning');
     page.classList.add('done');
     hint.textContent = t.going;
     if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {}
-    // Muestra el bono 1,6 s y redirige solo al bridge.
-    setTimeout(go, 1600);
+    // Muestra el bono 1,8 s y redirige solo al bridge.
+    setTimeout(go, 1800);
   }
 
   function spin() {
@@ -361,26 +403,23 @@
     spun = true;
     sendLead();
     spinBtn.disabled = true;
-    machine.classList.add('pulled');
-    setTimeout(function () { machine.classList.remove('pulled'); }, 350);
-    if (reduce) { strips.forEach(function (s, i) { s.style.transform = 'translateY(-' + (STOP[i] * tile()) + 'px)'; }); finish(); return; }
-    machine.classList.add('spinning');
-    if (navigator.vibrate) try { navigator.vibrate([25, 35, 25, 35, 25, 35, 25]); } catch (e) {}
-    var h = tile(), len = SEQ[0].length;
-    strips.forEach(function (strip, i) {
-      // Vueltas completas + posicion final, frenando con un rebote. Cada rodillo frena un poco despues.
-      var target = ((REPS - 1) * len - len + STOP[i]) * h;
-      var dur = 1400 + i * 450;
-      strip.style.transition = 'transform ' + dur + 'ms cubic-bezier(.12,.6,.25,1.04)';
-      strip.style.transform = 'translateY(-' + target + 'px)';
-      setTimeout(function () {
-        if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
-        if (i === 2) finish();
-      }, dur);
-    });
+    // Angulo actual (la ruleta gira lento mientras espera) para que el arranque no salte.
+    var cur = angleOf(disc);
+    if (cur < 0) cur += 360;
+    disc.style.animation = 'none';
+    disc.style.transform = 'rotate(' + cur + 'deg)';
+    if (reduce) { disc.style.transform = 'rotate(360deg)'; finish(); return; }
+    page.classList.add('spinning');
+    // 6 vueltas y frena con la casilla 500% bajo el puntero (angulo final multiplo de 360).
+    var target = 360 * 7;
+    void disc.offsetWidth;
+    disc.style.transition = 'transform 4200ms cubic-bezier(.17,.67,.2,1)';
+    disc.style.transform = 'rotate(' + target + 'deg)';
+    watchTicks();
+    setTimeout(finish, 4250);
   }
   spinBtn.addEventListener('click', spin);
-  machine.addEventListener('click', spin);
+  wheel.addEventListener('click', spin);
 })();
 </script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1677437227204912&ev=PageView&noscript=1"></noscript>
