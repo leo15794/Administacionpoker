@@ -14,7 +14,7 @@
 <style>
   :root { --gold1: #fff1b8; --gold2: #ffc83d; --gold3: #c47a0a; --cta: #00a3ff; --cta-light: #42bbff; --muted: #c3b8ef;
     /* Tamaño de cada simbolo: se adapta al ancho y al alto del celular para que todo entre sin scroll. */
-    --tile: clamp(40px, min(calc((100vw - 140px) / 4.2), calc((100svh - 430px) / 3)), 66px); }
+    --tile: clamp(40px, min(calc((100vw - 140px) / 4.2), calc((100svh - 470px) / 3)), 66px); }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
@@ -88,12 +88,22 @@
   .claim { display: none; }
   .done .claim { display: flex; }
 
+  /* Medios de deposito del pais del visitante (por IP). Oculto hasta saber el pais. */
+  .pay { display: none; width: min(340px, 100%); margin: -2px 0 0; }
+  .pay.on { display: block; }
+  .pay .pl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .pay li { font-size: 13px; font-weight: 800; line-height: 1; padding: 7px 11px; border-radius: 999px; white-space: nowrap;
+    color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.28); }
+  @media (prefers-reduced-motion: no-preference) { .pay.on { animation: drop .5s ease both; } }
+
   /* Pantallas bajas (navegador interno de Facebook/Instagram, celulares chicos). */
   @media (max-height: 700px) {
     .brand { width: min(120px, 32vw); }
     h1 .l1 { font-size: 24px; } h1 .l2 { font-size: 36px; }
     .cta { min-height: 54px; font-size: 20px; }
     main { gap: 10px; }
+    .pay .pl { margin-bottom: 4px; } .pay li { padding: 6px 10px; font-size: 12px; }
     footer { padding-top: 4px; padding-bottom: 12px; }
   }
   footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
@@ -150,6 +160,7 @@
   <button class="cta" id="spin" type="button">Girar</button>
   <a class="cta claim" id="cta" href="#" rel="nofollow">Reclámalo</a>
   <p class="hint" id="hint">Toca «Girar» o la palanca</p>
+  <div class="pay" id="pay"><div class="pl" id="payl">Deposita con</div><ul id="payList"></ul></div>
 </main>
 <footer>
   <div><strong id="rg">+18 · Juega con responsabilidad</strong></div>
@@ -167,18 +178,18 @@
   var ES = {
     lang: 'es', t1: 'Bono de', t2: 'bienvenida', spin: 'Girar', hint: 'Toca «Girar» o la palanca',
     rt: 'Tu bono de bienvenida', ra: 'Hasta 500%', rd: 'repartido en tus primeros 4 depósitos', cta: 'Reclámalo', going: 'Te llevamos al registro…',
-    rg: '+18 · Juega con responsabilidad', legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.'
+    rg: '+18 · Juega con responsabilidad', legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.', pay: 'Deposita con'
   };
   var PT = {
     lang: 'pt-BR', t1: 'Bônus de', t2: 'boas-vindas', spin: 'Girar', hint: 'Toque em «Girar» ou na alavanca',
     rt: 'Seu bônus de boas-vindas', ra: 'Até 500%', rd: 'dividido nos seus 4 primeiros depósitos', cta: 'Resgatar', going: 'Levando você ao cadastro…',
-    rg: '+18 · Jogue com responsabilidade', legal: 'Site afiliado independente. Proibido para menores de 18 anos.'
+    rg: '+18 · Jogue com responsabilidade', legal: 'Site afiliado independente. Proibido para menores de 18 anos.', pay: 'Deposite com'
   };
   // Ingles (Canada). Bridge "/" = link general dln1t hasta que Leo confirme otro. Bono a confirmar para Canada.
   var EN = {
     lang: 'en', t1: 'Welcome', t2: 'bonus', spin: 'Spin', hint: 'Tap «Spin» or the lever',
     rt: 'Your welcome bonus', ra: 'Up to 500%', rd: 'split across your first 4 deposits', cta: 'Claim it', going: 'Taking you to sign-up…',
-    rg: '19+ · Play responsibly', legal: 'Independent affiliate site. 19+ only. Not available in Ontario.'
+    rg: '19+ · Play responsibly', legal: 'Independent affiliate site. 19+ only. Not available in Ontario.', pay: 'Deposit with'
   };
   var ROUTES = {
     '': { bridge: '/', t: ES },
@@ -196,6 +207,35 @@
     document.getElementById(id).textContent = t[id === 'spin' ? 'spin' : id];
   });
   document.title = '1win · ' + t.t1 + ' ' + t.t2;
+
+  // ---- Medios de deposito segun el pais (IP via /api/geo) ----
+  // Lista vista por Leo en la caja de 1win el 2026-12-11. Pais sin lista (EC, BR, otros) = no se muestra nada.
+  var PAY = {
+    PE: ['Yape', 'Plin', 'Transferencia', 'Efectivo'],
+    MX: ['SPEI', 'OXXO', 'Tarjeta', 'CoDi'],
+    CL: ['Webpay', 'MACH', 'Transferencia', 'Tarjeta'],
+    BO: ['Yape', 'Tigo Money', 'QR', 'Tarjeta'],
+    PY: ['Tarjeta', 'Itaú', 'Banco Atlas'],
+    VE: ['Pago Móvil', 'Débito inmediato'],
+    CA: ['Interac', 'Card']
+  };
+  function showPay(cc) {
+    var list = PAY[cc];
+    if (!list) return;
+    var ul = document.getElementById('payList');
+    list.forEach(function (m) { var li = document.createElement('li'); li.textContent = m; ul.appendChild(li); });
+    document.getElementById('payl').textContent = t.pay;
+    document.getElementById('pay').classList.add('on');
+  }
+  (function () {
+    // ?country=MX fuerza un pais (para probar). No se pasa al bridge.
+    var forced = (new URLSearchParams(location.search).get('country') || '').toUpperCase();
+    if (/^[A-Z]{2}$/.test(forced)) return showPay(forced);
+    try {
+      fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.country) showPay(d.country); }).catch(function () {});
+    } catch (e) {}
+  })();
 
   var params = new URLSearchParams(location.search);
   var fbclid = params.get('fbclid') || '';
@@ -234,7 +274,7 @@
 
   // Destino: bridge conservando fbclid, utm_content y el resto de los parametros del anuncio.
   var dest = new URL(route.bridge, BRIDGE);
-  params.forEach(function (v, k) { dest.searchParams.set(k, v); });
+  params.forEach(function (v, k) { if (k !== 'country') dest.searchParams.set(k, v); });
 
   // Un solo Lead por visita: se dispara en la primera interaccion (girar o tocar "Reclamalo").
   var leadSent = false;
