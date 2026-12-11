@@ -93,7 +93,7 @@
   <h1>Únete a nuestro <span>canal de Telegram</span></h1>
   <div class="promo"><b aria-hidden="true">🎁</b><span>Recibe promociones exclusivas al unirte</span></div>
   <p class="sub">Bonos y novedades de 1win en un solo lugar.</p>
-  <a class="cta" id="cta" href="https://t.me/+XxVxDBgotspmZWE5" rel="nofollow">
+  <a class="cta" id="cta" href="https://t.me/onewinbono" rel="nofollow">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M2.6 11.2l17.4-6.7c.8-.3 1.5.2 1.2 1.4l-3 14c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.8 14.1l-4.5-1.4c-1-.3-1-1 .3-1.5z"/></svg>
     Unirme gratis
   </a>
@@ -118,8 +118,9 @@
 <script>
 (function () {
   var PIXEL_ID = '1677437227204912';
-  var INVITE = 'XxVxDBgotspmZWE5';
-  var TG = 'https://t.me/+' + INVITE;
+  // Canal publico (desde 2026-12-11). Deep link por usuario con tg://resolve.
+  var CHANNEL = 'onewinbono';
+  var TG = 'https://t.me/' + CHANNEL;
   var ua = navigator.userAgent || '';
   var isAndroid = /Android/i.test(ua);
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -127,8 +128,8 @@
   var inApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua);
   // Deep link directo a la app. En Android, intent:// abre Telegram o cae al t.me si no esta instalada.
   var APP_URL = isAndroid
-    ? 'intent://join?invite=' + INVITE + '#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=' + encodeURIComponent(TG) + ';end'
-    : 'tg://join?invite=' + INVITE;
+    ? 'intent://resolve?domain=' + CHANNEL + '#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=' + encodeURIComponent(TG) + ';end'
+    : 'tg://resolve?domain=' + CHANNEL;
   var params = new URLSearchParams(location.search);
   var fbclid = params.get('fbclid') || '';
   var landedAt = Date.now();
