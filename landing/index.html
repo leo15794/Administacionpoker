@@ -356,6 +356,51 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var spun = false;
 
+  // ---- Sonido (Web Audio, sin archivos): solo arranca despues del toque, porque el navegador bloquea el audio automatico. ----
+  var ac = null, master = null;
+  function audioOn() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ac = new AC();
+      if (ac.state === 'suspended') ac.resume();
+      master = ac.createGain();
+      master.gain.value = 0.35; // volumen moderado
+      master.connect(ac.destination);
+    } catch (e) { ac = null; }
+  }
+  // "Clac" corto de la flecha al pasar cada division.
+  function tickSound() {
+    if (!ac) return;
+    try {
+      var now = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(1800, now);
+      o.frequency.exponentialRampToValueAtTime(600, now + 0.03);
+      g.gain.setValueAtTime(0.5, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      o.connect(g); g.connect(master);
+      o.start(now); o.stop(now + 0.05);
+    } catch (e) {}
+  }
+  // Campanita de 4 notas al frenar en el bono.
+  function chimeSound() {
+    if (!ac) return;
+    try {
+      var now = ac.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+        var o = ac.createOscillator(), g = ac.createGain(), t0 = now + i * 0.11;
+        o.type = 'triangle';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.6, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + (i === 3 ? 0.9 : 0.35));
+        o.connect(g); g.connect(master);
+        o.start(t0); o.stop(t0 + 1);
+      });
+    } catch (e) {}
+  }
+
   function angleOf(el) {
     var m = getComputedStyle(el).transform, v = m && m.match(/matrix\(([^)]+)\)/);
     if (!v) return 0;
@@ -381,6 +426,7 @@
         void pointer.getBoundingClientRect();
         pointer.style.transition = 'transform 140ms cubic-bezier(.3,1.6,.5,1)';
         pointer.style.transform = 'rotate(0deg)';
+        tickSound();
         if (navigator.vibrate && d < 8) try { navigator.vibrate(8); } catch (e) {}
       }
       requestAnimationFrame(frame);
@@ -392,6 +438,7 @@
     pointer.style.transform = 'rotate(0deg)';
     page.classList.remove('spinning');
     page.classList.add('done');
+    chimeSound();
     hint.textContent = t.going;
     if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {}
     // Muestra el bono 1,8 s y redirige solo al bridge.
@@ -401,6 +448,7 @@
   function spin() {
     if (spun) return;
     spun = true;
+    audioOn();
     sendLead();
     spinBtn.disabled = true;
     // Angulo actual (la ruleta gira lento mientras espera) para que el arranque no salte.
