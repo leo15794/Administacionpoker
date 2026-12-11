@@ -92,9 +92,12 @@
   .pay { display: none; width: min(340px, 100%); margin: -2px 0 0; }
   .pay.on { display: block; }
   .pay .pl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  .pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-  .pay li { font-size: 13px; font-weight: 800; line-height: 1; padding: 7px 11px; border-radius: 999px; white-space: nowrap;
-    color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.28); }
+  .pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+  .pay li { display: flex; align-items: center; height: 32px; padding: 0 7px; border-radius: 9px; background: #f1f2f3;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .pay img { display: block; height: 18px; width: auto; max-width: 96px; object-fit: contain; }
+  .pay ul.n4 img { max-width: min(84px, calc((100vw - 64px) / 4 - 19px)); }
+  .pay img.sq { height: 24px; border-radius: 5px; }
   @media (prefers-reduced-motion: no-preference) { .pay.on { animation: drop .5s ease both; } }
 
   /* Pantallas bajas (navegador interno de Facebook/Instagram, celulares chicos). */
@@ -103,7 +106,7 @@
     h1 .l1 { font-size: 24px; } h1 .l2 { font-size: 36px; }
     .cta { min-height: 54px; font-size: 20px; }
     main { gap: 10px; }
-    .pay .pl { margin-bottom: 4px; } .pay li { padding: 6px 10px; font-size: 12px; }
+    .pay .pl { margin-bottom: 4px; } .pay li { height: 30px; } .pay img { height: 16px; } .pay img.sq { height: 22px; }
     footer { padding-top: 4px; padding-bottom: 12px; }
   }
   footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
@@ -210,20 +213,32 @@
 
   // ---- Medios de deposito segun el pais (IP via /api/geo) ----
   // Lista vista por Leo en la caja de 1win el 2026-12-11. Pais sin lista (EC, BR, otros) = no se muestra nada.
+  // Logos recortados de las capturas de la caja de 1win (carpeta /pagos, ~1-4 KB cada uno). EC = cuenta en dolares (captura con peiGo).
+  var NAMES = { yape: 'Yape', plin: 'Plin', bbva: 'BBVA', kashio: 'Kashio', spei: 'SPEI', oxxo: 'OXXO Pay', tarjeta: 'Visa / Mastercard',
+    codi: 'CoDi', webpay: 'Webpay', mach: 'MACH', pago46: 'Pago46', tigo: 'Tigo Money', pagofacil: 'Pago Fácil', itau: 'Itaú',
+    atlas: 'Banco Atlas', pagomovil: 'Pago Móvil', debito: 'Débito inmediato', interac: 'Interac', airtm: 'Airtm', peigo: 'peiGo' };
+  var SQUARE = { yape: 1, plin: 1, interac: 1, pagofacil: 1, itau: 1 };
   var PAY = {
-    PE: ['Yape', 'Plin', 'Transferencia', 'Efectivo'],
-    MX: ['SPEI', 'OXXO', 'Tarjeta', 'CoDi'],
-    CL: ['Webpay', 'MACH', 'Transferencia', 'Tarjeta'],
-    BO: ['Yape', 'Tigo Money', 'QR', 'Tarjeta'],
-    PY: ['Tarjeta', 'Itaú', 'Banco Atlas'],
-    VE: ['Pago Móvil', 'Débito inmediato'],
-    CA: ['Interac', 'Card']
+    PE: ['yape', 'plin', 'bbva', 'kashio'],
+    MX: ['spei', 'oxxo', 'tarjeta', 'codi'],
+    CL: ['webpay', 'mach', 'tarjeta', 'pago46'],
+    BO: ['yape', 'tigo', 'tarjeta', 'pagofacil'],
+    PY: ['tarjeta', 'itau', 'atlas'],
+    VE: ['pagomovil', 'debito'],
+    EC: ['tarjeta', 'airtm', 'peigo'],
+    CA: ['tarjeta', 'interac']
   };
   function showPay(cc) {
     var list = PAY[cc];
     if (!list) return;
     var ul = document.getElementById('payList');
-    list.forEach(function (m) { var li = document.createElement('li'); li.textContent = m; ul.appendChild(li); });
+    if (list.length > 3) ul.className = 'n4';
+    list.forEach(function (m) {
+      var li = document.createElement('li'), img = new Image();
+      img.src = '/pagos/' + m + '.webp'; img.alt = NAMES[m]; img.decoding = 'async';
+      if (SQUARE[m]) img.className = 'sq';
+      li.appendChild(img); ul.appendChild(li);
+    });
     document.getElementById('payl').textContent = t.pay;
     document.getElementById('pay').classList.add('on');
   }
