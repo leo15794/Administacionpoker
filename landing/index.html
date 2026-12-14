@@ -117,26 +117,42 @@
   .mcard .ma { font-size: clamp(38px, 12.5vw, 50px); font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap;
     text-shadow: 0 0 24px rgba(46, 229, 157, .45); text-transform: uppercase; }
   .mcard .ms { font-size: clamp(22px, 7vw, 28px); font-weight: 900; color: var(--gold2); margin-top: -4px; text-transform: uppercase; }
-  .mticket { width: 100%; display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-radius: 16px; padding: 3px 5px; color: #0b1a3a; margin-top: 2px; }
-  .mticket div { padding: 7px 3px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .mticket div:nth-child(odd) { border-right: 2px dashed #d5dbe8; }
-  .mticket div:nth-child(-n+2) { border-bottom: 2px dashed #d5dbe8; }
-  .mticket .n { font-size: 12.5px; font-weight: 700; color: #5a6784; }
-  .mticket .p { font-size: clamp(24px, 8vw, 32px); font-weight: 900; line-height: 1.05; color: #0f9a5f; }
-  .mticket .g { font-size: 12px; font-weight: 800; color: #6b4a00; background: #ffeeb8; border-radius: 999px; padding: 2px 9px; }
+  /* Ticket de 4 depositos: tarjetas oscuras tipo vidrio con borde degradado dorado→verde; el brillo sube de 1 a 4 (progresion). */
+  .mticket { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .mticket .dc { position: relative; padding: 9px 6px 10px; border-radius: 15px; border: 1.5px solid transparent;
+    background: linear-gradient(160deg, rgba(40, 80, 150, .55), rgba(8, 20, 48, .85)) padding-box,
+      linear-gradient(140deg, rgba(255, 224, 138, .9), rgba(46, 229, 157, .8) 55%, rgba(46, 229, 157, .15)) border-box;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.35);
+    display: flex; flex-direction: column; align-items: center; gap: 3px; overflow: hidden; }
+  .mticket .dc::before { content: ""; position: absolute; left: -30%; top: -60%; width: 160%; height: 90%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,255,255,.12), transparent); }
+  .mticket .dc:nth-child(2) { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.35), 0 0 10px rgba(46,229,157,.18); }
+  .mticket .dc:nth-child(3) { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.35), 0 0 14px rgba(46,229,157,.28); }
+  .mticket .dc:nth-child(4) { border-width: 2px; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 16px rgba(0,0,0,.35), 0 0 20px rgba(255,200,61,.4);
+    background: linear-gradient(160deg, rgba(70, 60, 30, .55), rgba(8, 20, 48, .85)) padding-box,
+      linear-gradient(140deg, #fff1b8, #ffc83d 45%, #2ee59d) border-box; }
+  .mticket .hd { display: flex; align-items: center; gap: 6px; }
+  .mticket .num { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #4a2c00;
+    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc83d 55%, #c47a0a); box-shadow: 0 0 0 1.5px #7a4300, 0 2px 6px rgba(0,0,0,.4); }
+  .mticket .n { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #c8d4f0; }
+  .mticket .p { font-size: clamp(26px, 8.4vw, 34px); font-weight: 900; line-height: 1.02; letter-spacing: -.01em;
+    background: linear-gradient(180deg, #d9fff0, #4ff0b0 45%, #12b877); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 10px rgba(46, 229, 157, .35)); }
+  .mticket .g { font-size: 12px; font-weight: 800; color: #4a2c00; border-radius: 999px; padding: 3px 10px;
+    background: linear-gradient(180deg, #fff1b8, #ffc83d); box-shadow: 0 2px 8px rgba(255, 200, 61, .3); }
   .mcard .cta.go { width: 100%; margin-top: 4px; min-height: 58px; font-size: 20px; color: #06281b; letter-spacing: .02em;
     background: linear-gradient(180deg, #4ff0b0, #2ee59d 45%, #12b877); box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 10px 30px rgba(46, 229, 157, .45); }
   .mcard .tc { font-size: 11px; color: var(--muted); }
   .mbar { width: 70%; height: 4px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; }
   .mbar i { display: block; height: 100%; width: 0; background: var(--gold2); }
   .won .mbar i { width: 100%; transition: width var(--auto, 6s) linear; }
-  @media (max-height: 640px) { .mcard { gap: 5px; padding: 12px 12px 10px; } .mticket div { padding: 4px 3px 5px; } .mcard .cta.go { min-height: 50px; } }
+  @media (max-height: 640px) { .mcard { gap: 5px; padding: 12px 12px 10px; } .mticket { gap: 6px; } .mticket .dc { padding: 5px 4px 6px; gap: 2px; } .mcard .cta.go { min-height: 50px; } }
 
   @media (prefers-reduced-motion: no-preference) {
     .won .mcard { animation: pop .45s cubic-bezier(.2,.9,.3,1.3) both; }
-    .won .mticket div { animation: pop .4s cubic-bezier(.2,.9,.3,1.4) both; }
-    .won .mticket div:nth-child(1) { animation-delay: .25s; } .won .mticket div:nth-child(2) { animation-delay: .35s; }
-    .won .mticket div:nth-child(3) { animation-delay: .45s; } .won .mticket div:nth-child(4) { animation-delay: .55s; }
+    .won .mticket .dc { animation: pop .4s cubic-bezier(.2,.9,.3,1.4) both; }
+    .won .mticket .dc:nth-child(1) { animation-delay: .25s; } .won .mticket .dc:nth-child(2) { animation-delay: .35s; }
+    .won .mticket .dc:nth-child(3) { animation-delay: .45s; } .won .mticket .dc:nth-child(4) { animation-delay: .55s; }
     .won .cta.go { animation: beat 1.6s ease-in-out .9s infinite; }
   }
 
@@ -224,14 +240,14 @@
     rt: 'Tu bono de bienvenida', ra: 'Hasta 500%', rd: 'repartido en tus primeros 4 depósitos', cta: 'Reclámalo', going: 'Te llevamos al registro…',
     rg: '+18 · Juega con responsabilidad', legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.', pay: 'Deposita con',
     ma: 'Hasta 500%', ms: '+ 500 giros', go: 'Activar mi bono', tc: 'Solo nuevos usuarios. Con requisitos de apuesta. Aplican T&C.',
-    deps: ['1er depósito', '2º depósito', '3er depósito', '4º depósito'], giros: 'giros'
+    depw: 'Depósito', giros: 'giros'
   };
   var PT = {
     lang: 'pt-BR', t1: 'Bônus de', t2: 'boas-vindas', spin: 'Girar', hint: 'Toque em «Girar» ou na roleta', dep: 'DEP.', fs: 'GIROS', bonus: 'BÔNUS',
     rt: 'Seu bônus de boas-vindas', ra: 'Até 500%', rd: 'dividido nos seus 4 primeiros depósitos', cta: 'Resgatar', going: 'Levando você ao cadastro…',
     rg: '+18 · Jogue com responsabilidade', legal: 'Site afiliado independente. Proibido para menores de 18 anos.', pay: 'Deposite com',
     ma: 'Até 500%', ms: '+ 500 giros', go: 'Ativar meu bônus', tc: 'Só para novos usuários. Com requisitos de apostas. Aplicam-se T&C.',
-    deps: ['1º depósito', '2º depósito', '3º depósito', '4º depósito'], giros: 'giros'
+    depw: 'Depósito', giros: 'giros'
   };
   // Ingles (Canada). Bridge "/" = link general dln1t hasta que Leo confirme otro. Bono a confirmar para Canada.
   var EN = {
@@ -239,7 +255,7 @@
     rt: 'Your welcome bonus', ra: 'Up to 500%', rd: 'split across your first 4 deposits', cta: 'Claim it', going: 'Taking you to sign-up…',
     rg: '19+ · Play responsibly', legal: 'Independent affiliate site. 19+ only. Not available in Ontario.', pay: 'Deposit with',
     ma: 'Up to 500%', ms: '+ 500 spins', go: 'Activate my bonus', tc: 'New users only. Wagering requirements apply. T&Cs apply.',
-    deps: ['1st deposit', '2nd deposit', '3rd deposit', '4th deposit'], giros: 'spins'
+    depw: 'Deposit', giros: 'spins'
   };
   var ROUTES = {
     '': { bridge: '/', t: ES },
@@ -261,7 +277,7 @@
   document.getElementById('mt').textContent = t.rt;
   // Ticket de los 4 depositos (bono confirmado por Leo el 2026-12-09).
   document.getElementById('mticket').innerHTML = [['100%', 70], ['120%', 100], ['130%', 150], ['150%', 180]].map(function (d, i) {
-    return '<div><span class="n">' + t.deps[i] + '</span><span class="p">+' + d[0] + '</span><span class="g">+' + d[1] + ' ' + t.giros + '</span></div>';
+    return '<div class="dc"><span class="hd"><b class="num">' + (i + 1) + '</b><span class="n">' + t.depw + '</span></span><span class="p">+' + d[0] + '</span><span class="g">+' + d[1] + ' ' + t.giros + '</span></div>';
   }).join('');
 
   // ---- Medios de deposito segun el pais (IP via /api/geo) ----
