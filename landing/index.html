@@ -106,6 +106,40 @@
   footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
   footer strong { color: #fff; }
 
+  /* Popup del bono (2026-12-14): al frenar la ruleta se muestra el detalle de los 4 depositos, igual que el anuncio "bono 4 depositos". */
+  .modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px 14px;
+    background: rgba(6, 4, 24, .72); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .won .modal { display: flex; }
+  .mcard { position: relative; width: min(380px, 100%); max-height: calc(100svh - 24px); overflow-y: auto; padding: 18px 14px 14px; border-radius: 22px;
+    background: linear-gradient(180deg, #12306a, #0b1a3a 70%); border: 2px solid var(--gold2);
+    box-shadow: 0 0 40px rgba(255,200,61,.35), 0 20px 50px rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .mcard .mt { font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold2); }
+  .mcard .ma { font-size: clamp(38px, 12.5vw, 50px); font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap;
+    text-shadow: 0 0 24px rgba(46, 229, 157, .45); text-transform: uppercase; }
+  .mcard .ms { font-size: clamp(22px, 7vw, 28px); font-weight: 900; color: var(--gold2); margin-top: -4px; text-transform: uppercase; }
+  .mticket { width: 100%; display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-radius: 16px; padding: 3px 5px; color: #0b1a3a; margin-top: 2px; }
+  .mticket div { padding: 7px 3px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .mticket div:nth-child(odd) { border-right: 2px dashed #d5dbe8; }
+  .mticket div:nth-child(-n+2) { border-bottom: 2px dashed #d5dbe8; }
+  .mticket .n { font-size: 12.5px; font-weight: 700; color: #5a6784; }
+  .mticket .p { font-size: clamp(24px, 8vw, 32px); font-weight: 900; line-height: 1.05; color: #0f9a5f; }
+  .mticket .g { font-size: 12px; font-weight: 800; color: #6b4a00; background: #ffeeb8; border-radius: 999px; padding: 2px 9px; }
+  .mcard .cta.go { width: 100%; margin-top: 4px; min-height: 58px; font-size: 20px; color: #06281b; letter-spacing: .02em;
+    background: linear-gradient(180deg, #4ff0b0, #2ee59d 45%, #12b877); box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 10px 30px rgba(46, 229, 157, .45); }
+  .mcard .tc { font-size: 11px; color: var(--muted); }
+  .mbar { width: 70%; height: 4px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; }
+  .mbar i { display: block; height: 100%; width: 0; background: var(--gold2); }
+  .won .mbar i { width: 100%; transition: width var(--auto, 6s) linear; }
+  @media (max-height: 640px) { .mcard { gap: 5px; padding: 12px 12px 10px; } .mticket div { padding: 4px 3px 5px; } .mcard .cta.go { min-height: 50px; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .won .mcard { animation: pop .45s cubic-bezier(.2,.9,.3,1.3) both; }
+    .won .mticket div { animation: pop .4s cubic-bezier(.2,.9,.3,1.4) both; }
+    .won .mticket div:nth-child(1) { animation-delay: .25s; } .won .mticket div:nth-child(2) { animation-delay: .35s; }
+    .won .mticket div:nth-child(3) { animation-delay: .45s; } .won .mticket div:nth-child(4) { animation-delay: .55s; }
+    .won .cta.go { animation: beat 1.6s ease-in-out .9s infinite; }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .rays { animation: rot 40s linear infinite; }
     .brand, h1 { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) both; }
@@ -158,7 +192,20 @@
   <a class="cta claim" id="cta" href="#" rel="nofollow">Reclámalo</a>
   <p class="hint" id="hint">Toca «Girar» o la ruleta</p>
   <div class="pay" id="pay"><div class="pl" id="payl">Deposita con</div><ul id="payList"></ul></div>
+
 </main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="mcard">
+    <div class="mt" id="mt">Tu bono de bienvenida</div>
+    <div class="ma" id="ma">Hasta 500%</div>
+    <div class="ms" id="ms">+ 500 giros</div>
+    <div class="mticket" id="mticket"></div>
+    <a class="cta go" id="go" href="#" rel="nofollow">Activar mi bono</a>
+    <div class="tc" id="tc">Solo nuevos usuarios. Con requisitos de apuesta. Aplican T&amp;C.</div>
+    <div class="mbar" aria-hidden="true"><i></i></div>
+  </div>
+</div>
+
 <footer>
   <div><strong id="rg">+18 · Juega con responsabilidad</strong></div>
   <div id="legal">Sitio de afiliado independiente.</div>
@@ -175,18 +222,24 @@
   var ES = {
     lang: 'es', t1: 'Bono de', t2: 'bienvenida', spin: 'Girar', hint: 'Toca «Girar» o la ruleta', dep: 'DEP.', fs: 'GIROS', bonus: 'BONO',
     rt: 'Tu bono de bienvenida', ra: 'Hasta 500%', rd: 'repartido en tus primeros 4 depósitos', cta: 'Reclámalo', going: 'Te llevamos al registro…',
-    rg: '+18 · Juega con responsabilidad', legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.', pay: 'Deposita con'
+    rg: '+18 · Juega con responsabilidad', legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.', pay: 'Deposita con',
+    ma: 'Hasta 500%', ms: '+ 500 giros', go: 'Activar mi bono', tc: 'Solo nuevos usuarios. Con requisitos de apuesta. Aplican T&C.',
+    deps: ['1er depósito', '2º depósito', '3er depósito', '4º depósito'], giros: 'giros'
   };
   var PT = {
     lang: 'pt-BR', t1: 'Bônus de', t2: 'boas-vindas', spin: 'Girar', hint: 'Toque em «Girar» ou na roleta', dep: 'DEP.', fs: 'GIROS', bonus: 'BÔNUS',
     rt: 'Seu bônus de boas-vindas', ra: 'Até 500%', rd: 'dividido nos seus 4 primeiros depósitos', cta: 'Resgatar', going: 'Levando você ao cadastro…',
-    rg: '+18 · Jogue com responsabilidade', legal: 'Site afiliado independente. Proibido para menores de 18 anos.', pay: 'Deposite com'
+    rg: '+18 · Jogue com responsabilidade', legal: 'Site afiliado independente. Proibido para menores de 18 anos.', pay: 'Deposite com',
+    ma: 'Até 500%', ms: '+ 500 giros', go: 'Ativar meu bônus', tc: 'Só para novos usuários. Com requisitos de apostas. Aplicam-se T&C.',
+    deps: ['1º depósito', '2º depósito', '3º depósito', '4º depósito'], giros: 'giros'
   };
   // Ingles (Canada). Bridge "/" = link general dln1t hasta que Leo confirme otro. Bono a confirmar para Canada.
   var EN = {
     lang: 'en', t1: 'Welcome', t2: 'bonus', spin: 'Spin', hint: 'Tap «Spin» or the wheel', dep: 'DEP.', fs: 'SPINS', bonus: 'BONUS',
     rt: 'Your welcome bonus', ra: 'Up to 500%', rd: 'split across your first 4 deposits', cta: 'Claim it', going: 'Taking you to sign-up…',
-    rg: '19+ · Play responsibly', legal: 'Independent affiliate site. 19+ only. Not available in Ontario.', pay: 'Deposit with'
+    rg: '19+ · Play responsibly', legal: 'Independent affiliate site. 19+ only. Not available in Ontario.', pay: 'Deposit with',
+    ma: 'Up to 500%', ms: '+ 500 spins', go: 'Activate my bonus', tc: 'New users only. Wagering requirements apply. T&Cs apply.',
+    deps: ['1st deposit', '2nd deposit', '3rd deposit', '4th deposit'], giros: 'spins'
   };
   var ROUTES = {
     '': { bridge: '/', t: ES },
@@ -204,6 +257,12 @@
     document.getElementById(id).textContent = t[id === 'spin' ? 'spin' : id];
   });
   document.title = '1win · ' + t.t1 + ' ' + t.t2;
+  ['ma', 'ms', 'go', 'tc'].forEach(function (id) { document.getElementById(id).textContent = t[id]; });
+  document.getElementById('mt').textContent = t.rt;
+  // Ticket de los 4 depositos (bono confirmado por Leo el 2026-12-09).
+  document.getElementById('mticket').innerHTML = [['100%', 70], ['120%', 100], ['130%', 150], ['150%', 180]].map(function (d, i) {
+    return '<div><span class="n">' + t.deps[i] + '</span><span class="p">+' + d[0] + '</span><span class="g">+' + d[1] + ' ' + t.giros + '</span></div>';
+  }).join('');
 
   // ---- Medios de deposito segun el pais (IP via /api/geo) ----
   // Lista vista por Leo en la caja de 1win el 2026-12-11. Pais sin lista (BR, EC, otros) = no se muestra nada. EC se saco el 2026-12-11.
@@ -323,6 +382,10 @@
   var cta = document.getElementById('cta');
   cta.href = dest.toString();
   cta.addEventListener('click', function (e) { e.preventDefault(); go(); });
+  var goBtn = document.getElementById('go');
+  goBtn.href = dest.toString();
+  goBtn.addEventListener('click', function (e) { e.preventDefault(); go(); });
+  document.getElementById('mticket').addEventListener('click', go);
 
   // ---- Ruleta ----
   // Todas las casillas son partes reales del bono de bienvenida (4 depositos: 100%+70FS, 120%+100FS, 130%+150FS, 150%+180FS)
@@ -363,6 +426,8 @@
   var hint = document.getElementById('hint');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var spun = false;
+  var AUTO_MS = 6000;
+  document.body.style.setProperty('--auto', (AUTO_MS / 1000) + 's');
 
   // ---- Sonido (Web Audio, sin archivos): solo arranca despues del toque, porque el navegador bloquea el audio automatico. ----
   var ac = null, master = null;
@@ -446,11 +511,12 @@
     pointer.style.transform = 'rotate(0deg)';
     page.classList.remove('spinning');
     page.classList.add('done');
+    document.body.classList.add('won');
     chimeSound();
     hint.textContent = t.going;
     if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {}
-    // Muestra el bono 1,8 s y redirige solo al bridge.
-    setTimeout(go, 1800);
+    // Muestra el popup con los 4 depositos; el boton lleva al registro y, si no toca, redirige solo a los 6 s (barra dorada).
+    setTimeout(go, AUTO_MS);
   }
 
   function spin() {
