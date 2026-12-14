@@ -21,6 +21,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/bono",
+      "destination": "/bono.html"
+    },
+    {
       "source": "/privacidad",
       "destination": "/legal.html"
     },

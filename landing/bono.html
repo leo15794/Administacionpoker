@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1a3a">
+<link rel="preload" as="image" href="/logo-1win.webp">
+<title>1win · Bono de bienvenida hasta 500% + 500 giros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
+<!--
+  Landing "bono 4 depositos" (2026-12-14): misma pieza que el creativo bono-4-depositos (navy + verde + dorado),
+  para que anuncio y landing digan lo mismo. Bono confirmado por Leo el 2026-12-09:
+  hasta 500% en 4 depositos (100%+70 giros, 120%+100, 130%+150, 150%+180). Sin contadores ni ganadores falsos.
+  Pixel, CAPI (api/event.js) y bridge funcionan igual que en index.html.
+-->
+<style>
+  :root { --green: #2ee59d; --green2: #12b877; --green-ink: #06281b; --gold: #ffc83d; --muted: #a9b8d8; --navy: #0b1a3a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100svh; color: #fff; text-align: center; overflow-x: hidden;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(70% 45% at 0% 45%, rgba(24, 160, 120, .35), transparent 70%),
+      radial-gradient(60% 40% at 100% 85%, rgba(200, 150, 40, .25), transparent 70%),
+      linear-gradient(180deg, #0d2550 0%, #0b1a3a 55%, #081430 100%) fixed, var(--navy);
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  /* Monedas decorativas (solo CSS, no tapan nada). */
+  .coin { position: fixed; z-index: 0; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, #ffe89a, #f2b928 50%, #b9800f); box-shadow: 0 6px 14px rgba(0,0,0,.4), inset 0 0 0 3px rgba(150, 100, 0, .45);
+    display: grid; place-items: center; color: #8a5a00; font: 900 14px/1 Inter, sans-serif; }
+  .coin::after { content: "$"; }
+  .c1 { width: 40px; height: 40px; left: 4%; top: 12%; font-size: 20px; }
+  .c2 { width: 26px; height: 26px; right: 7%; top: 17%; }
+  .c3 { width: 22px; height: 22px; left: 3%; top: 64%; font-size: 12px; }
+  .c4 { width: 36px; height: 36px; right: 3%; top: 70%; font-size: 18px; }
+
+  main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 16px 14px 6px; width: 100%; max-width: 460px; margin: 0 auto; }
+  .brand { width: min(130px, 36vw); line-height: 0; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+  .brand img { width: 100%; height: auto; }
+  .kicker { margin: 2px 0 0; font-size: clamp(18px, 5.4vw, 24px); font-weight: 800; color: #dbe6ff; }
+  h1 { margin: -4px 0 0; font-weight: 900; line-height: 1; letter-spacing: -.02em; font-size: clamp(40px, 13.6vw, 60px); white-space: nowrap;
+    text-shadow: 0 0 28px rgba(46, 229, 157, .45), 0 4px 14px rgba(0,0,0,.45); }
+  .spins { margin: -2px 0 0; font-size: clamp(24px, 7.6vw, 34px); font-weight: 900; color: var(--gold); text-shadow: 0 3px 12px rgba(0,0,0,.4); }
+  .split { margin: -4px 0 2px; font-size: clamp(13px, 3.8vw, 16px); font-weight: 700; color: #c8d4f0; }
+
+  /* Ticket de los 4 depositos (igual que el creativo). */
+  .ticket { width: 100%; display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-radius: 18px; padding: 4px 6px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.45); color: var(--navy); }
+  .cell { padding: 9px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .cell:nth-child(odd) { border-right: 2px dashed #d5dbe8; }
+  .cell:nth-child(-n+2) { border-bottom: 2px dashed #d5dbe8; }
+  .cell .n { font-size: clamp(13px, 3.8vw, 15px); font-weight: 700; color: #5a6784; }
+  .cell .p { font-size: clamp(28px, 9vw, 38px); font-weight: 900; line-height: 1.05; color: #0f9a5f; letter-spacing: -.01em; }
+  .cell .g { font-size: clamp(12px, 3.6vw, 14px); font-weight: 800; color: #6b4a00; background: #ffeeb8; border-radius: 999px; padding: 3px 10px; }
+
+  .cta {
+    display: flex; align-items: center; justify-content: center; width: min(330px, 100%); min-height: 60px; margin-top: 4px; border: 0; cursor: pointer;
+    background: linear-gradient(180deg, #4ff0b0, var(--green) 45%, var(--green2)); color: var(--green-ink); font: 900 21px/1 Inter, system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: .02em; border-radius: 34px; text-decoration: none;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 10px 30px rgba(46, 229, 157, .45); -webkit-tap-highlight-color: transparent;
+  }
+  .cta:active { transform: scale(.97); }
+  .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .tc { margin: -2px 0 0; font-size: clamp(10.5px, 3vw, 12px); color: var(--muted); white-space: nowrap; }
+
+  /* Medios de deposito del pais del visitante (por IP), igual que en index.html. */
+  .pay { display: none; width: min(340px, 100%); margin: 2px 0 0; }
+  .pay.on { display: block; }
+  .pay .pl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+  .pay li { display: flex; align-items: center; height: 32px; padding: 0 7px; border-radius: 9px; background: #f1f2f3; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .pay img { display: block; height: 18px; width: auto; max-width: 96px; object-fit: contain; }
+  .pay ul.n4 img { max-width: min(84px, calc((100vw - 64px) / 4 - 19px)); }
+  .pay img.sq { height: 24px; border-radius: 5px; }
+
+  footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  footer strong { color: #fff; }
+
+  /* Pantallas bajas (navegador interno de Facebook/Instagram, celulares chicos): el boton tiene que verse sin scroll. */
+  @media (max-height: 700px) {
+    main { gap: 7px; padding-top: 10px; }
+    .brand { width: min(104px, 30vw); }
+    .kicker { font-size: 17px; }
+    h1 { font-size: clamp(40px, 13.5vw, 56px); }
+    .spins { font-size: 24px; }
+    .cell { padding: 6px 4px 7px; }
+    .cell .p { font-size: clamp(26px, 8vw, 32px); }
+    .cta { min-height: 54px; font-size: 19px; }
+    .pay li { height: 30px; } .pay img { height: 16px; } .pay img.sq { height: 22px; }
+    footer { padding-top: 4px; padding-bottom: 12px; }
+  }
+  @media (max-height: 600px) { .split { display: none; } }
+  /* En celulares angostos las monedas tapaban el titulo: se ocultan. */
+  @media (max-width: 480px), (max-height: 600px) { .coin { display: none; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .brand, .kicker, h1, .spins, .split { animation: drop .55s cubic-bezier(.2,.9,.3,1.2) both; }
+    .kicker { animation-delay: .05s; } h1 { animation-delay: .1s; } .spins { animation-delay: .18s; } .split { animation-delay: .22s; }
+    .ticket { animation: drop .55s cubic-bezier(.2,.9,.3,1.2) .25s both; }
+    .cell { animation: pop .45s cubic-bezier(.2,.9,.3,1.4) both; }
+    .cell:nth-child(1) { animation-delay: .4s; } .cell:nth-child(2) { animation-delay: .52s; }
+    .cell:nth-child(3) { animation-delay: .64s; } .cell:nth-child(4) { animation-delay: .76s; }
+    .cta { animation: drop .5s ease .85s both, beat 1.6s ease-in-out 1.6s infinite; }
+    .pay.on { animation: drop .5s ease both; }
+    .coin { animation: float 5s ease-in-out infinite; }
+    .c2, .c4 { animation-delay: -2.5s; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-12px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes pop { from { opacity: 0; transform: scale(.75); } to { opacity: 1; transform: none; } }
+    @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    @keyframes float { 50% { transform: translateY(-8px) rotate(8deg); } }
+  }
+</style>
+
+<!-- Meta Pixel (mismo dataset que index.html). El ID tambien esta en api/event.js (META_PIXEL_ID). -->
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+</script>
+</head>
+<body>
+<i class="coin c1" aria-hidden="true"></i><i class="coin c2" aria-hidden="true"></i>
+<i class="coin c3" aria-hidden="true"></i><i class="coin c4" aria-hidden="true"></i>
+<main>
+  <div class="brand"><img src="/logo-1win.webp" width="900" height="379" alt="1win" fetchpriority="high"></div>
+  <p class="kicker">Bono de bienvenida</p>
+  <h1>HASTA 500%</h1>
+  <p class="spins">+ 500 GIROS</p>
+  <p class="split">repartido en tus primeros 4 depósitos</p>
+
+  <div class="ticket" role="list">
+    <div class="cell" role="listitem"><span class="n">1er depósito</span><span class="p">+100%</span><span class="g">+70 giros</span></div>
+    <div class="cell" role="listitem"><span class="n">2º depósito</span><span class="p">+120%</span><span class="g">+100 giros</span></div>
+    <div class="cell" role="listitem"><span class="n">3er depósito</span><span class="p">+130%</span><span class="g">+150 giros</span></div>
+    <div class="cell" role="listitem"><span class="n">4º depósito</span><span class="p">+150%</span><span class="g">+180 giros</span></div>
+  </div>
+
+  <a class="cta" id="cta" href="#" rel="nofollow">Activar mi bono</a>
+  <p class="tc">Solo nuevos usuarios. Con requisitos de apuesta. Aplican T&amp;C.</p>
+  <div class="pay" id="pay"><div class="pl">Deposita con los métodos de tu país</div><ul id="payList"></ul></div>
+</main>
+<footer>
+  <div><strong>+18 · Juega con responsabilidad</strong></div>
+  <div>Sitio de afiliado independiente. Solo para mayores de 18 años.</div>
+</footer>
+
+<script>
+(function () {
+  var PIXEL_ID = '1677437227204912';
+  // Bridge de Cloudflare: ruta "/" = link general (dln1t). Conserva fbclid/utm y suma fbp/fbc al clic.
+  var BRIDGE = 'https://1win-bridge.digiplayers.workers.dev';
+  var BRIDGE_PATH = '/';
+
+  // ---- Medios de deposito segun el pais (IP via /api/geo). Misma lista que index.html. ----
+  var NAMES = { yape: 'Yape', plin: 'Plin', bbva: 'BBVA', kashio: 'Kashio', spei: 'SPEI', oxxo: 'OXXO Pay', tarjeta: 'Visa / Mastercard',
+    codi: 'CoDi', webpay: 'Webpay', mach: 'MACH', pago46: 'Pago46', tigo: 'Tigo Money', pagofacil: 'Pago Fácil', itau: 'Itaú',
+    atlas: 'Banco Atlas', pagomovil: 'Pago Móvil', debito: 'Débito inmediato', interac: 'Interac', airtm: 'Airtm', peigo: 'peiGo',
+    akisi: 'Akisi Cash', super24: 'Super24', astropay: 'AstroPay', ficohsa: 'Ficohsa', sinpe: 'SINPE Móvil', bancopopular: 'Banco Popular',
+    ekono: 'Ekono', qik: 'QIK Banco Digital', prex: 'Prex', redpagos: 'Redpagos', mercadopago: 'Mercado Pago', tigohn: 'Tigo Money' };
+  var SQUARE = { yape: 1, plin: 1, interac: 1, pagofacil: 1, itau: 1, qik: 1, redpagos: 1, tigohn: 1, sinpe: 1 };
+  var PAY = {
+    PE: ['yape', 'plin', 'bbva', 'kashio'], MX: ['spei', 'oxxo', 'tarjeta', 'codi'], CL: ['webpay', 'mach', 'tarjeta', 'pago46'],
+    BO: ['yape', 'tigo', 'tarjeta', 'pagofacil'], PY: ['tarjeta', 'itau', 'atlas'], VE: ['pagomovil', 'debito'],
+    GT: ['tarjeta', 'akisi', 'super24', 'astropay'], HN: ['tigohn', 'tarjeta', 'ficohsa', 'airtm'],
+    CR: ['sinpe', 'tarjeta', 'bancopopular', 'ekono'], DO: ['qik', 'tarjeta'], UY: ['mercadopago', 'redpagos', 'prex', 'tarjeta']
+  };
+  function showPay(cc) {
+    var list = PAY[cc];
+    if (!list) return;
+    var ul = document.getElementById('payList');
+    if (list.length > 3) ul.className = 'n4';
+    list.forEach(function (m) {
+      var li = document.createElement('li'), img = new Image();
+      img.src = '/pagos/' + m + '.webp'; img.alt = NAMES[m]; img.decoding = 'async';
+      if (SQUARE[m]) img.className = 'sq';
+      li.appendChild(img); ul.appendChild(li);
+    });
+    document.getElementById('pay').classList.add('on');
+  }
+  (function () {
+    var forced = (new URLSearchParams(location.search).get('country') || '').toUpperCase();
+    if (/^[A-Z]{2}$/.test(forced)) return showPay(forced);
+    try {
+      fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.country) showPay(d.country); }).catch(function () {});
+    } catch (e) {}
+  })();
+
+  // ---- Pixel + CAPI + bridge (igual que index.html) ----
+  var params = new URLSearchParams(location.search);
+  var fbclid = params.get('fbclid') || '';
+  var landedAt = Date.now();
+  function uid(prefix) {
+    var r = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Math.random().toString(36).slice(2) + landedAt);
+    return prefix + '.' + r;
+  }
+  function cookie(name) {
+    var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function fbc() { return cookie('_fbc') || (fbclid ? 'fb.1.' + landedAt + '.' + fbclid : ''); }
+  function sendServer(eventName, eventId) {
+    var body = JSON.stringify({ event_name: eventName, event_id: eventId, event_source_url: location.href, fbp: cookie('_fbp'), fbc: fbc() });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }))) return; } catch (e) {}
+    try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+  }
+
+  var pageViewId = uid('pv');
+  fbq('init', PIXEL_ID);
+  fbq('track', 'PageView', {}, { eventID: pageViewId });
+  var pageViewSent = false;
+  function sendPageView() { if (!pageViewSent) { pageViewSent = true; sendServer('PageView', pageViewId); } }
+  setTimeout(sendPageView, 1200);
+
+  var dest = new URL(BRIDGE_PATH, BRIDGE);
+  params.forEach(function (v, k) { if (k !== 'country') dest.searchParams.set(k, v); });
+  function finalDest() {
+    var u = new URL(dest.toString());
+    var fbp = cookie('_fbp'), c = fbc();
+    if (fbp) u.searchParams.set('fbp', fbp);
+    if (c) u.searchParams.set('fbc', c);
+    return u.toString();
+  }
+
+  // Un solo Lead por visita (content_name separa esta landing de la ruleta en el pixel).
+  var leaving = false;
+  function go(e) {
+    if (e) e.preventDefault();
+    if (leaving) return;
+    leaving = true;
+    sendPageView();
+    var leadId = uid('lead');
+    fbq('track', 'Lead', { content_name: 'bono4' }, { eventID: leadId });
+    sendServer('Lead', leadId);
+    setTimeout(function () { location.href = finalDest(); }, 150);
+  }
+  var cta = document.getElementById('cta');
+  cta.href = dest.toString();
+  cta.addEventListener('click', go);
+  // Tocar el ticket tambien lleva al registro (mucha gente toca la oferta, no el boton).
+  document.querySelector('.ticket').addEventListener('click', go);
+  document.querySelector('.ticket').style.cursor = 'pointer';
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1677437227204912&ev=PageView&noscript=1"></noscript>
+<script src="/legal.js"></script>
+</body>
+</html>
