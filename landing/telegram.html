@@ -4,51 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1a0b4a">
-<link rel="preload" as="image" href="/logo-1win.webp">
-<title>1win · Canal de Telegram</title>
+<meta name="theme-color" content="#0b1530">
+<title>Cuota Justa · Análisis de fútbol en Telegram</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-  :root { --tg: #2aabee; --tg-light: #5cc4f5; --muted: #c3b8ef; }
+  :root { --tg: #2aabee; --tg-light: #5cc4f5; --green: #2ed47a; --gold: #f5b83d; --muted: #a9b6d6; --card: rgba(255,255,255,.05); --line: rgba(255,255,255,.12); }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
     min-height: 100svh; color: #fff; text-align: center; overflow-x: hidden;
     font-family: Inter, system-ui, -apple-system, sans-serif;
-    background: radial-gradient(120% 60% at 50% 40%, #5b2bd1 0%, #2a1170 45%, #12063a 100%) fixed, #12063a;
-    display: flex; flex-direction: column;
+    background: radial-gradient(120% 55% at 50% 0%, #1c2f66 0%, #0f1c42 45%, #080f26 100%) fixed, #080f26;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  .rays { position: fixed; left: 50%; top: 42%; width: 180vmax; height: 180vmax; transform: translate(-50%, -50%);
-    pointer-events: none; z-index: 0; opacity: .3;
-    background: repeating-conic-gradient(from 0deg, rgba(120, 200, 255, .5) 0deg 6deg, transparent 6deg 18deg);
-    -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 70%); mask: radial-gradient(closest-side, #000 15%, transparent 70%); }
-  main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 18px; padding: 24px 20px 8px; width: 100%; max-width: 440px; margin: 0 auto; }
-  .brand { width: min(150px, 40vw); line-height: 0; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
-  .brand img { width: 100%; height: auto; }
-  .icon { width: clamp(96px, 28vw, 120px); height: auto; filter: drop-shadow(0 0 30px rgba(42,171,238,.6)); }
-  h1 { margin: 0; font-size: clamp(26px, 8vw, 34px); line-height: 1.05; font-weight: 900; text-transform: uppercase; }
-  h1 span { display: block; color: var(--tg-light); }
-  .promo { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 16px; max-width: 100%;
-    background: linear-gradient(160deg, rgba(255,200,61,.22), rgba(255,200,61,.06)); border: 2px solid #ffc83d;
-    box-shadow: 0 0 26px rgba(255,200,61,.35); font-weight: 800; font-size: 16px; line-height: 1.25; color: #fff1b8; }
-  .promo b { font-size: 22px; line-height: 1; }
-  p.sub { margin: -4px 0 0; font-size: 16px; line-height: 1.45; color: #e4ddff; }
+  main { position: relative; z-index: 1; width: 100%; max-width: 440px; margin: 0 auto; padding: 22px 18px 8px;
+    display: flex; flex-direction: column; align-items: center; }
+  .hero { min-height: calc(100svh - 40px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; }
+  .avatar { width: clamp(88px, 26vw, 112px); height: auto; filter: drop-shadow(0 8px 26px rgba(46,212,122,.35)); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800;
+    color: var(--tg-light); background: rgba(42,171,238,.12); border: 1px solid rgba(92,196,245,.4); }
+  .tag svg { width: 16px; height: 16px; }
+  h1 { margin: 0; font-size: clamp(28px, 8.6vw, 38px); line-height: 1.05; font-weight: 900; letter-spacing: -.01em; }
+  h1 span { display: block; color: var(--green); }
+  p.sub { margin: 0; font-size: 16px; line-height: 1.45; color: #dbe3f7; max-width: 340px; }
   .cta {
-    display: flex; align-items: center; justify-content: center; gap: 10px; width: min(320px, 100%); min-height: 62px;
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: min(320px, 100%); min-height: 60px; margin-top: 4px;
     background: radial-gradient(77% 53%, var(--tg-light), var(--tg)); color: #fff; font: 900 20px/1 Inter, system-ui, sans-serif;
     text-transform: uppercase; letter-spacing: .04em; border-radius: 34px; text-decoration: none;
-    box-shadow: 0 0 0 3px #d6f0ff, 0 10px 30px rgba(42, 171, 238, .55); -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 0 0 3px #d6f0ff, 0 10px 30px rgba(42, 171, 238, .5); -webkit-tap-highlight-color: transparent;
   }
   .cta svg { width: 26px; height: 26px; flex: none; }
   .cta:active { transform: scale(.97); }
   .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .hint { font-size: 13px; color: var(--muted); margin: -6px 0 0; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0; }
+  .scroll { margin-top: 6px; font-size: 13px; color: var(--muted); text-decoration: none; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .scroll svg { width: 18px; height: 18px; }
   .help { display: none; width: min(340px, 100%); padding: 16px 16px 14px; border-radius: 18px; text-align: left;
-    background: rgba(18, 6, 58, .78); border: 1px solid rgba(92, 196, 245, .5); font-size: 14px; line-height: 1.45; color: #e4ddff; }
+    background: rgba(8, 15, 38, .9); border: 1px solid rgba(92, 196, 245, .5); font-size: 14px; line-height: 1.45; color: #dbe3f7; }
   .help.on { display: block; }
   .help b { color: #fff; }
   .help ol { margin: 8px 0 12px; padding-left: 20px; }
@@ -58,22 +52,42 @@
     border-radius: 22px; border: 2px solid var(--tg-light); background: transparent; color: #fff; font: 800 14px/1 Inter, system-ui, sans-serif;
     text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .help .btn.fill { background: var(--tg); border-color: var(--tg); }
-  footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  section { width: 100%; margin-top: 30px; }
+  h2 { margin: 0 0 14px; font-size: 22px; line-height: 1.15; font-weight: 900; }
+  h2 small { display: block; margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .feats { display: grid; gap: 10px; }
+  .feat { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+  .feat .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: rgba(46,212,122,.14); }
+  .feat b { display: block; font-size: 16px; margin-bottom: 2px; }
+  .feat p { margin: 0; font-size: 14px; line-height: 1.4; color: #c9d3ec; }
+  .tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: t; }
+  .tips li { counter-increment: t; position: relative; text-align: left; padding: 14px 14px 14px 58px; border-radius: 16px;
+    background: linear-gradient(160deg, rgba(245,184,61,.10), rgba(255,255,255,.03)); border: 1px solid rgba(245,184,61,.28); }
+  .tips li::before { content: counter(t); position: absolute; left: 14px; top: 14px; width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 900; font-size: 16px; color: #0b1530; background: var(--gold); }
+  .tips b { display: block; font-size: 16px; margin-bottom: 3px; }
+  .tips p { margin: 0; font-size: 14px; line-height: 1.4; color: #d5dcef; }
+  .proof { margin-top: 14px; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; color: #dbe3f7;
+    background: rgba(46,212,122,.08); border: 1px dashed rgba(46,212,122,.5); }
+  .final { margin-top: 30px; padding: 22px 16px; border-radius: 22px; background: rgba(42,171,238,.08); border: 1px solid rgba(92,196,245,.3);
+    display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .final h2 { margin: 0; }
+  footer { position: relative; z-index: 1; padding: 14px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
   footer strong { color: #fff; }
   @media (max-height: 640px) {
-    main { gap: 12px; }
-    .brand { width: min(120px, 32vw); }
-    .icon { width: 84px; }
+    .hero { gap: 10px; }
+    .avatar { width: 76px; }
+    p.sub { font-size: 15px; }
     .cta { min-height: 54px; font-size: 18px; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .rays { animation: rot 40s linear infinite; }
-    .brand, .icon, h1, p.sub { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) both; }
-    .icon { animation-delay: .08s; } h1 { animation-delay: .14s; } p.sub { animation-delay: .2s; }
-    .cta { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) .26s both, beat 1.6s ease-in-out 1s infinite; }
-    @keyframes rot { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    .hero > * { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) both; }
+    .hero > :nth-child(2) { animation-delay: .06s; } .hero > :nth-child(3) { animation-delay: .12s; } .hero > :nth-child(4) { animation-delay: .18s; }
+    .hero .cta { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) .24s both, beat 1.6s ease-in-out 1.2s infinite; }
+    .scroll svg { animation: bob 1.4s ease-in-out infinite; }
     @keyframes drop { from { opacity: 0; transform: translateY(-14px) scale(.96); } to { opacity: 1; transform: none; } }
     @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes bob { 50% { transform: translateY(4px); } }
   }
 </style>
 <!-- Meta Pixel (mismo dataset que la landing). -->
@@ -86,29 +100,60 @@
 </script>
 </head>
 <body>
-<div class="rays" aria-hidden="true"></div>
 <main>
-  <div class="brand"><img src="/logo-1win.webp" width="900" height="379" alt="1win" fetchpriority="high"></div>
-  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="M5.4 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.4-3-.9c-.6-.2-.7-.6.1-.9z"/></svg>
-  <h1>Únete a nuestro <span>canal de Telegram</span></h1>
-  <div class="promo"><b aria-hidden="true">🎁</b><span>Recibe promociones exclusivas al unirte</span></div>
-  <p class="sub">Bonos y novedades de 1win en un solo lugar.</p>
-  <a class="cta" id="cta" href="https://t.me/onewinbono" rel="nofollow">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M2.6 11.2l17.4-6.7c.8-.3 1.5.2 1.2 1.4l-3 14c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.8 14.1l-4.5-1.4c-1-.3-1-1 .3-1.5z"/></svg>
-    Unirme gratis
-  </a>
-  <p class="hint">Se abre en la app de Telegram</p>
-  <div class="help" id="help" role="status" aria-live="polite">
-    <b>¿No se abrió Telegram?</b>
-    <ol id="steps">
-      <li>Toca <b>Abrir Telegram</b> otra vez.</li>
-      <li>Si no tienes la app, descárgala gratis y vuelve a esta página.</li>
-    </ol>
-    <div class="row">
-      <a class="btn fill" id="retry" href="#">Abrir Telegram</a>
-      <a class="btn" id="store" href="https://telegram.org/dl" rel="nofollow">Descargar Telegram</a>
-      <button class="btn" id="copy" type="button">Copiar link</button>
+  <div class="hero">
+    <svg class="avatar" viewBox="0 0 120 120" role="img" aria-label="Cuota Justa">
+      <defs><radialGradient id="g" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1b2c66"/><stop offset="1" stop-color="#0d1736"/></radialGradient></defs>
+      <circle cx="60" cy="60" r="58" fill="url(#g)"/><circle cx="60" cy="60" r="49" fill="none" stroke="#2ed47a" stroke-width="3"/>
+      <text x="60" y="66" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="900" font-size="38" fill="#eef2fb">CJ</text>
+      <polyline points="27,84 42,77 52,81 66,71 79,66" fill="none" stroke="#2ed47a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#f5b83d"><circle cx="27" cy="84" r="3.6"/><circle cx="42" cy="77" r="3.6"/><circle cx="52" cy="81" r="3.6"/><circle cx="66" cy="71" r="3.6"/><circle cx="79" cy="66" r="3.6"/></g>
+    </svg>
+    <span class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="M5.4 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.4-3-.9c-.6-.2-.7-.6.1-.9z"/></svg>Canal gratis de Telegram</span>
+    <h1>Análisis de fútbol <span>sin humo</span></h1>
+    <p class="sub">Todos los días: qué partido vale la pena, por qué, y cómo cuidar tu dinero. Publicamos aciertos <b>y</b> fallos.</p>
+    <a class="cta js-cta" id="cta" href="https://t.me/onewinbono" rel="nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M2.6 11.2l17.4-6.7c.8-.3 1.5.2 1.2 1.4l-3 14c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.8 14.1l-4.5-1.4c-1-.3-1-1 .3-1.5z"/></svg>Unirme gratis</a>
+    <p class="hint">Se abre en la app de Telegram · @onewinbono</p>
+    <div class="help" id="help" role="status" aria-live="polite">
+      <b>¿No se abrió Telegram?</b>
+      <ol id="steps">
+        <li>Toca <b>Abrir Telegram</b> otra vez.</li>
+        <li>Si no tienes la app, descárgala gratis y vuelve a esta página.</li>
+      </ol>
+      <div class="row">
+        <a class="btn fill" id="retry" href="#">Abrir Telegram</a>
+        <a class="btn" id="store" href="https://telegram.org/dl" rel="nofollow">Descargar Telegram</a>
+        <button class="btn" id="copy" type="button">Copiar link</button>
+      </div>
     </div>
+    <a class="scroll" href="#consejos">Mira los consejos<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></a>
+  </div>
+
+  <section>
+    <h2>Qué vas a encontrar</h2>
+    <div class="feats">
+      <div class="feat"><div class="ic" aria-hidden="true">📊</div><div><b>Previas con datos</b><p>Forma reciente, bajas, localía y cuotas. Te explicamos el porqué, no solo el pronóstico.</p></div></div>
+      <div class="feat"><div class="ic" aria-hidden="true">✅</div><div><b>Historial a la vista</b><p>Publicamos las que salen y las que no. Sin capturas trucadas ni "fijas".</p></div></div>
+      <div class="feat"><div class="ic" aria-hidden="true">📝</div><div><b>Bonos explicados</b><p>Antes de que actives nada, te contamos las condiciones en palabras simples.</p></div></div>
+    </div>
+  </section>
+
+  <section id="consejos">
+    <h2>5 consejos que te damos gratis<small>Los mismos que seguimos en el canal</small></h2>
+    <ol class="tips">
+      <li><b>Ponte un tope antes de empezar</b><p>Usa solo dinero que puedas perder sin que te afecte. Si llegas al tope, cierras el día.</p></li>
+      <li><b>Montos chicos y fijos</b><p>Entre el 1% y el 3% de tu saldo por jugada. Así una mala racha no te deja afuera.</p></li>
+      <li><b>Busca valor, no favoritos</b><p>Una cuota baja no es dinero seguro. Lo que importa es si la cuota paga más de lo que vale el riesgo.</p></li>
+      <li><b>No persigas pérdidas</b><p>Duplicar para recuperar es la forma más rápida de vaciar el saldo. Un mal día se cierra, no se arregla.</p></li>
+      <li><b>Lee las condiciones del bono</b><p>Si dice x30, tienes que jugar 30 veces el monto del bono antes de poder retirarlo. Saberlo antes evita sorpresas.</p></li>
+    </ol>
+    <div class="proof">Nadie gana siempre. Si alguien te promete ganancias seguras, desconfía. Nosotros te damos análisis, la decisión es tuya.</div>
+  </section>
+
+  <div class="final">
+    <h2>Súmate al canal</h2>
+    <p class="sub">Gratis. Te sales cuando quieras.</p>
+    <a class="cta js-cta" href="https://t.me/onewinbono" rel="nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M2.6 11.2l17.4-6.7c.8-.3 1.5.2 1.2 1.4l-3 14c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.8 14.1l-4.5-1.4c-1-.3-1-1 .3-1.5z"/></svg>Unirme gratis</a>
   </div>
 </main>
 <footer>
@@ -150,16 +195,17 @@
   setTimeout(sendPV, 1200);
   // Clic al canal = Contact (evento propio de esta pagina, no Lead). Una vez por visita.
   var leaving = false;
-  document.getElementById('cta').addEventListener('click', function (e) {
+  function onCta(e) {
     e.preventDefault();
-    if (leaving) return;
+    if (leaving) { openTelegram(); return; }
     leaving = true;
     sendPV();
     var id = uid('contact');
     fbq('track', 'Contact', { content_name: 'telegram' }, { eventID: id });
     sendServer('Contact', id);
     setTimeout(openTelegram, 150);
-  });
+  }
+  document.querySelectorAll('.js-cta').forEach(function (a) { a.addEventListener('click', onCta); });
 
   var help = document.getElementById('help');
   var store = document.getElementById('store');
