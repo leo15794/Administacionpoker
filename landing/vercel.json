@@ -26,7 +26,11 @@
     },
     {
       "source": "/1x",
-      "destination": "/1xbet.html"
+      "destination": "/bienvenida.html"
+    },
+    {
+      "source": "/bienvenida",
+      "destination": "/bienvenida.html"
     },
     {
       "source": "/privacidad",

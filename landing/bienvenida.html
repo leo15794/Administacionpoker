@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b2550">
-<title>1xBet · Bono de bienvenida hasta 200% + 150 giros</title>
+<title>Bono de bienvenida hasta 200% + 150 giros</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800;900&display=swap" rel="stylesheet">
@@ -174,7 +174,7 @@
     @keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
   }
 
-  /* ===== 1xBet (2026-12-16, ruta /1x): misma ruleta que 1win pero con colores 1xBet (azul + blanco + verde lima) y su bono:
+  /* ===== Ruleta generica (2026-12-16): azul + blanco + verde lima, bono:
      4 depositos 100%+30 giros, 50%+35, 25%+40, 25%+45 = hasta 200% + 150 giros. Generica: sin moneda, pais, minimo, slots ni modelo. ===== */
   :root { --gold1: #ffffff; --gold2: #9be31d; --gold3: #5f9e0a; --cta: #6fb30c; --cta-light: #b6f24a; --muted: #a9bde0; --lime: #9be31d; }
   body { background: radial-gradient(120% 60% at 50% 40%, #1f63c9 0%, #0f3a80 45%, #071a3d 100%) fixed, #071a3d; }
@@ -221,14 +221,13 @@
 <body>
 <div class="rays" aria-hidden="true"></div>
 <main id="page">
-  <div class="brand">1XBET</div>
   <h1><span class="l1" id="t1">Bono de</span><span class="l2" id="t2">bienvenida</span></h1>
 
   <div class="wheel-wrap" id="wheel" role="button" aria-label="Girar">
     <div class="rim" aria-hidden="true"></div>
     <div class="bulbs" id="bulbs" aria-hidden="true"></div>
     <div class="disc" id="disc" aria-hidden="true"></div>
-    <div class="hub" aria-hidden="true">1X</div>
+    <div class="hub" aria-hidden="true">★</div>
     <div class="pointer" aria-hidden="true"><svg id="pointer" viewBox="0 0 34 44">
       <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9ffc2"/><stop offset=".5" stop-color="#9be31d"/><stop offset="1" stop-color="#5f9e0a"/></linearGradient></defs>
       <path d="M17 43 L2 12 A15 15 0 1 1 32 12 Z" fill="url(#pg)" stroke="#244a06" stroke-width="2.5"/>
@@ -262,11 +261,11 @@
 <script>
 (function () {
   var PIXEL_ID = '1677437227204912';
-  // Bridge de Cloudflare: arma sub1..sub4 con fbclid y utm_content y redirige a 1xBet (ruta /1x).
+  // Bridge de Cloudflare: arma sub1..sub4 con fbclid y utm_content y redirige al operador.
   var BRIDGE = 'https://1win-bridge.digiplayers.workers.dev';
 
   // Textos por idioma (mismo contenido para todos, sin cloaking). "/" es la version general en español neutro (tuteo), no solo Peru.
-  // Bono 1xBet (capturas de Leo, 2026-12-16): hasta 200% + 150 giros en 4 depositos.
+  // Bono (capturas de Leo, 2026-12-16): hasta 200% + 150 giros en 4 depositos.
   var ES = {
     lang: 'es', t1: 'Bono de', t2: 'bienvenida', spin: 'Girar', hint: 'Toca «Girar» o la ruleta', dep: 'DEP.', fs: 'GIROS', bonus: 'BONO',
     rt: 'Tu bono de bienvenida', ra: 'Hasta 200%', rd: '+ 150 giros en tus primeros 4 depósitos', cta: 'Reclámalo', going: 'Te llevamos al registro…',
@@ -274,7 +273,7 @@
     ma: 'Hasta 200%', ms: '+ 150 giros', go: 'Quiero mi bono', tc: 'Solo nuevos usuarios. Depósito mínimo y condiciones según tu país. Aplican T&C.',
     depw: 'Depósito', giros: 'giros'
   };
-  // 1xBet: una sola ruta (/1x) en espanol neutro; el bridge /1x guarda el clic y pone la SubID para el postback de 1xBet.
+  // Una sola ruta en espanol neutro; el bridge guarda el clic y pone la SubID para el postback.
   var ROUTES = { '': { bridge: '/1x', t: ES } };
 
   var path = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
@@ -301,7 +300,7 @@
     akisi: 'Akisi Cash', super24: 'Super24', astropay: 'AstroPay', ficohsa: 'Ficohsa', sinpe: 'SINPE Móvil', bancopopular: 'Banco Popular',
     ekono: 'Ekono', qik: 'QIK Banco Digital', prex: 'Prex', redpagos: 'Redpagos', mercadopago: 'Mercado Pago', tigohn: 'Tigo Money' };
   var SQUARE = { yape: 1, plin: 1, interac: 1, pagofacil: 1, itau: 1, qik: 1, redpagos: 1, tigohn: 1, sinpe: 1 };
-  var PAY = {}; // 1xBet: sin logos de pago (los medios de 1xBet son otros).
+  var PAY = {}; // sin logos de pago en esta landing.
   var PAY_1WIN = {
     PE: ['yape', 'plin', 'bbva', 'kashio'],
     MX: ['spei', 'oxxo', 'tarjeta', 'codi'],
@@ -387,7 +386,7 @@
     leadSent = true;
     sendPageView();
     var leadId = uid('lead');
-    fbq('track', 'Lead', { content_name: '1xbet' }, { eventID: leadId });
+    fbq('track', 'Lead', { content_name: 'bienvenida' }, { eventID: leadId });
     sendServer('Lead', leadId);
   }
   var leaving = false;
@@ -417,7 +416,7 @@
   document.getElementById('mticket').addEventListener('click', go);
 
   // ---- Ruleta ----
-  // Casillas = partes reales del bono de 1xBet (100%+30, 50%+35, 25%+40, 25%+45 giros); la verde es el total "200%".
+  // Casillas = partes reales del bono (100%+30, 50%+35, 25%+40, 25%+45 giros); la verde es el total "200%".
   // No hay premios falsos: todos reciben el mismo bono y siempre frena en 200%.
   var ORD = t.lang === 'en' ? ['1st', '2nd', '3rd', '4th'] : ['1º', '2º', '3º', '4º'];
   var SEGS = [
@@ -574,6 +573,6 @@
 })();
 </script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1677437227204912&ev=PageView&noscript=1"></noscript>
-<script src="/legal.js" data-brand="1xBet"></script>
+<script src="/legal.js" data-brand=""></script>
 </body>
 </html>
