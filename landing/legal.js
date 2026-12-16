@@ -2,6 +2,8 @@
 // No toca la ruleta, el pixel, la CAPI ni el bridge: solo reemplaza el contenido del <footer> y agrega un aviso abajo.
 // El idioma sale de la ruta (/br y /br-bonus = pt, /en = en, el resto = es).
 (function () {
+  // Marca del operador en el pie (por defecto 1win; /1x pasa data-brand="1xBet").
+  var BRAND = (document.currentScript && document.currentScript.getAttribute('data-brand')) || '1win';
   var p = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
   var lang = (p === 'br' || p === 'br-bonus') ? 'pt' : (p === 'en' ? 'en' : 'es');
   var q = lang === 'es' ? '' : '?l=' + lang;
@@ -10,7 +12,7 @@
     es: {
       links: ['Privacidad', 'Términos', 'Cookies', 'Juego responsable'],
       age: 'Servicio solo para mayores de 18 años. Juega con responsabilidad.',
-      guar: 'Ningún resultado está garantizado. Los bonos y promociones están sujetos a los <a href="/terminos">términos y condiciones</a> de 1win.',
+      guar: 'Ningún resultado está garantizado. Los bonos y promociones están sujetos a los <a href="/terminos">términos y condiciones</a> de ' + BRAND + '.',
       meta: 'Este sitio no forma parte de Facebook, Instagram ni Meta Platforms, Inc. y no está respaldado por ellos. Facebook e Instagram son marcas de Meta Platforms, Inc.',
       aff: 'Sitio de afiliado independiente.',
       ck: 'Usamos cookies propias y de Meta para que el sitio funcione y para medir nuestra publicidad.',
@@ -19,7 +21,7 @@
     pt: {
       links: ['Privacidade', 'Termos', 'Cookies', 'Jogo responsável'],
       age: 'Serviço apenas para maiores de 18 anos. Jogue com responsabilidade.',
-      guar: 'Nenhum resultado é garantido. Bônus e promoções estão sujeitos aos <a href="/terminos?l=pt">termos e condições</a> da 1win.',
+      guar: 'Nenhum resultado é garantido. Bônus e promoções estão sujeitos aos <a href="/terminos?l=pt">termos e condições</a> da ' + BRAND + '.',
       meta: 'Este site não faz parte do Facebook, Instagram ou Meta Platforms, Inc. e não é endossado por eles. Facebook e Instagram são marcas da Meta Platforms, Inc.',
       aff: 'Site afiliado independente.',
       ck: 'Usamos cookies próprios e da Meta para o funcionamento do site e para medir nossa publicidade.',
@@ -28,7 +30,7 @@
     en: {
       links: ['Privacy', 'Terms', 'Cookies', 'Responsible gambling'],
       age: '19+ only. Not available in Ontario. Play responsibly.',
-      guar: 'No result is guaranteed. Bonuses and promotions are subject to 1win’s <a href="/terminos?l=en">terms and conditions</a>.',
+      guar: 'No result is guaranteed. Bonuses and promotions are subject to ' + BRAND + '’s <a href="/terminos?l=en">terms and conditions</a>.',
       meta: 'This site is not part of Facebook, Instagram or Meta Platforms, Inc. and is not endorsed by them. Facebook and Instagram are trademarks of Meta Platforms, Inc.',
       aff: 'Independent affiliate site.',
       ck: 'We use our own and Meta cookies to run this site and measure our advertising.',

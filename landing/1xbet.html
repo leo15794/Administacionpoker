@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1b3d">
+<title>1xBet · Bono de bienvenida hasta 200% + 150 giros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
+<!--
+  Landing generica del bono de bienvenida de 1xBet (2026-12-16), ruta /1x.
+  Oferta tomada de las capturas de Leo: 4 depositos = 100%+30 giros, 50%+35, 25%+40, 25%+45 (total hasta 200% + 150 giros).
+  Generica a proposito: sin moneda, sin pais, sin minimo en pesos, sin nombres de slots ni modelo.
+  Sin contadores ni ganadores falsos. CTA -> bridge /1x (guarda el clic en D1 y pone la SubID para el postback de 1xBet).
+-->
+<style>
+  :root { --lime: #9be31d; --lime2: #6fb30c; --ink: #10260a; --gold: #ffc83d; --muted: #a9bde0; --navy: #0a1b3d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100svh; color: #fff; text-align: center; overflow-x: hidden;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(80% 45% at 50% 0%, rgba(40, 110, 220, .55), transparent 70%),
+      radial-gradient(60% 40% at 100% 90%, rgba(120, 40, 200, .35), transparent 70%),
+      linear-gradient(180deg, #12347a 0%, #0c2152 50%, #0a1b3d 100%) fixed, var(--navy);
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 16px 14px 6px; width: 100%; max-width: 460px; margin: 0 auto; }
+
+  /* Marca en texto (sin logo oficial ni imagenes de terceros). */
+  .brand { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 10px; background: #1d5fc2;
+    font: 900 clamp(20px, 6vw, 26px)/1 Inter, sans-serif; letter-spacing: .02em; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+  .kicker { margin: 2px 0 0; font-size: clamp(17px, 5vw, 22px); font-weight: 800; color: #dbe6ff; text-transform: uppercase; letter-spacing: .03em; }
+  h1 { margin: -4px 0 0; font-weight: 900; line-height: 1; letter-spacing: -.02em; font-size: clamp(42px, 14vw, 62px); white-space: nowrap;
+    color: var(--lime); text-shadow: 0 0 26px rgba(155, 227, 29, .45), 0 4px 14px rgba(0,0,0,.45); }
+  .spins { margin: -2px 0 0; font-size: clamp(22px, 7vw, 32px); font-weight: 900; color: var(--gold); text-shadow: 0 3px 12px rgba(0,0,0,.4); }
+  .split { margin: -4px 0 2px; font-size: clamp(13px, 3.8vw, 16px); font-weight: 700; color: #c8d4f0; }
+
+  /* 4 depositos en tarjetas, como en la pagina de 1xBet pero sin juegos ni monedas de pais. */
+  .grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; cursor: pointer; }
+  .card { padding: 10px 6px 11px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: linear-gradient(180deg, rgba(37, 86, 180, .9), rgba(58, 18, 150, .9)); border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+  .card .n { font-size: clamp(12px, 3.6vw, 14px); font-weight: 800; color: #e7edff; text-transform: uppercase; letter-spacing: .02em; }
+  .card .p { font-size: clamp(30px, 9.6vw, 40px); font-weight: 900; line-height: 1.05; color: var(--lime); letter-spacing: -.01em; }
+  .card .g { font-size: clamp(12px, 3.6vw, 14px); font-weight: 800; color: #3b2a00; background: var(--gold); border-radius: 999px; padding: 3px 10px; }
+
+  .cta {
+    display: flex; align-items: center; justify-content: center; width: min(330px, 100%); min-height: 60px; margin-top: 4px; border: 0; cursor: pointer;
+    background: linear-gradient(180deg, #b6f24a, var(--lime) 45%, var(--lime2)); color: var(--ink); font: 900 21px/1 Inter, system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: .02em; border-radius: 14px; text-decoration: none;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.16), 0 10px 30px rgba(155, 227, 29, .4); -webkit-tap-highlight-color: transparent;
+  }
+  .cta:active { transform: scale(.97); }
+  .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .tc { margin: -2px 0 0; font-size: clamp(10.5px, 3vw, 12px); color: var(--muted); line-height: 1.35; }
+
+  /* Como obtenerlo: 3 pasos cortos en una fila. */
+  .steps { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+  .steps li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: clamp(11px, 3.2vw, 12.5px); line-height: 1.25; color: #dbe6ff; }
+  .steps svg { width: 26px; height: 26px; fill: #fff; }
+  .steps b { color: #fff; }
+
+  footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  footer strong { color: #fff; }
+
+  /* Pantallas bajas (navegador de Facebook/Instagram, celulares chicos): el boton se ve sin scroll. */
+  @media (max-height: 720px) {
+    main { gap: 7px; padding-top: 10px; }
+    .brand { font-size: 19px; padding: 5px 12px; }
+    .kicker { font-size: 16px; }
+    h1 { font-size: clamp(38px, 12.5vw, 54px); }
+    .spins { font-size: 22px; }
+    .card { padding: 6px 4px 8px; }
+    .card .p { font-size: clamp(26px, 8vw, 32px); }
+    .cta { min-height: 54px; font-size: 19px; }
+    .steps svg { width: 22px; height: 22px; }
+  }
+  @media (max-height: 620px) { .split { display: none; } .steps { display: none; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .brand, .kicker, h1, .spins, .split { animation: drop .55s cubic-bezier(.2,.9,.3,1.2) both; }
+    .kicker { animation-delay: .05s; } h1 { animation-delay: .1s; } .spins { animation-delay: .18s; } .split { animation-delay: .22s; }
+    .card { animation: pop .45s cubic-bezier(.2,.9,.3,1.4) both; }
+    .card:nth-child(1) { animation-delay: .3s; } .card:nth-child(2) { animation-delay: .42s; }
+    .card:nth-child(3) { animation-delay: .54s; } .card:nth-child(4) { animation-delay: .66s; }
+    .cta { animation: drop .5s ease .75s both, beat 1.6s ease-in-out 1.6s infinite; }
+    .steps { animation: drop .5s ease .9s both; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-12px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes pop { from { opacity: 0; transform: scale(.75); } to { opacity: 1; transform: none; } }
+    @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  }
+</style>
+
+<!-- Meta Pixel (mismo dataset que el resto de la landing; el postback de 1xBet manda al mismo). -->
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+</script>
+</head>
+<body>
+<main>
+  <div class="brand">1XBET</div>
+  <p class="kicker">Bono de bienvenida</p>
+  <h1>HASTA 200%</h1>
+  <p class="spins">+ 150 GIROS GRATIS</p>
+  <p class="split">repartido en tus primeros 4 depósitos</p>
+
+  <div class="grid" id="grid" role="list">
+    <div class="card" role="listitem"><span class="n">Depósito 1</span><span class="p">100%</span><span class="g">+30 giros</span></div>
+    <div class="card" role="listitem"><span class="n">Depósito 2</span><span class="p">50%</span><span class="g">+35 giros</span></div>
+    <div class="card" role="listitem"><span class="n">Depósito 3</span><span class="p">25%</span><span class="g">+40 giros</span></div>
+    <div class="card" role="listitem"><span class="n">Depósito 4</span><span class="p">25%</span><span class="g">+45 giros</span></div>
+  </div>
+
+  <a class="cta" id="cta" href="#" rel="nofollow">Quiero mi bono</a>
+  <p class="tc">Solo nuevos usuarios. Depósito mínimo y condiciones según tu país. Aplican T&amp;C.</p>
+
+  <ol class="steps" aria-label="Cómo obtener el bono">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21c0-5 4-8 9-8s9 3 9 8z"/></svg><span><b>Regístrate</b> y acepta recibir bonos</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H18v3H5.5a.5.5 0 0 0 0 1H21v12H5.5A2.5 2.5 0 0 1 3 17.5z"/><circle cx="17" cy="14" r="1.6" fill="#0c2152"/></svg><span><b>Completa tu perfil</b> y activa tu teléfono</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v4H3zM4.5 13h6.5v8H4.5zM13 13h6.5v8H13zM11 8h2v13h-2z"/><path d="M12 8c-1-3-5-4.5-5.5-2S10 8 12 8zm0 0c1-3 5-4.5 5.5-2S14 8 12 8z"/></svg><span><b>Deposita</b> y el bono se acredita solo</span></li>
+  </ol>
+</main>
+<footer>
+  <div><strong>+18 · Juega con responsabilidad</strong></div>
+  <div>Sitio de afiliado independiente. Solo para mayores de 18 años.</div>
+</footer>
+
+<script>
+(function () {
+  var PIXEL_ID = '1677437227204912';
+  // Bridge de Cloudflare, ruta /1x: guarda el clic (fbp/fbc/IP/UA) y manda a 1xBet con la SubID para el postback.
+  var BRIDGE = 'https://1win-bridge.digiplayers.workers.dev';
+  var BRIDGE_PATH = '/1x';
+
+  var params = new URLSearchParams(location.search);
+  var fbclid = params.get('fbclid') || '';
+  var landedAt = Date.now();
+  function uid(prefix) {
+    var r = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Math.random().toString(36).slice(2) + landedAt);
+    return prefix + '.' + r;
+  }
+  function cookie(name) {
+    var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function fbc() { return cookie('_fbc') || (fbclid ? 'fb.1.' + landedAt + '.' + fbclid : ''); }
+  function sendServer(eventName, eventId) {
+    var body = JSON.stringify({ event_name: eventName, event_id: eventId, event_source_url: location.href, fbp: cookie('_fbp'), fbc: fbc() });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }))) return; } catch (e) {}
+    try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+  }
+
+  var pageViewId = uid('pv');
+  fbq('init', PIXEL_ID);
+  fbq('track', 'PageView', {}, { eventID: pageViewId });
+  var pageViewSent = false;
+  function sendPageView() { if (!pageViewSent) { pageViewSent = true; sendServer('PageView', pageViewId); } }
+  setTimeout(sendPageView, 1200);
+
+  var dest = new URL(BRIDGE_PATH, BRIDGE);
+  params.forEach(function (v, k) { dest.searchParams.set(k, v); });
+  function finalDest() {
+    var u = new URL(dest.toString());
+    var fbp = cookie('_fbp'), c = fbc();
+    if (fbp) u.searchParams.set('fbp', fbp);
+    if (c) u.searchParams.set('fbc', c);
+    return u.toString();
+  }
+
+  // Un solo Lead por visita; content_name separa 1xBet de las landings de 1win en el pixel.
+  var leaving = false;
+  function go(e) {
+    if (e) e.preventDefault();
+    if (leaving) return;
+    leaving = true;
+    sendPageView();
+    var leadId = uid('lead');
+    fbq('track', 'Lead', { content_name: '1xbet' }, { eventID: leadId });
+    sendServer('Lead', leadId);
+    setTimeout(function () { location.href = finalDest(); }, 150);
+  }
+  var cta = document.getElementById('cta');
+  cta.href = dest.toString();
+  cta.addEventListener('click', go);
+  document.getElementById('grid').addEventListener('click', go);
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1677437227204912&ev=PageView&noscript=1"></noscript>
+<script src="/legal.js" data-brand="1xBet"></script>
+</body>
+</html>

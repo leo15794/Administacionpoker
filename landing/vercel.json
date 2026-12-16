@@ -25,6 +25,10 @@
       "destination": "/bono.html"
     },
     {
+      "source": "/1x",
+      "destination": "/1xbet.html"
+    },
+    {
       "source": "/privacidad",
       "destination": "/legal.html"
     },
