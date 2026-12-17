@@ -32,6 +32,7 @@ import { teambackRouter } from "./routes/teamback.js";
 import { teambackAuthRouter } from "./routes/teambackAuth.js";
 import { marketRatesRouter } from "./routes/marketRates.js";
 import { alertasRouter } from "./routes/alertas.js";
+import { telegramRouter } from "./routes/telegram.js";
 
 // La app se define acá, separada de server.ts, para poder reutilizarla tanto en
 // modo servidor local (server.ts, con app.listen) como en modo función serverless
@@ -73,6 +74,8 @@ app.use("/rakeback-pendiente", rakebackPendienteRouter);
 app.use("/rodeo", rodeoRouter);
 app.use("/agentes-resumen", agentesResumenRouter);
 app.use("/alertas", alertasRouter);
+// Bot de Telegram (17/12/2026): sin login del panel; se protege con la clave del webhook y la lista TELEGRAM_USUARIOS.
+app.use("/telegram", telegramRouter);
 // TeamBack Affiliates V1 (25/09/2026) -- sección totalmente aparte, ver src/routes/teamback.ts.
 // /teamback/auth NO requiere estar logueado (es el propio login de la sección) -- se monta
 // aparte, antes, para que quede claro que es la excepción.
