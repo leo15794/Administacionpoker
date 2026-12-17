@@ -155,6 +155,11 @@ function armarQueryFiltroBancados(filtro?: { weekStart?: string; weekEnd?: strin
 }
 
 export const api = {
+  // Bot de Telegram (17/12/2026): vincular el Telegram del admin logueado con un código de un solo uso.
+  telegramVinculo: () => request("/telegram/vinculo") as Promise<{ vinculado: boolean; tgUsername: string | null; desde: string | null; bot: string | null }>,
+  telegramCodigo: () =>
+    request("/telegram/vinculo/codigo", { method: "POST" }) as Promise<{ codigo: string; bot: string | null; link: string | null; venceEnMin: number }>,
+  telegramDesvincular: () => request("/telegram/vinculo", { method: "DELETE" }),
   login: (email: string, password: string) =>
     request("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }) as Promise<{ token: string; role: string; agentName?: string; cambiarClave?: boolean }>,
   cambiarClave: (nueva: string) => request("/auth/cambiar-clave", { method: "POST", body: JSON.stringify({ nueva }) }) as Promise<{ token: string; role: string }>,

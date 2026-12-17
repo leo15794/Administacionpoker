@@ -13,6 +13,7 @@ import { IrA, PanelMas, useAtajoIrA, useFavoritos, type SeccionNav } from "../co
 import { iconosPoker } from "../components/IconosPoker";
 import VistaDividida, { useVistaDividida } from "../components/VistaDividida";
 import Notificaciones from "./Notificaciones";
+import VincularTelegram from "../components/VincularTelegram";
 
 const iconBase = {
   resumen: (
@@ -323,6 +324,7 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
   const [mobileOpen, setMobileOpen] = useState(false);
   const [masAbierto, setMasAbierto] = useState(false);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [telegramAbierto, setTelegramAbierto] = useState(false);
   const [navOrder, setNavOrder] = useState<string[]>(getInitialNavOrder);
   const [groupsOpen, setGroupsOpen] = useState<Record<string, boolean>>(getInitialGroupsOpen);
   const dragKey = useRef<string | null>(null);
@@ -693,6 +695,12 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
         </nav>
         <div className="tn-right">
           <span className="tn-rol">{rolLabel}</span>
+          {role === "ADMIN" && (
+            <button className="btn secondary" onClick={() => setTelegramAbierto(true)} title="Vincular Telegram para cargar y descargar desde el bot">
+              ✈ Telegram
+            </button>
+          )}
+          {telegramAbierto && <VincularTelegram onClose={() => setTelegramAbierto(false)} />}
           <button className="btn secondary sidebar-tema" onClick={toggleTheme} title={theme === "dark" ? "Modo día" : "Modo noche"} aria-label={theme === "dark" ? "Modo día" : "Modo noche"}>
             {theme === "dark" ? icon.sun : icon.moon}
           </button>
