@@ -462,8 +462,25 @@ async function autorizar(tgUserId: string): Promise<Autorizado> {
     }
   }
   if (usuariosAutorizados().has(tgUserId)) return { ok: true, panelUserId: null, panelEmail: null };
-  return { ok: false, motivo: "No estás vinculado. Entrá al panel, tocá <b>Telegram</b> arriba a la derecha y seguí los pasos." };
+  return { ok: false, motivo: PEDIR_CODIGO };
 }
+
+export const PEDIR_CODIGO =
+  "🔑 <b>Escribí tu código de vinculación</b>\n\n" +
+  "Para usar el bot tenés que vincularlo con tu usuario del panel:\n" +
+  "1. Entrá al panel y tocá <b>✈ Telegram</b> (arriba a la derecha).\n" +
+  "2. Tocá <b>Vincular Telegram</b>: te aparece un código de 8 letras.\n" +
+  "3. Escribilo acá, en este chat.\n\n" +
+  "El código sirve una sola vez y vence a los 10 minutos.";
+
+// Código del panel: 8 caracteres de este alfabeto (sin I, O, 0 ni 1 para no confundirlos).
+const ES_CODIGO = /^[A-HJ-NP-Z2-9]{8}$/i;
+
+// Cartel que Telegram muestra en el chat vacío, ANTES de tocar Iniciar (17/12/2026, pedido de Leo), y la línea corta del
+// perfil del bot.
+const DESCRIPCION_BOT =
+  "Bot de cargas y descargas de fichas del panel de póker.\n\n" +
+  "Antes de usarlo, vinculalo con tu usuario: en el panel tocá ✈ Telegram → Vincular Telegram, y escribí acá el código de 8 letras que te aparece.";
 
 async function vincularConCodigo(codigo: string, q: Quien): Promise<string> {
   await asegurarTablaTelegram();
@@ -485,6 +502,8 @@ let comandosListos = false;
 async function asegurarComandos() {
   if (comandosListos) return;
   comandosListos = true;
+  await tg("setMyDescription", { description: DESCRIPCION_BOT }).catch(() => {});
+  await tg("setMyShortDescription", { short_description: "Cargas y descargas de fichas del panel. Se vincula con el código del panel." }).catch(() => {});
   await tg("setMyCommands", {
     commands: [
       { command: "cargar", description: "Cargar fichas a un agente" },
@@ -535,7 +554,15 @@ async function procesarMensaje(msg: any) {
     return;
   }
 
-  const acceso = await autorizar(q.userId);
+  let acceso = await autorizar(q.userId);
+  // Código escrito a mano (sin "vincular" adelante) por alguien que todavía no está vinculado a un usuario del panel.
+  if ((!acceso.ok || !acceso.panelUserId) && ES_CODIGO.test(msg.text.trim())) {
+    const r = await vincularConCodigo(msg.text.trim(), q);
+    if (r.startsWith("✅") || !acceso.ok) {
+      await enviar({ texto: r.startsWith("✅") ? `${r}\n\n${AYUDA}` : r }, r.startsWith("✅"));
+      return;
+    }
+  }
   if (!acceso.ok) {
     console.warn(`[telegram] mensaje de usuario no autorizado ${q.userId} (${q.username ?? "sin usuario"})`);
     await enviar({ texto: acceso.motivo });
