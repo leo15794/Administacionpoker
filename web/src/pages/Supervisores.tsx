@@ -8,6 +8,7 @@ import DarDeBajaAgente from "../components/DarDeBajaAgente";
 import { generarPdfCuentasAgentes, type ContenidoPdf, type FormatoPdf } from "../pdfCuentasAgentes";
 import Ayuda from "../components/Ayuda";
 import { exportCsv } from "../csv";
+import HistorialCierresCuenta from "../components/HistorialCierresCuenta";
 import { descargarHistorialCsv, descargarHistorialPdf, type HistorialSaldo } from "../historialSaldo";
 import { usePaginado, WmPaginacion, WmTabs, WmSaldoCard, WmConteos, type WmTab } from "../components/ListaWm";
 import Cifra from "../components/Cifra";
@@ -72,7 +73,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
   // colapsado (false) para no mostrar de entrada una lista larga de ocultos.
   const [mostrarOcultos, setMostrarOcultos] = useState(false);
   const [ocultando, setOcultando] = useState<string | null>(null);
-  const [tabDet, setTabDet] = useState<"resumen" | "cierre" | "agentes" | "movs" | "origen">("resumen");
+  const [tabDet, setTabDet] = useState<"resumen" | "cierre" | "hcierres" | "agentes" | "movs" | "origen">("resumen");
   const [verRevertidos, setVerRevertidos] = useState(false);
   // Historial del saldo (09/12/2026, pedido de Leo): descarga del extracto cronológico que termina en el saldo de hoy.
   const [bajandoHistorial, setBajandoHistorial] = useState(false);
@@ -781,6 +782,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                   [
                     { k: "resumen", t: "Resumen" },
                     { k: "cierre", t: "Cierre semanal" },
+                    { k: "hcierres", t: "Historial de cierres" },
                     ...(!agentesModo ? [{ k: "agentes", t: "Agentes a cargo", n: subordinados?.length }] : []),
                     { k: "movs", t: "Movimientos", n: movimientos?.length },
                     { k: "origen", t: "Origen del saldo", n: migracion?.length },
@@ -1132,6 +1134,19 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                   </>
                 )}
               </>
+            )}
+
+            {tabDet === "hcierres" && (
+              <HistorialCierresCuenta
+                key={seleccionado.id}
+                cuentaId={seleccionado.id}
+                onVerSemana={(ws) => {
+                  setTabDet("cierre");
+                  setWeekCierre(ws);
+                  setCierreAbiertos(new Set());
+                  cargarCierreSemana(seleccionado.id, ws);
+                }}
+              />
             )}
 
             {tabDet === "agentes" && (

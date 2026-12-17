@@ -4288,3 +4288,8 @@ body.dp-dragging-menu .dock-fichas.df-arrastrable { cursor: grabbing; }
 /* Proveedor de cada super agencia en la sección Super agencias (02/12/2026). */
 .sa-prov { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .sa-prov select { width: auto; min-width: 160px; padding: var(--sp-1) var(--sp-2); font-size: var(--fs-sm); }
+
+/* Historial de cierres de una cuenta (17/12/2026): fila tildada y corte de año. */
+.hc-tabla tr.sel > td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.hc-tabla tr.sel > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.hc-tabla tr.hc-anio > td { border-top: 2px solid var(--border-strong, var(--border)); }

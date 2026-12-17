@@ -1510,6 +1510,95 @@ const noImportadoSql = (supParam: string) =>
      WHERE smh.supervisor_agent_id = ${supParam} AND smh.agent_id = wc.agent_id
        AND smh.semana_corte IS NOT NULL AND smh.semana_corte >= wc.week_start)`;
 
+// Historial de cierres semanales aplicados a la cuenta (17/12/2026, pedido de Leo: "historial de cierres, ejemplo
+// Uriel, poder exportarlo y que sume los totales que marcamos; el PDF con Rake y Rakeback"). Solo lectura: una fila
+// por supervisor_cierres no revertido, con su desglose por agente+club sacado de supervisor_cierre_lineas (lo que se
+// guardó al aplicar, no se recalcula). Cómo se lee cada línea:
+//  - Prepago: result/rake/rebate guardados; la columna rakeback guarda rakeback + rebate (lo que fue a cuenta
+//    corriente, ver REBATE_A_CUENTA_SQL), así que el rakeback solo es rakeback - rebate (salvo rebate desviado).
+//  - Win/Lose: la línea guarda result = 0 y rakeback = cierre completo; el desglose real sale del weekly_closing de
+//    origen (si ya no existe, queda todo en "otros").
+export async function getHistorialCierresSupervisor(supervisorAgentId: string) {
+  const sup = await pool.query(`SELECT name, default_system FROM agents WHERE id = $1`, [supervisorAgentId]);
+  if (!sup.rows[0]) throw new Error("Cuenta no encontrada.");
+  const winLose = esSupervisorWinLose(sup.rows[0]);
+  const [cab, lin] = await Promise.all([
+    pool.query(
+      `SELECT id, week_start::text as week_start, week_end::text as week_end, resultado_total, rakeback_total, created_at, created_by
+       FROM supervisor_cierres WHERE supervisor_agent_id = $1 AND status <> 'REVERTIDO' ORDER BY week_start DESC`,
+      [supervisorAgentId]
+    ),
+    pool.query(
+      `SELECT l.cierre_id, a.name as agent_name, c.name as club_name, l.result, l.rake_total, l.rakeback_pct, l.rakeback, l.rebate,
+              wc.id as wc_id, wc.result as wc_result, wc.rakeback as wc_rakeback, wc.rebate as wc_rebate, wc.rebate_destino
+       FROM supervisor_cierre_lineas l
+       JOIN supervisor_cierres sc ON sc.id = l.cierre_id
+       JOIN agents a ON a.id = l.agent_id
+       JOIN clubs c ON c.id = l.club_id
+       LEFT JOIN weekly_closings wc ON wc.id = l.weekly_closing_origen_id
+       WHERE sc.supervisor_agent_id = $1 AND sc.status <> 'REVERTIDO'
+       ORDER BY a.name, c.name`,
+      [supervisorAgentId]
+    ),
+  ]);
+  const porCierre = new Map<string, any[]>();
+  for (const l of lin.rows) {
+    let resultado: number, rakeback: number, rebate: number, total: number;
+    if (winLose) {
+      total = Number(l.rakeback);
+      resultado = l.wc_id ? Number(l.wc_result) : 0;
+      rakeback = l.wc_id ? Number(l.wc_rakeback) : 0;
+      rebate = l.wc_id ? Number(l.wc_rebate) : 0;
+    } else {
+      resultado = Number(l.result);
+      rebate = Number(l.rebate);
+      const desviado = l.rebate_destino === "RAKEBACK_SUPERVISOR";
+      rakeback = Number(l.rakeback) - (desviado ? 0 : rebate);
+      total = resultado + rakeback + rebate;
+    }
+    const arr = porCierre.get(l.cierre_id) ?? [];
+    arr.push({
+      agente: l.agent_name,
+      club: l.club_name,
+      resultado,
+      rake: Number(l.rake_total),
+      rakebackPct: Number(l.rakeback_pct),
+      rakeback,
+      rebate,
+      otros: total - resultado - rakeback - rebate,
+      total,
+    });
+    porCierre.set(l.cierre_id, arr);
+  }
+  const suma = (arr: any[], k: string) => round2(arr.reduce((s, x) => s + Number(x[k] ?? 0), 0));
+  const cierres = cab.rows.map((c) => {
+    const lineas = porCierre.get(c.id) ?? [];
+    return {
+      id: c.id,
+      weekStart: c.week_start,
+      weekEnd: c.week_end,
+      aplicadoEl: c.created_at,
+      aplicadoPor: c.created_by,
+      agentes: new Set(lineas.map((l) => l.agente)).size,
+      resultado: suma(lineas, "resultado"),
+      rake: suma(lineas, "rake"),
+      rakeback: suma(lineas, "rakeback"),
+      rebate: suma(lineas, "rebate"),
+      otros: suma(lineas, "otros"),
+      total: suma(lineas, "total"),
+      // Lo que este cierre movió de verdad en la cuenta (lo mismo que resta "Desaplicar").
+      aFichas: round2(Number(c.resultado_total)),
+      aCuentaCorriente: round2(Number(c.rakeback_total)),
+      // Se suma sin redondear y se redondea al final, para que el total de la semana dé al centavo lo que se aplicó.
+      lineas: lineas.map((l) => ({
+        ...l, resultado: round2(l.resultado), rake: round2(l.rake), rakeback: round2(l.rakeback), rebate: round2(l.rebate),
+        otros: round2(l.otros), total: round2(l.total),
+      })),
+    };
+  });
+  return { nombre: sup.rows[0].name as string, sistema: winLose ? "WIN_LOSE" : "PREPAGO", generado: new Date().toISOString(), cierres };
+}
+
 export async function getSemanasDisponiblesSupervisor(supervisorAgentId: string) {
   const cuenta = await agentesDeLaCuenta(supervisorAgentId);
   if (!cuenta) return [];
