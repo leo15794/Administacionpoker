@@ -8,6 +8,7 @@ import {
   descargarHistorialCierresCsv,
   descargarHistorialCierresPdf,
   sumarCierres,
+  filtrarPorClub,
   type CierreHist,
   type HistorialCierres,
 } from "../historialCierres";
@@ -24,11 +25,12 @@ const dm = (iso: string) => {
 const anio = (iso: string) => String(iso).slice(0, 4);
 
 export default function HistorialCierresCuenta({ cuentaId, onVerSemana }: { cuentaId: string; onVerSemana?: (weekStart: string) => void }) {
-  const [h, setH] = useState<HistorialCierres | null>(null);
+  const [hTodo, setH] = useState<HistorialCierres | null>(null);
   const [error, setError] = useState("");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [abiertos, setAbiertos] = useState<Set<string>>(new Set());
   const [bajando, setBajando] = useState(false);
+  const [club, setClub] = useState("");
   const ultimo = useRef<string | null>(null);
 
   useEffect(() => {
@@ -36,13 +38,18 @@ export default function HistorialCierresCuenta({ cuentaId, onVerSemana }: { cuen
     setSel(new Set());
     setAbiertos(new Set());
     setError("");
+    setClub("");
     api.historialCierresSupervisor(cuentaId).then(setH).catch((e: any) => setError(e.message || "No se pudo cargar el historial."));
   }, [cuentaId]);
 
   if (error) return <div className="error">{error}</div>;
-  if (!h) return <Loading />;
-  if (h.cierres.length === 0) return <div className="muted">Todavía no se aplicó ningún cierre semanal a esta cuenta.</div>;
+  if (!hTodo) return <Loading />;
+  if (hTodo.cierres.length === 0) return <div className="muted">Todavía no se aplicó ningún cierre semanal a esta cuenta.</div>;
 
+  // Selector de club (17/12/2026, pedido de Leo): filtra tabla, suma y exportación; las semanas sin ese club no se muestran.
+  const clubes = Array.from(new Set(hTodo.cierres.flatMap((c) => c.lineas.map((l) => l.club)))).sort((a, b) => a.localeCompare(b));
+  const clubActivo = clubes.includes(club) ? club : "";
+  const h = filtrarPorClub(hTodo, clubActivo);
   const cierres = h.cierres;
   const marcados = cierres.filter((c) => sel.has(c.id));
   const haySel = marcados.length > 0;
@@ -92,10 +99,16 @@ export default function HistorialCierresCuenta({ cuentaId, onVerSemana }: { cuen
     <>
       <div className="flex items-center gap-3 mb-3 flex-wrap">
         <h4 className="m-0">
-          Historial de cierres <span className="muted">· {cierres.length} semana{cierres.length === 1 ? "" : "s"}</span>{" "}
+          Historial de cierres <span className="muted">· {cierres.length} semana{cierres.length === 1 ? "" : "s"}{clubActivo ? ` en ${clubActivo}` : ""}</span>{" "}
           <Ayuda>Las semanas que ya se aplicaron a esta cuenta (las desaplicadas no aparecen). Tildá las que quieras y abajo se suman; Exportar baja solo las tildadas (si no tildás ninguna, baja todas). El PDF trae el rake y el rakeback de cada semana y el detalle por agente.</Ayuda>
         </h4>
         <span className="flex-1" />
+        {clubes.length > 1 && (
+          <select className="wm-in" value={clubActivo} onChange={(e) => setClub(e.target.value)} aria-label="Club" style={{ width: "auto" }}>
+            <option value="">Todos los clubes</option>
+            {clubes.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        )}
         <ActionsMenu
           label={bajando ? "Preparando…" : `⬇ Exportar ${etiquetaExport} ▾`}
           title="Descargá el historial de cierres con sus totales"
@@ -186,7 +199,7 @@ export default function HistorialCierresCuenta({ cuentaId, onVerSemana }: { cuen
                           </tbody>
                         </table>
                         <div className="saldo-sub mt-2">
-                          Aplicado el {new Date(c.aplicadoEl).toLocaleDateString("es-AR")}{c.aplicadoPor ? ` por ${c.aplicadoPor}` : ""} · movió en la cuenta:{" "}
+                          Aplicado el {new Date(c.aplicadoEl).toLocaleDateString("es-AR")}{c.aplicadoPor ? ` por ${c.aplicadoPor}` : ""} · {clubActivo ? `lo de ${clubActivo} movió en la cuenta:` : "movió en la cuenta:"}{" "}
                           {h.sistema === "WIN_LOSE" ? <>cuenta corriente <b>{sig(c.aCuentaCorriente)}</b></> : <>fichas reales <b>{sig(c.aFichas)}</b> · cuenta corriente <b>{sig(c.aCuentaCorriente)}</b></>}
                         </div>
                       </td>

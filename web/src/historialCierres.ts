@@ -19,6 +19,30 @@ export interface HistorialCierres {
   sistema: "PREPAGO" | "WIN_LOSE";
   generado: string;
   cierres: CierreHist[];
+  // Club elegido en la pantalla (17/12/2026, pedido de Leo: "elegir todos los clubes o uno en particular"); sin club = todos.
+  club?: string;
+}
+
+// Deja solo las líneas de un club y rearma los totales de cada semana con ellas; las semanas sin ese club desaparecen.
+// "Movió en la cuenta" (aFichas/aCuentaCorriente) se calcula por línea igual que al aplicar: en Prepago fichas = resultado
+// y cuenta corriente = rakeback + rebate; en Win/Lose todo a cuenta corriente.
+export function filtrarPorClub(h: HistorialCierres, club: string): HistorialCierres {
+  if (!club) return h;
+  const wl = h.sistema === "WIN_LOSE";
+  const cierres: CierreHist[] = [];
+  for (const c of h.cierres) {
+    const lineas = c.lineas.filter((l) => l.club === club);
+    if (lineas.length === 0) continue;
+    const s = (k: keyof LineaCierreHist) => r2(lineas.reduce((a, l) => a + Number(l[k] ?? 0), 0));
+    const t = { resultado: s("resultado"), rake: s("rake"), rakeback: s("rakeback"), rebate: s("rebate"), otros: s("otros"), total: s("total") };
+    cierres.push({
+      ...c, ...t, lineas,
+      agentes: new Set(lineas.map((l) => l.agente)).size,
+      aFichas: wl ? 0 : t.resultado,
+      aCuentaCorriente: wl ? t.total : r2(t.total - t.resultado),
+    });
+  }
+  return { ...h, cierres, club };
 }
 
 export type TotalesCierres = Pick<CierreHist, "resultado" | "rake" | "rakeback" | "rebate" | "otros" | "total" | "aFichas" | "aCuentaCorriente">;
@@ -42,7 +66,7 @@ const m = (n: number) =>
   `${n < -0.004 ? "-" : ""}US$ ${Math.abs(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const pct = (f: number) => `${Math.round(f * 10000) / 100}%`;
 
-const archivo = (h: HistorialCierres, ext: string) => `historial-cierres-${slug(h.nombre)}-${hoy()}.${ext}`;
+const archivo = (h: HistorialCierres, ext: string) => `historial-cierres-${slug(h.nombre)}${h.club ? `-${slug(h.club)}` : ""}-${hoy()}.${ext}`;
 const ordenados = (cs: CierreHist[]) => [...cs].sort((a, b) => a.weekStart.localeCompare(b.weekStart));
 const hayOtros = (cs: CierreHist[]) => cs.some((c) => Math.abs(c.otros) >= 0.005);
 
@@ -53,6 +77,7 @@ export function descargarHistorialCierresCsv(h: HistorialCierres, seleccion: Cie
   const fila = (c: CierreHist) => [semana(c), String(c.agentes), nx(c.resultado), nx(c.rake), nx(c.rakeback), nx(c.rebate), ...(otros ? [nx(c.otros)] : []), nx(c.total)];
   const t = sumarCierres(cs);
   const filas: string[][] = [
+    [`${h.nombre} · Historial de cierres · ${h.club ? `club ${h.club}` : "todos los clubes"}`],
     head,
     ...cs.map(fila),
     [`Total (${cs.length} semana${cs.length === 1 ? "" : "s"})`, "", nx(t.resultado), nx(t.rake), nx(t.rakeback), nx(t.rebate), ...(otros ? [nx(t.otros)] : []), nx(t.total)],
@@ -84,14 +109,14 @@ export async function descargarHistorialCierresPdf(h: HistorialCierres, seleccio
   let y = 16;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
-  doc.text(`${h.nombre} · Historial de cierres semanales`, margen, y);
+  doc.text(`${h.nombre} · Historial de cierres semanales${h.club ? ` · ${h.club}` : ""}`, margen, y);
   y += 6;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(90);
   const desde = cs[0], hasta = cs[cs.length - 1];
   doc.text(
-    `${h.sistema === "WIN_LOSE" ? "Win/Lose" : "Prepago"} · ${cs.length} semana${cs.length === 1 ? "" : "s"}` +
+    `${h.sistema === "WIN_LOSE" ? "Win/Lose" : "Prepago"} · ${h.club ? `solo club ${h.club}` : "todos los clubes"} · ${cs.length} semana${cs.length === 1 ? "" : "s"}` +
       (desde ? ` · del ${dm(desde.weekStart)} al ${dm(hasta.weekEnd)}` : "") +
       ` · generado el ${new Date(h.generado).toLocaleDateString("es-AR")} · no incluye cierres desaplicados`,
     margen,
@@ -177,7 +202,7 @@ export async function descargarHistorialCierresPdf(h: HistorialCierres, seleccio
     doc.setFontSize(8);
     doc.setTextColor(120);
     doc.setFont("helvetica", "normal");
-    doc.text(`${h.nombre} · Historial de cierres · página ${i} de ${paginas}`, margen, doc.internal.pageSize.getHeight() - 6);
+    doc.text(`${h.nombre} · Historial de cierres${h.club ? ` · ${h.club}` : ""} · página ${i} de ${paginas}`, margen, doc.internal.pageSize.getHeight() - 6);
   }
   doc.save(archivo(h, "pdf"));
 }
