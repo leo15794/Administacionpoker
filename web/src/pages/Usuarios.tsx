@@ -1,3 +1,4 @@
+import ActionsMenu from "../components/ActionsMenu";
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import Modal from "../components/Modal";
@@ -660,13 +661,19 @@ export default function Usuarios() {
                 </td>
                 <td style={{ whiteSpace: "nowrap" }}>{u.last_login_at ? dateTime(u.last_login_at) : <span className="muted">Nunca entró</span>}</td>
                 <td><span className={`badge ${u.active ? "pos" : "neg"}`}>{u.active ? "Activo" : "Desactivado"}</span></td>
-                <td className="row-actions">
-                  <button className="btn secondary small" onClick={() => setHistorialDe(u)}>Historial</button>
-                  <button className="btn secondary small" onClick={() => setEditando(u)}>Editar</button>
-                  <button className="btn secondary small" onClick={() => toggleActive(u)}>
-                    {u.active ? "Desactivar" : "Activar"}
-                  </button>
-                  <button className="btn danger small" onClick={() => eliminarUsuario(u)}>Eliminar</button>
+                {/* 17/12/2026: los 4 botones sueltos no entraban y la columna se salía de la tarjeta en PC.
+                    Queda "Editar" a la vista y el resto en el menú "⋯". */}
+                <td>
+                  <div className="row-actions">
+                    <button className="btn secondary small" onClick={() => setEditando(u)}>Editar</button>
+                    <ActionsMenu
+                      items={[
+                        { label: "Historial", onClick: () => setHistorialDe(u) },
+                        { label: u.active ? "Desactivar" : "Activar", onClick: () => toggleActive(u) },
+                        { label: "Eliminar", onClick: () => eliminarUsuario(u), danger: true },
+                      ]}
+                    />
+                  </div>
                 </td>
               </tr>
             ))}
