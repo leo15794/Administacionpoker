@@ -2681,3 +2681,20 @@ CREATE TABLE IF NOT EXISTS telegram_operaciones (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Bot de Telegram con los usuarios del panel (17/12/2026, pedido de Leo). Un Telegram por usuario ADMIN, vinculado con un
+-- código de un solo uso que se genera en el panel (vence a los 10 min). También lo crea asegurarTablaTelegram().
+ALTER TABLE telegram_operaciones ADD COLUMN IF NOT EXISTS panel_user_id TEXT;
+CREATE TABLE IF NOT EXISTS telegram_vinculos (
+  tg_user_id  TEXT PRIMARY KEY,
+  user_id     TEXT NOT NULL UNIQUE REFERENCES agent_users(id) ON DELETE CASCADE,
+  tg_username TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS telegram_codigos (
+  codigo     TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL REFERENCES agent_users(id) ON DELETE CASCADE,
+  expira_at  TIMESTAMPTZ NOT NULL,
+  usado_at   TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

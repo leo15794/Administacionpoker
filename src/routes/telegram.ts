@@ -5,7 +5,8 @@
 import { Router } from "express";
 import crypto from "node:crypto";
 import { tg, telegramToken, telegramWebhookSecret, usuariosAutorizados, webhookUrlEsperada } from "../lib/telegram.js";
-import { procesarUpdate } from "../repo/telegramBot.js";
+import { procesarUpdate, estadoVinculo, generarCodigoVinculo, desvincular } from "../repo/telegramBot.js";
+import { requireAuth, requireAdmin, type AuthedRequest } from "../lib/auth.js";
 
 export const telegramRouter = Router();
 
@@ -63,4 +64,17 @@ telegramRouter.get("/estado", async (_req, res) => {
   } catch (err: any) {
     res.json({ ok: false, problema: String(err?.message ?? err) });
   }
+});
+
+// Vincular el Telegram del usuario logueado (solo ADMIN: Carga/Descarga en el panel también es solo de admin). El código
+// vale 10 minutos y una sola vez; el link t.me/<bot>?start=<código> lo manda solo al abrir el bot.
+telegramRouter.get("/vinculo", requireAuth, requireAdmin, async (req: AuthedRequest, res) => {
+  res.json(await estadoVinculo(req.user!.userId));
+});
+telegramRouter.post("/vinculo/codigo", requireAuth, requireAdmin, async (req: AuthedRequest, res) => {
+  if (!telegramToken()) return res.status(400).json({ error: "El bot no está configurado (falta TELEGRAM_BOT_TOKEN)." });
+  res.json(await generarCodigoVinculo(req.user!.userId));
+});
+telegramRouter.delete("/vinculo", requireAuth, requireAdmin, async (req: AuthedRequest, res) => {
+  res.json(await desvincular(req.user!.userId));
 });

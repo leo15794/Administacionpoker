@@ -3,12 +3,16 @@
 // consolidada. No pasa fichas en la app del club (Leo eligió "Anotar en el panel").
 //
 // Reglas de seguridad:
-//   - Solo responde a los IDs de Telegram de TELEGRAM_USUARIOS, y solo en chat privado.
+//   - Solo responde, en chat privado, a usuarios ADMIN del panel que vincularon su Telegram con un código de un solo uso
+//     generado en el panel (17/12/2026, pedido de Leo: "login con los mismos usuarios"); respaldo: TELEGRAM_USUARIOS.
+//     El vínculo se corta solo si al usuario le cambian la contraseña, el rol o lo desactivan.
 //   - Nada se registra sin tocar "Confirmar", que muestra antes el saldo de la cuenta antes y después.
 //   - Cada pedido queda en telegram_operaciones (quién, qué, cuándo, resultado) y el movimiento lleva
-//     created_by = "telegram:@usuario (id)". Un Confirmar se puede tocar una sola vez (se reclama la fila con un UPDATE
+//     created_by = "<email del panel> (telegram <id>)". Un Confirmar se puede tocar una sola vez (se reclama la fila con un UPDATE
 //     condicional), solo lo puede tocar quien hizo el pedido, y vence a los 10 minutos.
+import crypto from "node:crypto";
 import { pool } from "../db/pool.js";
+import { estadoAccesoCacheado } from "../lib/sesiones.js";
 import { tg, teclado, escaparHtml, usuariosAutorizados, type Boton } from "../lib/telegram.js";
 import {
   registrarMovimientoSupervisor,
@@ -36,6 +40,20 @@ export async function asegurarTablaTelegram() {
       error       TEXT,
       created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
       updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    ALTER TABLE telegram_operaciones ADD COLUMN IF NOT EXISTS panel_user_id TEXT;
+    CREATE TABLE IF NOT EXISTS telegram_vinculos (
+      tg_user_id  TEXT PRIMARY KEY,
+      user_id     TEXT NOT NULL UNIQUE REFERENCES agent_users(id) ON DELETE CASCADE,
+      tg_username TEXT,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS telegram_codigos (
+      codigo     TEXT PRIMARY KEY,
+      user_id    TEXT NOT NULL REFERENCES agent_users(id) ON DELETE CASCADE,
+      expira_at  TIMESTAMPTZ NOT NULL,
+      usado_at   TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );`);
   tablaLista = true;
 }
@@ -51,7 +69,8 @@ function idCorto(): string {
 export type Pedido =
   | { tipo: "AYUDA" }
   | { tipo: "SALDO"; nombre: string }
-  | { tipo: "CARGA" | "DESCARGA"; nombre: string; importe: number; usdtReal: boolean | null }
+  // nombre vacío o importe null: se completan con botones (elegir agente) o escribiendo solo el monto.
+  | { tipo: "CARGA" | "DESCARGA"; nombre: string; importe: number | null; usdtReal: boolean | null }
   | { tipo: "ERROR"; mensaje: string };
 
 // Importes como se escriben en Argentina: "5000", "5.000", "5.000,50", "5000,5", "1,234.5" no (ambiguo -> se toma la
@@ -74,16 +93,25 @@ export function leerImporte(s: string): number | null {
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
 }
 
+// Texto de los botones fijos de abajo del chat (teclado de respuesta): al tocarlos, Telegram manda ese texto tal cual.
+export const BOTON_CARGAR = "📥 Cargar";
+export const BOTON_DESCARGAR = "📤 Descargar";
+export const BOTON_SALDO = "💰 Saldo";
+export const TECLADO_FIJO = {
+  keyboard: [[{ text: BOTON_CARGAR }, { text: BOTON_DESCARGAR }], [{ text: BOTON_SALDO }]],
+  resize_keyboard: true,
+  is_persistent: true,
+};
+
 export function leerPedido(textoOriginal: string): Pedido {
-  const texto = textoOriginal.trim().replace(/\s+/g, " ");
+  // Se saca el emoji de adelante de los botones fijos ("📥 Cargar" -> "Cargar") y el @bot de los comandos de grupo.
+  const texto = textoOriginal.trim().replace(/\s+/g, " ").replace(/^[^\p{L}\p{N}\/]+/u, "").replace(/^(\/\w+)@\w+/, "$1");
   const bajo = texto.toLowerCase();
   if (!bajo || /^\/?(start|ayuda|help|id)\b/.test(bajo)) return { tipo: "AYUDA" };
   const [verbo, ...resto] = texto.split(" ");
   const v = verbo.toLowerCase().replace(/^\//, "");
   if (v === "saldo") {
-    const nombre = resto.join(" ").trim();
-    if (!nombre) return { tipo: "ERROR", mensaje: "Decime de quién: <code>saldo Rodrigo</code>" };
-    return { tipo: "SALDO", nombre };
+    return { tipo: "SALDO", nombre: resto.join(" ").trim() };
   }
   const tipo = v === "cargar" || v === "carga" ? "CARGA" : v === "descargar" || v === "descarga" ? "DESCARGA" : null;
   if (!tipo) return { tipo: "AYUDA" };
@@ -109,14 +137,12 @@ export function leerPedido(textoOriginal: string): Pedido {
       break;
     }
   }
-  const nombre = palabras.join(" ").trim();
-  const ejemplo = tipo === "CARGA" ? "cargar Rodrigo 5000" : "descargar Rodrigo 2000";
-  if (!nombre || importe === null) return { tipo: "ERROR", mensaje: `Falta el nombre o el importe. Ejemplo: <code>${ejemplo}</code>` };
-  return { tipo, nombre, importe, usdtReal };
+  return { tipo, nombre: palabras.join(" ").trim(), importe, usdtReal };
 }
 
 export const AYUDA =
-  "Escribime así:\n" +
+  "Usá los botones de abajo (<b>Cargar</b>, <b>Descargar</b>, <b>Saldo</b>): elegís el agente, escribís el monto y confirmás.\n\n" +
+  "También podés escribirlo de una:\n" +
   "• <code>cargar Rodrigo 5000</code>\n" +
   "• <code>descargar Rodrigo 2000</code>\n" +
   "• <code>saldo Rodrigo</code>\n\n" +
@@ -144,12 +170,12 @@ type Cuenta =
 
 // Mismo criterio que el panel: si el agente tiene su propia cuenta consolidada (Agentes, o es supervisor), va ahí; si
 // reporta a un supervisor con cuenta consolidada, va a la cuenta del supervisor con el agente como dato.
-async function cuentaDeAgente(agentId: string): Promise<Cuenta> {
+async function cuentaDeAgente(agentId: string, paraSaldo = false): Promise<Cuenta> {
   const a = (await pool.query(`SELECT * FROM agents WHERE id = $1`, [agentId])).rows[0];
   if (!a) return { ok: false, mensaje: "No encontré ese agente." };
   if (a.usa_cuenta_consolidada) {
     const c = await agentesDeLaCuenta(a.id);
-    if (c && !c.individual && a.exigir_agente_en_movimientos) {
+    if (c && !c.individual && a.exigir_agente_en_movimientos && !paraSaldo) {
       return {
         ok: false,
         mensaje: `<b>${escaparHtml(a.name)}</b> es supervisor y su cuenta pide indicar el agente. Escribí el nombre del agente a cargo en vez del supervisor.`,
@@ -168,6 +194,24 @@ async function cuentaDeAgente(agentId: string): Promise<Cuenta> {
     ok: false,
     mensaje: `<b>${escaparHtml(a.name)}</b> no tiene cuenta en Supervisores ni en Agentes del panel, así que no hay dónde anotar la carga.`,
   };
+}
+
+// Agentes que se pueden elegir con botones: los que tienen dónde anotarse (misma regla que cuentaDeAgente). Para Saldo
+// también entran las cuentas Win/Lose y los supervisores.
+async function agentesOperables(paraSaldo: boolean): Promise<{ id: string; name: string }[]> {
+  const r = await pool.query(
+    `WITH cons AS (SELECT name, default_system FROM agents WHERE usa_cuenta_consolidada = true AND active = true)
+     SELECT a.id, a.name FROM agents a
+     WHERE a.active = true AND (
+       (a.usa_cuenta_consolidada = true AND ($1 OR (a.default_system <> 'WIN_LOSE' AND (
+          NOT a.exigir_agente_en_movimientos
+          OR (a.account_type <> 'SUPERVISOR' AND NOT EXISTS (SELECT 1 FROM agents x WHERE x.supervisor = a.name))))))
+       OR (a.usa_cuenta_consolidada = false AND EXISTS (SELECT 1 FROM cons s WHERE s.name = a.supervisor AND ($1 OR s.default_system <> 'WIN_LOSE')))
+     )
+     ORDER BY lower(a.name)`,
+    [paraSaldo]
+  );
+  return r.rows;
 }
 
 async function clubesPara(agentId: string): Promise<{ id: string; name: string }[]> {
@@ -210,7 +254,35 @@ type Datos = {
   clubId?: string;
   clubName?: string;
   usdtReal?: boolean;
+  // En qué paso está el pedido cuando espera texto: AGENTE (lo que escriba es una búsqueda) o MONTO.
+  paso?: "AGENTE" | "MONTO" | "CLUB" | "CONFIRMAR";
+  pagina?: number;
 };
+
+const POR_PAGINA = 12;
+
+function botonesAgentes(opId: string, d: Datos): Boton[][] {
+  const lista = d.agentes ?? [];
+  const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+  const pag = Math.min(Math.max(d.pagina ?? 0, 0), paginas - 1);
+  const filas: Boton[][] = [];
+  lista.slice(pag * POR_PAGINA, (pag + 1) * POR_PAGINA).forEach((a, j) => {
+    const b = { text: a.name, callback_data: `ag:${opId}:${pag * POR_PAGINA + j}` };
+    if (j % 2 === 0) filas.push([b]);
+    else filas[filas.length - 1].push(b);
+  });
+  if (paginas > 1) {
+    const nav: Boton[] = [];
+    if (pag > 0) nav.push({ text: "◀ Anteriores", callback_data: `pg:${opId}:${pag - 1}` });
+    nav.push({ text: `${pag + 1}/${paginas}`, callback_data: `pg:${opId}:${pag}` });
+    if (pag < paginas - 1) nav.push({ text: "Siguientes ▶", callback_data: `pg:${opId}:${pag + 1}` });
+    filas.push(nav);
+  }
+  filas.push([{ text: "✖ Cancelar", callback_data: `no:${opId}` }]);
+  return filas;
+}
+
+const verboDe = (d: Datos) => (d.tipo === "CARGA" ? "cargar" : d.tipo === "DESCARGA" ? "descargar" : "consultar");
 
 type Respuesta = { texto: string; botones?: Boton[][] };
 
@@ -232,24 +304,32 @@ async function guardar(id: string, datos: Datos, estado?: string) {
 // Avanza un pedido hasta la próxima pregunta (qué agente, qué club) o hasta la confirmación final.
 async function avanzar(opId: string, d: Datos): Promise<Respuesta> {
   if (!d.agentId) {
-    const agentes = await buscarAgentes(d.nombre);
+    const agentes = d.nombre ? await buscarAgentes(d.nombre) : await agentesOperables(d.tipo === "SALDO");
     if (agentes.length === 0) {
+      if (d.nombre) {
+        await guardar(opId, d, "CANCELADA");
+        return { texto: `No encontré ningún agente activo que se llame "${escaparHtml(d.nombre)}".` };
+      }
       await guardar(opId, d, "CANCELADA");
-      return { texto: `No encontré ningún agente activo que se llame "${escaparHtml(d.nombre)}".` };
+      return { texto: "No hay agentes con cuenta en Supervisores/Agentes para elegir." };
     }
     if (agentes.length > 1) {
       d.agentes = agentes;
+      d.pagina = 0;
+      d.paso = "AGENTE";
       await guardar(opId, d);
       return {
-        texto: `¿Cuál de estos es "${escaparHtml(d.nombre)}"?`,
-        botones: [...agentes.map((a, i) => [{ text: a.name, callback_data: `ag:${opId}:${i}` }]), [{ text: "✖ Cancelar", callback_data: `no:${opId}` }]],
+        texto: d.nombre
+          ? `¿Cuál de estos es "${escaparHtml(d.nombre)}"?`
+          : `¿A quién querés ${verboDe(d)}? Tocá el nombre, o escribí parte del nombre para buscarlo.`,
+        botones: botonesAgentes(opId, d),
       };
     }
     d.agentId = agentes[0].id;
   }
 
   if (!d.cuenta) {
-    const c = await cuentaDeAgente(d.agentId);
+    const c = await cuentaDeAgente(d.agentId, d.tipo === "SALDO");
     if (!c.ok) {
       await guardar(opId, d, "CANCELADA");
       return { texto: c.mensaje };
@@ -268,6 +348,16 @@ async function avanzar(opId: string, d: Datos): Promise<Respuesta> {
     return { texto: `La cuenta de <b>${escaparHtml(c.ownerName)}</b> es Win/Lose: no maneja fichas, así que no tiene Carga/Descarga.` };
   }
 
+  if (!d.importe) {
+    d.paso = "MONTO";
+    await guardar(opId, d);
+    const quien = c.agentName ?? c.ownerName;
+    return {
+      texto: `¿Cuánto vas a ${verboDe(d)} ${d.tipo === "CARGA" ? "a" : "de"} <b>${escaparHtml(quien)}</b>? Escribí solo el número (ej: <code>5000</code>).`,
+      botones: [[{ text: "✖ Cancelar", callback_data: `no:${opId}` }]],
+    };
+  }
+
   if (!d.clubId) {
     const clubes = await clubesPara(c.agentId ?? c.ownerId);
     if (clubes.length === 0) {
@@ -276,6 +366,7 @@ async function avanzar(opId: string, d: Datos): Promise<Respuesta> {
     }
     if (clubes.length > 1) {
       d.clubes = clubes;
+      d.paso = "CLUB";
       await guardar(opId, d);
       const filas: Boton[][] = [];
       clubes.forEach((cl, i) => {
@@ -292,6 +383,7 @@ async function avanzar(opId: string, d: Datos): Promise<Respuesta> {
 
   // USDT real: lo que escribió, o el mismo valor con que arranca el formulario del panel.
   d.usdtReal = d.usdtPedido ?? (c.individual && d.tipo === "DESCARGA");
+  d.paso = "CONFIRMAR";
   await guardar(opId, d);
   return await textoConfirmacion(opId, d);
 }
@@ -328,7 +420,10 @@ async function textoConfirmacion(opId: string, d: Datos): Promise<Respuesta> {
     `¿Lo anoto? (vence en ${VENCE_MIN} min)`;
   return {
     texto,
-    botones: [[{ text: "✅ Confirmar", callback_data: `ok:${opId}` }, { text: "✖ Cancelar", callback_data: `no:${opId}` }]],
+    botones: [
+      [{ text: "✅ Confirmar", callback_data: `ok:${opId}` }, { text: "✖ Cancelar", callback_data: `no:${opId}` }],
+      [{ text: d.usdtReal ? "Cambiar a: sin USDT real" : "Cambiar a: con USDT real", callback_data: `us:${opId}` }],
+    ],
   };
 }
 
@@ -336,42 +431,172 @@ async function textoConfirmacion(opId: string, d: Datos): Promise<Respuesta> {
 // Entrada: un update de Telegram
 // ----------------------------------------------------------------------------------------------------------------
 
+// Quién escribe y con qué identidad del panel. Vía principal: un usuario ADMIN del panel que vinculó su Telegram con un
+// código de un solo uso (Mi cuenta → Vincular Telegram). Respaldo: los IDs de TELEGRAM_USUARIOS en Vercel.
+type Autorizado = { ok: true; panelUserId: string | null; panelEmail: string | null } | { ok: false; motivo: string };
+
+async function autorizar(tgUserId: string): Promise<Autorizado> {
+  await asegurarTablaTelegram();
+  const v = (
+    await pool.query(
+      `SELECT v.user_id, v.created_at, u.email, u.role, u.active, u.sesion_desde
+       FROM telegram_vinculos v JOIN agent_users u ON u.id = v.user_id WHERE v.tg_user_id = $1`,
+      [tgUserId]
+    )
+  ).rows[0];
+  if (v) {
+    const acceso = await estadoAccesoCacheado(v.user_id);
+    // Si cambió la contraseña, el estado o el rol del usuario después de vincular, el vínculo deja de valer (mismo
+    // criterio que corta las sesiones del panel).
+    const viejo = v.sesion_desde && new Date(v.sesion_desde).getTime() > new Date(v.created_at).getTime();
+    if (acceso.ok && v.role === "ADMIN" && !viejo) return { ok: true, panelUserId: v.user_id, panelEmail: v.email };
+    if (!usuariosAutorizados().has(tgUserId)) {
+      return {
+        ok: false,
+        motivo: viejo
+          ? "Tu usuario del panel cambió (contraseña, rol o estado) después de vincular Telegram. Volvé a vincularlo desde el panel."
+          : v.role !== "ADMIN"
+            ? "Cargar y descargar fichas es solo para administradores del panel."
+            : "Tu usuario del panel no tiene acceso en este momento.",
+      };
+    }
+  }
+  if (usuariosAutorizados().has(tgUserId)) return { ok: true, panelUserId: null, panelEmail: null };
+  return { ok: false, motivo: "No estás vinculado. Entrá al panel, tocá <b>Telegram</b> arriba a la derecha y seguí los pasos." };
+}
+
+async function vincularConCodigo(codigo: string, q: Quien): Promise<string> {
+  await asegurarTablaTelegram();
+  const c = (
+    await pool.query(
+      `UPDATE telegram_codigos SET usado_at = now() WHERE codigo = $1 AND usado_at IS NULL AND expira_at > now() RETURNING user_id`,
+      [codigo.toUpperCase()]
+    )
+  ).rows[0];
+  if (!c) return "Ese código no sirve (ya se usó o venció). Generá uno nuevo desde el panel.";
+  const u = (await pool.query(`SELECT email, role, active FROM agent_users WHERE id = $1`, [c.user_id])).rows[0];
+  if (!u || !u.active || u.role !== "ADMIN") return "Ese usuario del panel no puede usar el bot (es solo para administradores).";
+  await pool.query(`DELETE FROM telegram_vinculos WHERE user_id = $1 OR tg_user_id = $2`, [c.user_id, q.userId]);
+  await pool.query(`INSERT INTO telegram_vinculos (tg_user_id, user_id, tg_username) VALUES ($1, $2, $3)`, [q.userId, c.user_id, q.username]);
+  return `✅ Listo: este Telegram quedó vinculado a <b>${escaparHtml(u.email)}</b>. Lo que hagas acá queda registrado a tu nombre.`;
+}
+
+let comandosListos = false;
+async function asegurarComandos() {
+  if (comandosListos) return;
+  comandosListos = true;
+  await tg("setMyCommands", {
+    commands: [
+      { command: "cargar", description: "Cargar fichas a un agente" },
+      { command: "descargar", description: "Descargar fichas de un agente" },
+      { command: "saldo", description: "Ver el saldo de una cuenta" },
+      { command: "ayuda", description: "Cómo se usa" },
+    ],
+  }).catch(() => {
+    comandosListos = false;
+  });
+}
+
 export async function procesarUpdate(update: any): Promise<void> {
+  await asegurarComandos();
   if (update?.message) return procesarMensaje(update.message);
   if (update?.callback_query) return procesarBoton(update.callback_query);
+}
+
+async function pedidoAbierto(q: Quien): Promise<{ id: string; datos: Datos } | null> {
+  const r = await pool.query(
+    `SELECT id, datos FROM telegram_operaciones
+     WHERE tg_user_id = $1 AND chat_id = $2 AND estado = 'PENDIENTE' AND updated_at > now() - ($3 || ' minutes')::interval
+       AND datos->>'paso' IN ('AGENTE', 'MONTO')
+     ORDER BY updated_at DESC LIMIT 1`,
+    [q.userId, q.chatId, String(VENCE_MIN)]
+  );
+  return r.rows[0] ?? null;
 }
 
 async function procesarMensaje(msg: any) {
   const chat = msg.chat;
   if (!chat || chat.type !== "private" || !msg.from || typeof msg.text !== "string") return;
   const q: Quien = { chatId: String(chat.id), userId: String(msg.from.id), username: msg.from.username ?? null };
-  const enviar = (r: Respuesta) =>
-    tg("sendMessage", { chat_id: q.chatId, text: r.texto, parse_mode: "HTML", ...(r.botones ? { reply_markup: teclado(r.botones) } : {}) });
+  const enviar = (r: Respuesta, fijo = false) =>
+    tg("sendMessage", {
+      chat_id: q.chatId,
+      text: r.texto,
+      parse_mode: "HTML",
+      ...(r.botones ? { reply_markup: teclado(r.botones) } : fijo ? { reply_markup: TECLADO_FIJO } : {}),
+    });
 
-  if (!usuariosAutorizados().has(q.userId)) {
+  // Vincular: "/start CODIGO" (link del panel) o "vincular CODIGO". Va antes del control de acceso: es justamente cómo se
+  // obtiene.
+  const vinc = /^(?:\/start|vincular)\s+([A-Za-z0-9]{6,12})$/i.exec(msg.text.trim());
+  if (vinc) {
+    const r = await vincularConCodigo(vinc[1], q);
+    await enviar({ texto: r.startsWith("✅") ? `${r}\n\n${AYUDA}` : r }, r.startsWith("✅"));
+    return;
+  }
+
+  const acceso = await autorizar(q.userId);
+  if (!acceso.ok) {
     console.warn(`[telegram] mensaje de usuario no autorizado ${q.userId} (${q.username ?? "sin usuario"})`);
-    await enviar({ texto: `No estás autorizado para usar este bot.\nTu ID de Telegram es <code>${q.userId}</code>: pasáselo al administrador si tenés que usarlo.` });
+    await enviar({ texto: acceso.motivo });
     return;
   }
 
   const p = leerPedido(msg.text);
-  if (p.tipo === "AYUDA") return void (await enviar({ texto: `${AYUDA}\n\nTu ID de Telegram: <code>${q.userId}</code>` }));
+  if (p.tipo === "AYUDA") {
+    // Texto suelto en medio de un pedido: si está eligiendo agente es una búsqueda, si falta el monto es el monto.
+    const abierto = await pedidoAbierto(q);
+    if (abierto) return void (await enviar(await seguirConTexto(abierto.id, abierto.datos, msg.text)));
+    return void (await enviar({ texto: AYUDA }, true));
+  }
   if (p.tipo === "ERROR") return void (await enviar({ texto: p.mensaje }));
 
   await asegurarTablaTelegram();
+  // Un pedido nuevo cierra los que hubieran quedado a medias: así un botón viejo no confirma algo que ya no se ve.
+  await pool.query(
+    `UPDATE telegram_operaciones SET estado = 'CANCELADA', updated_at = now() WHERE tg_user_id = $1 AND estado = 'PENDIENTE'`,
+    [q.userId]
+  );
   const id = idCorto();
   const datos: Datos =
-    p.tipo === "SALDO" ? { tipo: "SALDO", nombre: p.nombre } : { tipo: p.tipo, nombre: p.nombre, importe: p.importe, usdtPedido: p.usdtReal };
+    p.tipo === "SALDO"
+      ? { tipo: "SALDO", nombre: p.nombre }
+      : { tipo: p.tipo, nombre: p.nombre, ...(p.importe ? { importe: p.importe } : {}), usdtPedido: p.usdtReal };
   await pool.query(
-    `INSERT INTO telegram_operaciones (id, chat_id, tg_user_id, tg_username, tipo, datos, texto) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-    [id, q.chatId, q.userId, q.username, datos.tipo, JSON.stringify(datos), msg.text.slice(0, 500)]
+    `INSERT INTO telegram_operaciones (id, chat_id, tg_user_id, tg_username, tipo, datos, texto, panel_user_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [id, q.chatId, q.userId, q.username, datos.tipo, JSON.stringify(datos), msg.text.slice(0, 500), acceso.panelUserId]
   );
   try {
-    await enviar(await avanzar(id, datos));
+    await enviar(await avanzar(id, datos), true);
   } catch (err: any) {
     await pool.query(`UPDATE telegram_operaciones SET estado = 'ERROR', error = $2, updated_at = now() WHERE id = $1`, [id, String(err?.message ?? err)]);
     await enviar({ texto: `No pude armar el pedido: ${escaparHtml(String(err?.message ?? err))}` });
   }
+}
+
+async function seguirConTexto(opId: string, d: Datos, texto: string): Promise<Respuesta> {
+  if (d.paso === "MONTO") {
+    const n = leerImporte(texto.trim().split(/\s+/)[0] ?? "");
+    if (n === null) return { texto: "No entendí el monto. Escribí solo el número, por ejemplo <code>5000</code>.", botones: [[{ text: "✖ Cancelar", callback_data: `no:${opId}` }]] };
+    d.importe = n;
+    return avanzar(opId, d);
+  }
+  // Búsqueda dentro de la lista que se estaba mostrando.
+  const busca = texto.trim().toLowerCase();
+  const base = d.agentes ?? [];
+  const exactos = base.filter((a) => a.name.toLowerCase() === busca);
+  const hallados = exactos.length ? exactos : base.filter((a) => a.name.toLowerCase().includes(busca));
+  if (hallados.length === 0) {
+    return { texto: `No hay ningún agente con "${escaparHtml(texto.trim())}" en la lista. Probá con otra parte del nombre.`, botones: botonesAgentes(opId, d) };
+  }
+  if (hallados.length === 1) {
+    d.agentId = hallados[0].id;
+    return avanzar(opId, d);
+  }
+  d.agentes = hallados;
+  d.pagina = 0;
+  await guardar(opId, d);
+  return { texto: `Encontré ${hallados.length}. ¿Cuál es?`, botones: botonesAgentes(opId, d) };
 }
 
 async function procesarBoton(cb: any) {
@@ -388,20 +613,21 @@ async function procesarBoton(cb: any) {
       ...(r.botones ? { reply_markup: teclado(r.botones) } : {}),
     });
 
-  if (!usuariosAutorizados().has(userId)) return void (await responder("No estás autorizado."));
-  const m = /^(ag|cl|ok|no):([a-z0-9]+)(?::(\d+))?$/.exec(String(cb.data ?? ""));
+  const acceso = await autorizar(userId);
+  if (!acceso.ok) return void (await responder("No estás autorizado."));
+  const m = /^(ag|cl|pg|us|ok|no):([a-z0-9]+)(?::(\d+))?$/.exec(String(cb.data ?? ""));
   if (!m) return void (await responder());
   const [, accion, opId, idxTxt] = m;
 
   await asegurarTablaTelegram();
   const op = (await pool.query(`SELECT * FROM telegram_operaciones WHERE id = $1`, [opId])).rows[0];
   if (!op || op.tg_user_id !== userId || op.chat_id !== chatId) return void (await responder("Este pedido no es tuyo."));
-  const vencida = Date.now() - new Date(op.created_at).getTime() > VENCE_MIN * 60_000;
+  const vencida = Date.now() - new Date(op.updated_at).getTime() > VENCE_MIN * 60_000;
   if (op.estado !== "PENDIENTE") return void (await responder("Este pedido ya se cerró."));
   if (vencida) {
     await pool.query(`UPDATE telegram_operaciones SET estado = 'VENCIDA', updated_at = now() WHERE id = $1 AND estado = 'PENDIENTE'`, [opId]);
     await responder("Venció.");
-    await editar({ texto: "⌛ Este pedido venció sin confirmarse. No se anotó nada. Mandalo de nuevo." });
+    await editar({ texto: "⌛ Este pedido venció sin confirmarse. No se anotó nada. Empezalo de nuevo." });
     return;
   }
   const d: Datos = op.datos;
@@ -410,6 +636,22 @@ async function procesarBoton(cb: any) {
     await pool.query(`UPDATE telegram_operaciones SET estado = 'CANCELADA', updated_at = now() WHERE id = $1 AND estado = 'PENDIENTE'`, [opId]);
     await responder("Cancelado.");
     await editar({ texto: "✖ Cancelado. No se anotó nada." });
+    return;
+  }
+  if (accion === "pg") {
+    const nueva = Number(idxTxt);
+    await responder();
+    if (nueva === (d.pagina ?? 0)) return;
+    d.pagina = nueva;
+    await guardar(opId, d);
+    await editar({ texto: `¿A quién querés ${verboDe(d)}? Tocá el nombre, o escribí parte del nombre para buscarlo.`, botones: botonesAgentes(opId, d) });
+    return;
+  }
+  if (accion === "us") {
+    if (d.paso !== "CONFIRMAR") return void (await responder());
+    d.usdtPedido = !d.usdtReal;
+    await responder(d.usdtPedido ? "Con USDT real" : "Sin USDT real");
+    await editar(await avanzar(opId, d));
     return;
   }
   if (accion === "ag" || accion === "cl") {
@@ -430,14 +672,17 @@ async function procesarBoton(cb: any) {
   }
 
   // Confirmar: se reclama la fila; si dos toques llegan juntos, solo uno pasa.
-  if (!d.cuenta || !d.clubId || !d.importe || (d.tipo !== "CARGA" && d.tipo !== "DESCARGA")) return void (await responder("Falta un dato."));
+  if (d.paso !== "CONFIRMAR" || !d.cuenta || !d.clubId || !d.importe || (d.tipo !== "CARGA" && d.tipo !== "DESCARGA")) {
+    return void (await responder("Falta un dato."));
+  }
   const reclamo = await pool.query(
     `UPDATE telegram_operaciones SET estado = 'PROCESANDO', updated_at = now() WHERE id = $1 AND estado = 'PENDIENTE' RETURNING id`,
     [opId]
   );
   if (!reclamo.rowCount) return void (await responder("Este pedido ya se cerró."));
   await responder("Anotando…");
-  const quien = etiquetaQuien({ chatId, userId, username: op.tg_username });
+  const tgQuien = etiquetaQuien({ chatId, userId, username: op.tg_username });
+  const quien = acceso.panelEmail ? `${acceso.panelEmail} por Telegram` : `Telegram ${tgQuien}`;
   try {
     const r = await registrarMovimientoSupervisor({
       supervisorAgentId: d.cuenta.ownerId,
@@ -446,8 +691,8 @@ async function procesarBoton(cb: any) {
       type: d.tipo,
       amount: d.importe,
       usdtReal: !!d.usdtReal,
-      notes: `Desde Telegram (${quien})`,
-      createdBy: `telegram:${quien} (${userId})`,
+      notes: `Desde Telegram (${acceso.panelEmail ?? tgQuien})`,
+      createdBy: acceso.panelEmail ? `${acceso.panelEmail} (telegram ${userId})` : `telegram:${tgQuien} (${userId})`,
     });
     await pool.query(
       `UPDATE telegram_operaciones SET estado = 'CONFIRMADA', movimiento_id = $2, updated_at = now() WHERE id = $1`,
@@ -460,11 +705,49 @@ async function procesarBoton(cb: any) {
         `USDT real: ${d.usdtReal ? "sí" : "no"}\n\n` +
         `Fichas: ${fmt(r.fichasAnterior)} → <b>${fmt(r.fichasNuevo)}</b>\n` +
         `Cuenta corriente: ${fmt(r.ccAnterior)} → <b>${fmt(r.ccNuevo)}</b>\n\n` +
-        `Queda en el historial de la cuenta como "Desde Telegram (${escaparHtml(quien)})". Si hay que deshacerlo, se revierte desde el panel.`,
+        `Queda en el historial a nombre de ${escaparHtml(quien)}. Si hay que deshacerlo, se revierte desde el panel.`,
     });
   } catch (err: any) {
     const mensaje = String(err?.message ?? err);
     await pool.query(`UPDATE telegram_operaciones SET estado = 'ERROR', error = $2, updated_at = now() WHERE id = $1`, [opId, mensaje]);
     await editar({ texto: `❌ No se anotó: ${escaparHtml(mensaje)}` });
   }
+}
+
+// ----------------------------------------------------------------------------------------------------------------
+// Panel: vincular Telegram a un usuario ADMIN
+// ----------------------------------------------------------------------------------------------------------------
+
+let botUsername: string | null = null;
+export async function nombreDelBot(): Promise<string | null> {
+  if (botUsername) return botUsername;
+  try {
+    botUsername = (await tg<{ username: string }>("getMe", {})).username;
+  } catch {
+    return null;
+  }
+  return botUsername;
+}
+
+export async function estadoVinculo(userId: string) {
+  await asegurarTablaTelegram();
+  const v = (await pool.query(`SELECT tg_username, created_at FROM telegram_vinculos WHERE user_id = $1`, [userId])).rows[0];
+  return { vinculado: !!v, tgUsername: v?.tg_username ?? null, desde: v?.created_at ?? null, bot: await nombreDelBot() };
+}
+
+export async function generarCodigoVinculo(userId: string) {
+  await asegurarTablaTelegram();
+  const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.randomBytes(8);
+  const codigo = Array.from(bytes, (b) => letras[b % letras.length]).join("");
+  await pool.query(`DELETE FROM telegram_codigos WHERE user_id = $1 AND usado_at IS NULL`, [userId]);
+  await pool.query(`INSERT INTO telegram_codigos (codigo, user_id, expira_at) VALUES ($1, $2, now() + interval '10 minutes')`, [codigo, userId]);
+  const bot = await nombreDelBot();
+  return { codigo, bot, link: bot ? `https://t.me/${bot}?start=${codigo}` : null, venceEnMin: 10 };
+}
+
+export async function desvincular(userId: string) {
+  await asegurarTablaTelegram();
+  await pool.query(`DELETE FROM telegram_vinculos WHERE user_id = $1`, [userId]);
+  return { ok: true };
 }
