@@ -5,7 +5,7 @@
 import { Router } from "express";
 import crypto from "node:crypto";
 import { tg, telegramToken, telegramWebhookSecret, usuariosAutorizados, webhookUrlEsperada } from "../lib/telegram.js";
-import { procesarUpdate, estadoVinculo, generarCodigoVinculo, desvincular } from "../repo/telegramBot.js";
+import { procesarUpdate, asegurarComandos, estadoVinculo, generarCodigoVinculo, desvincular } from "../repo/telegramBot.js";
 import { requireAuth, requireAdmin, type AuthedRequest } from "../lib/auth.js";
 
 export const telegramRouter = Router();
@@ -51,6 +51,8 @@ telegramRouter.get("/estado", async (_req, res) => {
       info = await tg("getWebhookInfo", {});
       recienConectado = true;
     }
+    // Menú "/" y el cartel que Telegram muestra antes de Iniciar: se dejan configurados también desde acá.
+    await asegurarComandos();
     const usuarios = usuariosAutorizados().size;
     res.json({
       ok: info.url === url && usuarios > 0,

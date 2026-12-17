@@ -499,7 +499,7 @@ async function vincularConCodigo(codigo: string, q: Quien): Promise<string> {
 }
 
 let comandosListos = false;
-async function asegurarComandos() {
+export async function asegurarComandos() {
   if (comandosListos) return;
   comandosListos = true;
   await tg("setMyDescription", { description: DESCRIPCION_BOT }).catch(() => {});
