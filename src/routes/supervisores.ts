@@ -18,6 +18,7 @@ import {
   migrarSaldoHistoricoSupervisor,
   listMigracionHistorica,
   getHistorialSaldoSupervisor,
+  getHistorialCierresSupervisor,
   previsualizarImportacionSaldos,
   importarSaldosSupervisor,
   listSaldosPorAgenteSupervisor,
@@ -236,6 +237,15 @@ supervisoresRouter.post("/:id/migracion-historica", requireAuth, requireAdmin, a
 // ---------------------------------------------------------------------------------------------
 // Cierre semanal consolidado (14/10/2026, pedido de Leo) -- ver repo/supervisores.ts.
 // ---------------------------------------------------------------------------------------------
+
+// Va antes de "/:id/cierre-semanal/:weekStart" para que "historial" no se lea como una semana.
+supervisoresRouter.get("/:id/cierre-semanal/historial", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    res.json(await getHistorialCierresSupervisor(req.params.id));
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
 
 supervisoresRouter.get("/:id/cierre-semanal/semanas", requireAuth, requireAdmin, async (req, res) => {
   res.json(await getSemanasDisponiblesSupervisor(req.params.id));

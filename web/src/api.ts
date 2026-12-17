@@ -512,6 +512,7 @@ export const api = {
     data: { lineas: { agentId: string; clubId?: string | null; fichasMigradas: number; pendienteMigrado: number; notes?: string | null }[] }
   ) => request(`/supervisores/${supervisorId}/migracion-historica`, { method: "POST", body: JSON.stringify(data) }),
   // Cierre semanal consolidado (14/10/2026, pedido de Leo) -- ver repo/supervisores.ts.
+  historialCierresSupervisor: (supervisorId: string) => request(`/supervisores/${supervisorId}/cierre-semanal/historial`),
   semanasCierreSupervisor: (supervisorId: string) => request(`/supervisores/${supervisorId}/cierre-semanal/semanas`),
   cierreSemanalSupervisor: (supervisorId: string, weekStart: string) =>
     request(`/supervisores/${supervisorId}/cierre-semanal/${weekStart}`),
