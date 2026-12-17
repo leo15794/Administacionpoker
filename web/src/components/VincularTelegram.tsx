@@ -10,6 +10,7 @@ export default function VincularTelegram({ onClose }: { onClose: () => void }) {
   const [codigo, setCodigo] = useState<Awaited<ReturnType<typeof api.telegramCodigo>> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [copiado, setCopiado] = useState(false);
 
   const refrescar = () => api.telegramVinculo().then(setEstado).catch((e) => setError(e.message));
   useEffect(() => {
@@ -34,6 +35,7 @@ export default function VincularTelegram({ onClose }: { onClose: () => void }) {
     setError(null);
     setCargando(true);
     try {
+      setCopiado(false);
       setCodigo(await api.telegramCodigo());
     } catch (e: any) {
       setError(e.message);
@@ -71,18 +73,27 @@ export default function VincularTelegram({ onClose }: { onClose: () => void }) {
           </div>
           {codigo ? (
             <div className="card" style={{ padding: 12 }}>
-              {codigo.link ? (
-                <>
-                  <a className="btn" href={codigo.link} target="_blank" rel="noreferrer">
-                    Abrir Telegram y vincular
-                  </a>
-                  <div className="muted text-xs mt-1">
-                    Se abre el bot; tocá <b>Iniciar</b> (o <b>Start</b>). Si no se abre, mandale al bot: <code>vincular {codigo.codigo}</code>
-                  </div>
-                </>
-              ) : (
-                <div>
-                  Mandale al bot: <code>vincular {codigo.codigo}</code>
+              <div className="muted text-xs">
+                1. Abrí {codigo.bot ? <b>@{codigo.bot}</b> : "el bot"} en Telegram. 2. Escribile este código:
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "8px 0" }}>
+                <code style={{ fontSize: 28, fontWeight: 700, letterSpacing: 4, padding: "6px 12px", userSelect: "all" }}>{codigo.codigo}</code>
+                <button
+                  className="btn secondary"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(codigo.codigo).then(() => setCopiado(true)).catch(() => {});
+                  }}
+                >
+                  {copiado ? "Copiado ✓" : "Copiar"}
+                </button>
+              </div>
+              {codigo.link && (
+                <div className="muted text-xs">
+                  O, desde este dispositivo:{" "}
+                  <a href={codigo.link} target="_blank" rel="noreferrer">
+                    abrir el bot con el código ya puesto
+                  </a>{" "}
+                  (tocá <b>Iniciar</b>).
                 </div>
               )}
               <div className="muted text-xs mt-1">El código sirve una sola vez y vence en {codigo.venceEnMin} minutos.</div>
