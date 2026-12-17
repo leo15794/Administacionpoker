@@ -2663,3 +2663,21 @@ CREATE TABLE IF NOT EXISTS alertas_descartadas (
   descartada_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, alerta_id)
 );
+
+-- Bot de Telegram (17/12/2026, pedido de Leo: cargar/descargar fichas desde Telegram). Un registro por pedido al bot:
+-- quién lo pidió (ID y usuario de Telegram), qué escribió, cómo terminó y, si se confirmó, el supervisor_movimientos que
+-- generó. También la crea repo/telegramBot.ts en el primer pedido (asegurarTablaTelegram).
+CREATE TABLE IF NOT EXISTS telegram_operaciones (
+  id          TEXT PRIMARY KEY,
+  chat_id     TEXT NOT NULL,
+  tg_user_id  TEXT NOT NULL,
+  tg_username TEXT,
+  tipo        TEXT NOT NULL,
+  estado      TEXT NOT NULL DEFAULT 'PENDIENTE',
+  datos       JSONB NOT NULL DEFAULT '{}'::jsonb,
+  texto       TEXT,
+  movimiento_id TEXT,
+  error       TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
