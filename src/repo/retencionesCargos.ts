@@ -36,6 +36,9 @@ export function asegurarTablasCargos(): Promise<void> {
         created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
         UNIQUE(adjustment_id, cuenta_agent_id)
       );
+      -- Por si la tabla quedó creada con la primera versión (PR #46, cuotas por período): agrega las columnas nuevas.
+      ALTER TABLE extraordinary_adjustment_cargos ADD COLUMN IF NOT EXISTS cuotas INTEGER NOT NULL DEFAULT 1;
+      ALTER TABLE extraordinary_adjustment_cargos ADD COLUMN IF NOT EXISTS cuotas_aplicadas INTEGER NOT NULL DEFAULT 0;
       CREATE INDEX IF NOT EXISTS extraordinary_adjustment_cargos_adj_idx ON extraordinary_adjustment_cargos(adjustment_id);
       CREATE INDEX IF NOT EXISTS extraordinary_adjustment_cargos_cuenta_idx ON extraordinary_adjustment_cargos(cuenta_agent_id);
       CREATE TABLE IF NOT EXISTS extraordinary_adjustment_cargo_cuotas (
