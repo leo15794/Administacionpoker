@@ -161,15 +161,16 @@ export default function GananciasPorPeriodo() {
           <button className="btn secondary small" onClick={() => setShowNuevoAjuste(true)}>+ Nuevo ajuste</button>
         </div>
         <div className="muted text-xs mb-3">
-          Pérdidas o retenciones extraordinarias (fichas confiscadas, retención de club, etc.) cuya parte a cargo de
-          DigiPlayers se descuenta de a cuotas contra la ganancia de los próximos períodos que se vayan cerrando.
+          Pérdidas o retenciones extraordinarias (fichas confiscadas, retención de club, etc.). La parte de DigiPlayers se
+          descuenta de a cuotas contra la ganancia de los próximos períodos que se vayan cerrando; la parte de cada
+          supervisor/agente a cargo se le descuenta de su cuenta corriente en esas mismas cuotas, al cerrar cada período.
         </div>
         {ajustes.length === 0 ? (
           <div className="muted">No hay ajustes extraordinarios cargados.</div>
         ) : (
           <table>
             <thead>
-              <tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th className="num">Absorbe DP</th><th>Cuotas</th><th className="num">Próxima cuota</th><th>Estado</th><th></th></tr>
+              <tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th className="num">Absorbe DP</th><th>A cargo de</th><th>Cuotas</th><th className="num">Próxima cuota</th><th>Estado</th><th></th></tr>
             </thead>
             <tbody>
               {ajustes.map((a) => (
@@ -178,6 +179,17 @@ export default function GananciasPorPeriodo() {
                   <td>{a.tipo}</td>
                   <td style={{ maxWidth: 320 }} title={a.descripcion}>{a.descripcion}</td>
                   <td className="num money">{usd(a.absorbe_digiplayers)}</td>
+                  <td className="text-xs">
+                    {a.cargos?.length ? (
+                      a.cargos.map((c: any) => (
+                        <div key={c.id} title={`Descontado hasta ahora: ${usd(c.descontado)}`}>
+                          {c.cuenta_nombre} <span className="money">{usd(c.monto)}</span>
+                        </div>
+                      ))
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </td>
                   <td>{a.periodos_aplicados} / {a.periodos_totales}</td>
                   <td className="num">{a.estado === "ACTIVO" ? usd(a.proximaCuota) : <span className="muted">—</span>}</td>
                   <td><span className={`badge ${a.estado === "ACTIVO" ? "neutral" : "pos"}`}>{a.estado === "ACTIVO" ? "Activo" : "Finalizado"}</span></td>
@@ -293,6 +305,14 @@ function ResumenPreview({ preview }: { preview: any }) {
           <div className="muted text-2xs mt-1">
             {preview.ajustesExtraordinariosDetalle.map((d: any) => (
               <div key={d.id}>{d.descripcion}: {usd(d.cuota)}</div>
+            ))}
+          </div>
+        )}
+        {preview.cuotasACargoDePersonas?.length > 0 && (
+          <div className="muted text-2xs mt-1">
+            <div>Se descuenta de la cuenta de:</div>
+            {preview.cuotasACargoDePersonas.map((c: any, i: number) => (
+              <div key={i}>{c.nombre}: {usd(c.cuota)}{c.totalCuotas > 1 ? ` (cuota ${c.nroCuota}/${c.totalCuotas})` : ""}</div>
             ))}
           </div>
         )}
@@ -439,6 +459,7 @@ function PeriodoDetalle({ id, onChanged }: { id: string; onChanged: () => void }
         gananciaAntesAjustesDp: periodo.ganancia_antes_ajustes_dp,
         ajustesExtraordinariosDp: periodo.ajustes_extraordinarios_dp,
         ajustesExtraordinariosDetalle: periodo.ajustesAplicados?.map((a: any) => ({ id: a.id, descripcion: a.descripcion, cuota: a.amount })),
+        cuotasACargoDePersonas: periodo.cargosAplicados?.map((c: any) => ({ nombre: c.nombre, cuota: c.cuota, totalCuotas: 1 })),
         gananciaNetaFinal: periodo.ganancia_neta_final,
       }
     : preview;
@@ -1051,6 +1072,16 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
   const [absorbeDigiplayers, setAbsorbeDigiplayers] = useState(ajuste ? String(ajuste.absorbe_digiplayers) : "0");
   const [absorbeAgente, setAbsorbeAgente] = useState(ajuste ? String(ajuste.absorbe_agente) : "0");
   const [absorbeSupervisor, setAbsorbeSupervisor] = useState(ajuste ? String(ajuste.absorbe_supervisor) : "0");
+  // Supervisores/agentes a cargo: su parte se les descuenta de la cuenta corriente, una cuota por período cerrado.
+  const [cargos, setCargos] = useState<{ cuentaAgentId: string; monto: string }[]>(
+    ajuste?.cargos?.map((c: any) => ({ cuentaAgentId: c.cuenta_agent_id, monto: String(c.monto) })) ?? []
+  );
+  const [cuentas, setCuentas] = useState<{ supervisores: any[]; agentes: any[] }>({ supervisores: [], agentes: [] });
+  useEffect(() => {
+    Promise.all([api.supervisoresConsolidados(), api.cuentasAgentes()])
+      .then(([supervisores, agentes]) => setCuentas({ supervisores, agentes }))
+      .catch(() => {});
+  }, []);
   const [modoDistribucion, setModoDistribucion] = useState<"IGUAL_POR_PERIODO" | "PERSONALIZADO">(ajuste?.modo_distribucion ?? "IGUAL_POR_PERIODO");
   const [periodosTotales, setPeriodosTotales] = useState(ajuste ? String(ajuste.periodos_totales) : "1");
   const [afectadoTipo, setAfectadoTipo] = useState(ajuste?.afectado_tipo ?? "");
@@ -1067,6 +1098,12 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
     if (!descripcion.trim()) return setMsg({ ok: false, text: "La descripción es obligatoria." });
     const monto = Number(montoOriginal);
     if (!(monto > 0)) return setMsg({ ok: false, text: "El monto original tiene que ser mayor a 0." });
+    if (!yaAplicado) {
+      if (cargos.some((c) => !c.cuentaAgentId)) return setMsg({ ok: false, text: "Elegí el supervisor o agente de cada fila (o quitá la fila)." });
+      if (cargos.some((c) => !(Number(c.monto) > 0))) return setMsg({ ok: false, text: "El monto a cargo de cada persona tiene que ser mayor a 0." });
+      const repartido = (Number(absorbeDigiplayers) || 0) + cargos.reduce((acc, c) => acc + Number(c.monto), 0);
+      if (repartido > monto + 0.005) return setMsg({ ok: false, text: `DigiPlayers + personas a cargo (${repartido.toFixed(2)}) supera el monto original (${monto.toFixed(2)}).` });
+    }
     setLoading(true);
     // Si ya tiene cuotas aplicadas, el backend rechaza el pedido entero si vienen presentes
     // estos 4 campos (aunque el valor sea el mismo) — se omiten del todo para poder editar el
@@ -1077,8 +1114,7 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
       descripcion: descripcion.trim(),
       responsable: responsable.trim() || null,
       clubAgencia: clubAgencia.trim() || null,
-      absorbeAgente: Number(absorbeAgente) || 0,
-      absorbeSupervisor: Number(absorbeSupervisor) || 0,
+      ...(cargos.length ? {} : { absorbeAgente: Number(absorbeAgente) || 0, absorbeSupervisor: Number(absorbeSupervisor) || 0 }),
       afectadoTipo: afectadoTipo.trim() || null,
       afectadoNombre: afectadoNombre.trim() || null,
       observaciones: observaciones.trim() || null,
@@ -1088,6 +1124,7 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
       data.absorbeDigiplayers = Number(absorbeDigiplayers) || 0;
       data.modoDistribucion = modoDistribucion;
       data.periodosTotales = modoDistribucion === "PERSONALIZADO" ? 1 : Math.max(1, Number(periodosTotales) || 1);
+      data.cargos = cargos.map((c) => ({ cuentaAgentId: c.cuentaAgentId, monto: Number(c.monto) }));
     }
     try {
       if (ajuste) await api.editarAjusteExtraordinario(ajuste.id, data);
@@ -1105,7 +1142,7 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
       {yaAplicado && (
         <div className="muted mb-3 text-xs">
           Este ajuste ya tiene {ajuste.periodos_aplicados} cuota(s) aplicada(s) — el monto, lo que absorbe DigiPlayers y la
-          cantidad de cuotas quedan bloqueados hasta reabrir esos períodos.
+          cantidad de cuotas y las personas a cargo quedan bloqueados hasta reabrir esos períodos.
         </div>
       )}
       <div className="form-grid">
@@ -1143,15 +1180,69 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
           <input value={responsable} onChange={(e) => setResponsable(e.target.value)} placeholder="Agente, Supervisor, Compartido, Otro" />
         </div>
       </div>
+      <div className="field">
+        <label>A cargo de supervisores / agentes (se les descuenta de la cuenta corriente)</label>
+        {cargos.length === 0 && <div className="muted text-xs mb-1">Nadie: lo que no pone DigiPlayers no se le descuenta a nadie.</div>}
+        {cargos.map((c, i) => {
+          const cuotas = modoDistribucion === "PERSONALIZADO" ? 1 : Math.max(1, Number(periodosTotales) || 1);
+          const porCuota = Number(c.monto) > 0 ? Number(c.monto) / cuotas : 0;
+          const elegidos = new Set(cargos.filter((_, j) => j !== i).map((x) => x.cuentaAgentId));
+          return (
+            <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
+              <select
+                value={c.cuentaAgentId}
+                disabled={yaAplicado}
+                onChange={(e) => setCargos(cargos.map((x, j) => (j === i ? { ...x, cuentaAgentId: e.target.value } : x)))}
+                style={{ flex: 2 }}
+              >
+                <option value="">Elegí supervisor o agente…</option>
+                <optgroup label="Supervisores">
+                  {cuentas.supervisores.filter((s) => !elegidos.has(s.id)).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </optgroup>
+                <optgroup label="Agentes">
+                  {cuentas.agentes.filter((s) => !elegidos.has(s.id)).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </optgroup>
+                {c.cuentaAgentId && ![...cuentas.supervisores, ...cuentas.agentes].some((s) => s.id === c.cuentaAgentId) && (
+                  <option value={c.cuentaAgentId}>{ajuste?.cargos?.find((x: any) => x.cuenta_agent_id === c.cuentaAgentId)?.cuenta_nombre ?? "(cuenta dada de baja)"}</option>
+                )}
+              </select>
+              <input
+                value={c.monto}
+                disabled={yaAplicado}
+                onChange={(e) => setCargos(cargos.map((x, j) => (j === i ? { ...x, monto: e.target.value } : x)))}
+                type="number"
+                step="0.01"
+                placeholder="Monto USD"
+                style={{ flex: 1 }}
+              />
+              <span className="muted text-xs" style={{ width: 150, flexShrink: 0 }}>
+                {porCuota > 0 && cuotas > 1 ? `${cuotas} cuotas de ${usd(porCuota)}` : ""}
+              </span>
+              {!yaAplicado && (
+                <button type="button" className="btn secondary small" onClick={() => setCargos(cargos.filter((_, j) => j !== i))}>Quitar</button>
+              )}
+            </div>
+          );
+        })}
+        {!yaAplicado && (
+          <button type="button" className="btn secondary small" onClick={() => setCargos([...cargos, { cuentaAgentId: "", monto: "" }])}>
+            + Agregar supervisor / agente
+          </button>
+        )}
+      </div>
       <div className="form-grid">
-        <div className="field">
-          <label>Absorbe agente (USD, informativo)</label>
-          <input value={absorbeAgente} onChange={(e) => setAbsorbeAgente(e.target.value)} type="number" step="0.01" />
-        </div>
-        <div className="field">
-          <label>Absorbe supervisor (USD, informativo)</label>
-          <input value={absorbeSupervisor} onChange={(e) => setAbsorbeSupervisor(e.target.value)} type="number" step="0.01" />
-        </div>
+        {cargos.length === 0 && (
+          <>
+            <div className="field">
+              <label>Absorbe agente (USD, solo informativo)</label>
+              <input value={absorbeAgente} onChange={(e) => setAbsorbeAgente(e.target.value)} type="number" step="0.01" />
+            </div>
+            <div className="field">
+              <label>Absorbe supervisor (USD, solo informativo)</label>
+              <input value={absorbeSupervisor} onChange={(e) => setAbsorbeSupervisor(e.target.value)} type="number" step="0.01" />
+            </div>
+          </>
+        )}
         <div className="field">
           <label>Modo de distribución</label>
           <select value={modoDistribucion} onChange={(e) => setModoDistribucion(e.target.value as any)} disabled={yaAplicado}>

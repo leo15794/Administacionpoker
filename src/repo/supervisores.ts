@@ -1954,3 +1954,46 @@ export async function rechazarSolicitudRetiro(solicitudId: string, motivo: strin
   if (!r.rows[0]) throw new Error("Solicitud no encontrada o ya resuelta.");
   return r.rows[0];
 }
+
+// Retención en cuotas (18/12/2026, pedido de Leo: "cuando nos retienen fichas, quiero poder agregar a un supervisor/agente
+// y que eso impacte de forma negativa"). Al cerrar un período de Ganancias, cada persona a cargo de un ajuste
+// extraordinario recibe su cuota como un AJUSTE de cuenta corriente negativo -- dentro de la MISMA transacción del cierre
+// (por eso recibe el client). Nunca toca Wallet Manos ni fichas. Ver repo/retencionesCargos.ts.
+export async function registrarCargoRetencionEnCuenta(
+  client: PoolClient,
+  input: { cuentaAgentId: string; monto: number; notes: string; createdBy?: string | null }
+): Promise<string> {
+  const monto = round2(input.monto);
+  if (!(monto > 0)) throw new Error("La cuota a descontar tiene que ser mayor a 0.");
+  const owner = await client.query(`SELECT a.id, a.name, a.account_type,
+      EXISTS (SELECT 1 FROM agents sub WHERE sub.supervisor = a.name) AS tiene_subs
+    FROM agents a WHERE a.id = $1`, [input.cuentaAgentId]);
+  if (!owner.rows[0]) throw new Error("No se encontró la cuenta a la que se le descuenta la retención.");
+  const individual = owner.rows[0].account_type !== "SUPERVISOR" && !owner.rows[0].tiene_subs;
+  const cuenta = await getCuentaParaUpdate(client, input.cuentaAgentId);
+  const fichas = Number(cuenta.fichas_reales);
+  const ccAnterior = Number(cuenta.cuenta_corriente);
+  const ccNuevo = round2(ccAnterior - monto);
+  const id = newId("svmov");
+  await client.query(
+    `INSERT INTO supervisor_movimientos
+      (id, supervisor_agent_id, club_id, agent_id, type, amount, fichas_reales_delta, cuenta_corriente_delta,
+       usdt_real, saldo_anterior_fichas, saldo_anterior_cc, saldo_nuevo_fichas, saldo_nuevo_cc, notes, created_by)
+     VALUES ($1,$2,NULL,$3,'AJUSTE',$4,0,$4,false,$5,$6,$5,$7,$8,$9)`,
+    [id, input.cuentaAgentId, individual ? input.cuentaAgentId : null, -monto, fichas, ccAnterior, ccNuevo, input.notes, input.createdBy ?? null]
+  );
+  await client.query(`UPDATE supervisor_cuentas SET cuenta_corriente = $1, updated_at = now() WHERE id = $2`, [ccNuevo, cuenta.id]);
+  return id;
+}
+
+// Deshace (dentro de una transacción ajena) un cargo de retención registrado con la función de arriba: lo marca REVERTIDO
+// y devuelve el importe a la cuenta corriente. Si alguien ya lo había revertido a mano desde la cuenta, no hace nada.
+export async function revertirCargoRetencionEnCuenta(client: PoolClient, movimientoId: string) {
+  const movRes = await client.query(`SELECT * FROM supervisor_movimientos WHERE id = $1 FOR UPDATE`, [movimientoId]);
+  const mov = movRes.rows[0];
+  if (!mov || mov.status === "REVERTIDO") return;
+  const cuenta = await getCuentaParaUpdate(client, mov.supervisor_agent_id);
+  const ccNuevo = round2(Number(cuenta.cuenta_corriente) - Number(mov.cuenta_corriente_delta));
+  await client.query(`UPDATE supervisor_cuentas SET cuenta_corriente = $1, updated_at = now() WHERE id = $2`, [ccNuevo, cuenta.id]);
+  await client.query(`UPDATE supervisor_movimientos SET status = 'REVERTIDO' WHERE id = $1`, [movimientoId]);
+}

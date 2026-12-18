@@ -42,6 +42,7 @@ const ajusteSchema = z.object({
   afectadoTipo: z.string().nullable().optional(),
   afectadoNombre: z.string().nullable().optional(),
   observaciones: z.string().nullable().optional(),
+  cargos: z.array(z.object({ cuentaAgentId: z.string().min(1), monto: z.number().positive() })).optional(),
 });
 
 profitPeriodsRouter.post("/ajustes", requireAuth, requireAdmin, async (req: AuthedRequest, res) => {
