@@ -171,30 +171,41 @@ export default function GananciasPorPeriodo() {
         ) : (
           <table>
             <thead>
-              <tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th className="num">Absorbe DP</th><th>A cargo de (por cierre semanal)</th><th>Cuotas DP</th><th className="num">Próxima cuota</th><th>Estado</th><th></th></tr>
+              <tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th>DigiPlayers (cuota por período)</th><th>Supervisores / agentes (cuota por cierre semanal)</th><th>Estado</th><th></th></tr>
             </thead>
             <tbody>
-              {ajustes.map((a) => (
+              {ajustes.map((a) => {
+                const dpActivo = a.estado === "ACTIVO" && Number(a.absorbe_digiplayers) > 0;
+                const personasPendientes = (a.cargos ?? []).some((c: any) => c.cuotas_aplicadas < c.cuotas);
+                const activo = dpActivo || personasPendientes;
+                return (
                 <tr key={a.id}>
                   <td>{dateShort(a.occurred_at)}</td>
                   <td>{a.tipo}</td>
-                  <td style={{ maxWidth: 320 }} title={a.descripcion}>{a.descripcion}</td>
-                  <td className="num money">{usd(a.absorbe_digiplayers)}</td>
+                  <td style={{ maxWidth: 280 }} title={a.descripcion}>{a.descripcion}</td>
+                  <td className="text-xs">
+                    {Number(a.absorbe_digiplayers) > 0 ? (
+                      <>
+                        <div><span className="money">{usd(a.absorbe_digiplayers)}</span> <span className="muted">· {a.periodos_aplicados}/{a.periodos_totales} períodos</span></div>
+                        <div className="muted">{dpActivo ? <>próxima <b>{usd(a.proximaCuota)}</b></> : "terminado"}</div>
+                      </>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </td>
                   <td className="text-xs">
                     {a.cargos?.length ? (
                       a.cargos.map((c: any) => (
-                        <div key={c.id} title={`Descontado hasta ahora: ${usd(c.descontado)}`}>
-                          {c.cuenta_nombre} <span className="money">{usd(c.monto)}</span>{" "}
-                          <span className="muted">· {c.cuotas_aplicadas}/{c.cuotas} cierres</span>
+                        <div key={c.id} title={`Descontado hasta ahora: ${usd(c.descontado)}`} style={{ marginBottom: 2 }}>
+                          <div>{c.cuenta_nombre} <span className="money">{usd(c.monto)}</span> <span className="muted">· {c.cuotas_aplicadas}/{c.cuotas} cierres</span></div>
+                          <div className="muted">{c.cuotas_aplicadas < c.cuotas ? <>próxima <b>{usd(c.proximaCuota)}</b></> : "terminado"}</div>
                         </div>
                       ))
                     ) : (
                       <span className="muted">—</span>
                     )}
                   </td>
-                  <td>{a.periodos_aplicados} / {a.periodos_totales}</td>
-                  <td className="num">{a.estado === "ACTIVO" ? usd(a.proximaCuota) : <span className="muted">—</span>}</td>
-                  <td><span className={`badge ${a.estado === "ACTIVO" ? "neutral" : "pos"}`}>{a.estado === "ACTIVO" ? "Activo" : "Finalizado"}</span></td>
+                  <td><span className={`badge ${activo ? "neutral" : "pos"}`}>{activo ? "Activo" : "Finalizado"}</span></td>
                   <td className="row-actions">
                     <button className="btn secondary small" onClick={() => setShowEditarAjuste(a)}>Editar</button>
                     <button
@@ -207,7 +218,8 @@ export default function GananciasPorPeriodo() {
                     </button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}

@@ -36,8 +36,16 @@ export function asegurarTablasCargos(): Promise<void> {
         created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
         UNIQUE(adjustment_id, cuenta_agent_id)
       );
-      -- Por si la tabla quedó creada con la primera versión (PR #46, cuotas por período): agrega las columnas nuevas.
-      ALTER TABLE extraordinary_adjustment_cargos ADD COLUMN IF NOT EXISTS cuotas INTEGER NOT NULL DEFAULT 1;
+      -- Por si la tabla quedó creada con la primera versión (PR #46, cuotas por período): agrega las columnas nuevas y a
+      -- lo ya cargado le deja la misma cantidad de cuotas que tenía (las del ajuste), ahora contadas en cierres semanales.
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                       WHERE table_name = 'extraordinary_adjustment_cargos' AND column_name = 'cuotas') THEN
+          ALTER TABLE extraordinary_adjustment_cargos ADD COLUMN cuotas INTEGER NOT NULL DEFAULT 1;
+          UPDATE extraordinary_adjustment_cargos c SET cuotas = e.periodos_totales
+            FROM extraordinary_adjustments e WHERE e.id = c.adjustment_id;
+        END IF;
+      END $$;
       ALTER TABLE extraordinary_adjustment_cargos ADD COLUMN IF NOT EXISTS cuotas_aplicadas INTEGER NOT NULL DEFAULT 0;
       CREATE INDEX IF NOT EXISTS extraordinary_adjustment_cargos_adj_idx ON extraordinary_adjustment_cargos(adjustment_id);
       CREATE INDEX IF NOT EXISTS extraordinary_adjustment_cargos_cuenta_idx ON extraordinary_adjustment_cargos(cuenta_agent_id);
