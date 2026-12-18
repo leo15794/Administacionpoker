@@ -768,7 +768,7 @@ export const api = {
     afectadoTipo?: string | null;
     afectadoNombre?: string | null;
     observaciones?: string | null;
-    cargos?: { cuentaAgentId: string; monto: number }[];
+    cargos?: { cuentaAgentId: string; monto: number; cuotas?: number }[];
   }) => request("/profit-periods/ajustes", { method: "POST", body: JSON.stringify(data) }),
   editarAjusteExtraordinario: (id: string, data: Record<string, any>) =>
     request(`/profit-periods/ajustes/${id}`, { method: "PUT", body: JSON.stringify(data) }),

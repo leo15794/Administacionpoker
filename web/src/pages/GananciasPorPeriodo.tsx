@@ -163,14 +163,15 @@ export default function GananciasPorPeriodo() {
         <div className="muted text-xs mb-3">
           Pérdidas o retenciones extraordinarias (fichas confiscadas, retención de club, etc.). La parte de DigiPlayers se
           descuenta de a cuotas contra la ganancia de los próximos períodos que se vayan cerrando; la parte de cada
-          supervisor/agente a cargo se le descuenta de su cuenta corriente en esas mismas cuotas, al cerrar cada período.
+          supervisor/agente a cargo se le descuenta de su cuenta corriente de a cuotas, una en cada cierre semanal que
+          se le aplica.
         </div>
         {ajustes.length === 0 ? (
           <div className="muted">No hay ajustes extraordinarios cargados.</div>
         ) : (
           <table>
             <thead>
-              <tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th className="num">Absorbe DP</th><th>A cargo de</th><th>Cuotas</th><th className="num">Próxima cuota</th><th>Estado</th><th></th></tr>
+              <tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th className="num">Absorbe DP</th><th>A cargo de (por cierre semanal)</th><th>Cuotas DP</th><th className="num">Próxima cuota</th><th>Estado</th><th></th></tr>
             </thead>
             <tbody>
               {ajustes.map((a) => (
@@ -183,7 +184,8 @@ export default function GananciasPorPeriodo() {
                     {a.cargos?.length ? (
                       a.cargos.map((c: any) => (
                         <div key={c.id} title={`Descontado hasta ahora: ${usd(c.descontado)}`}>
-                          {c.cuenta_nombre} <span className="money">{usd(c.monto)}</span>
+                          {c.cuenta_nombre} <span className="money">{usd(c.monto)}</span>{" "}
+                          <span className="muted">· {c.cuotas_aplicadas}/{c.cuotas} cierres</span>
                         </div>
                       ))
                     ) : (
@@ -305,14 +307,6 @@ function ResumenPreview({ preview }: { preview: any }) {
           <div className="muted text-2xs mt-1">
             {preview.ajustesExtraordinariosDetalle.map((d: any) => (
               <div key={d.id}>{d.descripcion}: {usd(d.cuota)}</div>
-            ))}
-          </div>
-        )}
-        {preview.cuotasACargoDePersonas?.length > 0 && (
-          <div className="muted text-2xs mt-1">
-            <div>Se descuenta de la cuenta de:</div>
-            {preview.cuotasACargoDePersonas.map((c: any, i: number) => (
-              <div key={i}>{c.nombre}: {usd(c.cuota)}{c.totalCuotas > 1 ? ` (cuota ${c.nroCuota}/${c.totalCuotas})` : ""}</div>
             ))}
           </div>
         )}
@@ -459,7 +453,6 @@ function PeriodoDetalle({ id, onChanged }: { id: string; onChanged: () => void }
         gananciaAntesAjustesDp: periodo.ganancia_antes_ajustes_dp,
         ajustesExtraordinariosDp: periodo.ajustes_extraordinarios_dp,
         ajustesExtraordinariosDetalle: periodo.ajustesAplicados?.map((a: any) => ({ id: a.id, descripcion: a.descripcion, cuota: a.amount })),
-        cuotasACargoDePersonas: periodo.cargosAplicados?.map((c: any) => ({ nombre: c.nombre, cuota: c.cuota, totalCuotas: 1 })),
         gananciaNetaFinal: periodo.ganancia_neta_final,
       }
     : preview;
@@ -1073,9 +1066,11 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
   const [absorbeAgente, setAbsorbeAgente] = useState(ajuste ? String(ajuste.absorbe_agente) : "0");
   const [absorbeSupervisor, setAbsorbeSupervisor] = useState(ajuste ? String(ajuste.absorbe_supervisor) : "0");
   // Supervisores/agentes a cargo: su parte se les descuenta de la cuenta corriente, una cuota por período cerrado.
-  const [cargos, setCargos] = useState<{ cuentaAgentId: string; monto: string }[]>(
-    ajuste?.cargos?.map((c: any) => ({ cuentaAgentId: c.cuenta_agent_id, monto: String(c.monto) })) ?? []
+  const [cargos, setCargos] = useState<{ cuentaAgentId: string; monto: string; cuotas: string }[]>(
+    ajuste?.cargos?.map((c: any) => ({ cuentaAgentId: c.cuenta_agent_id, monto: String(c.monto), cuotas: String(c.cuotas ?? 1) })) ?? []
   );
+  // A las personas se les cobra por cierre semanal, aparte de DigiPlayers: se bloquean recién cuando ya se les descontó algo.
+  const cargosBloqueados = (ajuste?.cargos ?? []).some((c: any) => Number(c.cuotas_aplicadas) > 0);
   const [cuentas, setCuentas] = useState<{ supervisores: any[]; agentes: any[] }>({ supervisores: [], agentes: [] });
   useEffect(() => {
     Promise.all([api.supervisoresConsolidados(), api.cuentasAgentes()])
@@ -1098,7 +1093,7 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
     if (!descripcion.trim()) return setMsg({ ok: false, text: "La descripción es obligatoria." });
     const monto = Number(montoOriginal);
     if (!(monto > 0)) return setMsg({ ok: false, text: "El monto original tiene que ser mayor a 0." });
-    if (!yaAplicado) {
+    if (!cargosBloqueados) {
       if (cargos.some((c) => !c.cuentaAgentId)) return setMsg({ ok: false, text: "Elegí el supervisor o agente de cada fila (o quitá la fila)." });
       if (cargos.some((c) => !(Number(c.monto) > 0))) return setMsg({ ok: false, text: "El monto a cargo de cada persona tiene que ser mayor a 0." });
       const repartido = (Number(absorbeDigiplayers) || 0) + cargos.reduce((acc, c) => acc + Number(c.monto), 0);
@@ -1124,7 +1119,9 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
       data.absorbeDigiplayers = Number(absorbeDigiplayers) || 0;
       data.modoDistribucion = modoDistribucion;
       data.periodosTotales = modoDistribucion === "PERSONALIZADO" ? 1 : Math.max(1, Number(periodosTotales) || 1);
-      data.cargos = cargos.map((c) => ({ cuentaAgentId: c.cuentaAgentId, monto: Number(c.monto) }));
+    }
+    if (!cargosBloqueados) {
+      data.cargos = cargos.map((c) => ({ cuentaAgentId: c.cuentaAgentId, monto: Number(c.monto), cuotas: Math.max(1, Math.floor(Number(c.cuotas)) || 1) }));
     }
     try {
       if (ajuste) await api.editarAjusteExtraordinario(ajuste.id, data);
@@ -1142,7 +1139,7 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
       {yaAplicado && (
         <div className="muted mb-3 text-xs">
           Este ajuste ya tiene {ajuste.periodos_aplicados} cuota(s) aplicada(s) — el monto, lo que absorbe DigiPlayers y la
-          cantidad de cuotas y las personas a cargo quedan bloqueados hasta reabrir esos períodos.
+          cantidad de cuotas quedan bloqueados hasta reabrir esos períodos.
         </div>
       )}
       <div className="form-grid">
@@ -1181,17 +1178,17 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
         </div>
       </div>
       <div className="field">
-        <label>A cargo de supervisores / agentes (se les descuenta de la cuenta corriente)</label>
+        <label>A cargo de supervisores / agentes (monto · cantidad de cierres semanales)</label>
         {cargos.length === 0 && <div className="muted text-xs mb-1">Nadie: lo que no pone DigiPlayers no se le descuenta a nadie.</div>}
         {cargos.map((c, i) => {
-          const cuotas = modoDistribucion === "PERSONALIZADO" ? 1 : Math.max(1, Number(periodosTotales) || 1);
+          const cuotas = Math.max(1, Math.floor(Number(c.cuotas)) || 1);
           const porCuota = Number(c.monto) > 0 ? Number(c.monto) / cuotas : 0;
           const elegidos = new Set(cargos.filter((_, j) => j !== i).map((x) => x.cuentaAgentId));
           return (
             <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
               <select
                 value={c.cuentaAgentId}
-                disabled={yaAplicado}
+                disabled={cargosBloqueados}
                 onChange={(e) => setCargos(cargos.map((x, j) => (j === i ? { ...x, cuentaAgentId: e.target.value } : x)))}
                 style={{ flex: 2 }}
               >
@@ -1208,24 +1205,38 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
               </select>
               <input
                 value={c.monto}
-                disabled={yaAplicado}
+                disabled={cargosBloqueados}
                 onChange={(e) => setCargos(cargos.map((x, j) => (j === i ? { ...x, monto: e.target.value } : x)))}
                 type="number"
                 step="0.01"
                 placeholder="Monto USD"
+                title="Monto total a cargo de esta persona"
                 style={{ flex: 1 }}
               />
-              <span className="muted text-xs" style={{ width: 150, flexShrink: 0 }}>
-                {porCuota > 0 && cuotas > 1 ? `${cuotas} cuotas de ${usd(porCuota)}` : ""}
+              <input
+                value={c.cuotas}
+                disabled={cargosBloqueados}
+                onChange={(e) => setCargos(cargos.map((x, j) => (j === i ? { ...x, cuotas: e.target.value } : x)))}
+                type="number"
+                min={1}
+                step={1}
+                title="En cuántos cierres semanales se descuenta"
+                style={{ width: 70, flexShrink: 0 }}
+              />
+              <span className="muted text-xs" style={{ width: 170, flexShrink: 0 }}>
+                {porCuota > 0 ? (cuotas > 1 ? `${usd(porCuota)} por cierre` : "todo en el próximo cierre") : "cuotas (cierres)"}
               </span>
-              {!yaAplicado && (
+              {!cargosBloqueados && (
                 <button type="button" className="btn secondary small" onClick={() => setCargos(cargos.filter((_, j) => j !== i))}>Quitar</button>
               )}
             </div>
           );
         })}
-        {!yaAplicado && (
-          <button type="button" className="btn secondary small" onClick={() => setCargos([...cargos, { cuentaAgentId: "", monto: "" }])}>
+        {cargosBloqueados && (
+          <div className="muted text-xs mb-1">Ya se descontaron cuotas en cierres semanales: para cambiar esto hay que desaplicar esos cierres.</div>
+        )}
+        {!cargosBloqueados && (
+          <button type="button" className="btn secondary small" onClick={() => setCargos([...cargos, { cuentaAgentId: "", monto: "", cuotas: "1" }])}>
             + Agregar supervisor / agente
           </button>
         )}
@@ -1253,7 +1264,7 @@ function AjusteForm({ ajuste, onDone }: { ajuste?: any; onDone: () => void }) {
       </div>
       {modoDistribucion === "IGUAL_POR_PERIODO" && (
         <div className="field">
-          <label>Cantidad de períodos (cuotas)</label>
+          <label>Cantidad de períodos (cuotas de DigiPlayers)</label>
           <input value={periodosTotales} onChange={(e) => setPeriodosTotales(e.target.value)} type="number" min={1} step={1} disabled={yaAplicado} />
         </div>
       )}

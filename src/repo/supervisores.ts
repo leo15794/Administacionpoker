@@ -8,6 +8,12 @@ import { pool, newId } from "../db/pool.js";
 import type { PoolClient } from "pg";
 import { registrarAjusteTesoreria, revertirAjusteTesoreria } from "./treasury.js";
 import { getResumenAgentePDF } from "./agentesResumen.js";
+import {
+  asegurarTablasCargos,
+  retencionesPendientesDeCuenta,
+  aplicarRetencionesEnCierreSemanal,
+  revertirRetencionesDeCierreSemanal,
+} from "./retencionesCargos.js";
 
 function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -1614,6 +1620,7 @@ export async function getSemanasDisponiblesSupervisor(supervisorAgentId: string)
 }
 
 export async function getCierreSemanalSupervisor(supervisorAgentId: string, weekStart: string) {
+  await asegurarTablasCargos();
   const sup = await pool.query(`SELECT name, default_system FROM agents WHERE id = $1`, [supervisorAgentId]);
   if (!sup.rows[0]) throw new Error("Supervisor no encontrado.");
   const winLose = esSupervisorWinLose(sup.rows[0]);
@@ -1699,6 +1706,18 @@ export async function getCierreSemanalSupervisor(supervisorAgentId: string, week
     efectoCuentaCorriente: winLose ? totalCierre : aCuentaCorrienteTotal,
     agentesYaIncluidosEnSaldo: yaIncluidos.rows.map((r) => r.name as string),
     aplicado: aplicado.rows[0] ?? null,
+    // Cuotas de retenciones (Ganancias por período → Ajustes extraordinarios) que se le descuentan al aplicar este
+    // cierre; si ya está aplicado, las que se le descontaron en él.
+    retenciones: aplicado.rows[0]
+      ? (await pool.query(
+          `SELECT q.amount::float AS cuota, q.nro_cuota AS "nroCuota", c.cuotas AS "totalCuotas", e.descripcion
+           FROM extraordinary_adjustment_cargo_cuotas q
+           JOIN extraordinary_adjustment_cargos c ON c.id = q.cargo_id
+           JOIN extraordinary_adjustments e ON e.id = c.adjustment_id
+           WHERE q.supervisor_cierre_id = $1 AND q.status = 'APLICADA' ORDER BY q.applied_at`,
+          [aplicado.rows[0].id]
+        )).rows
+      : await retencionesPendientesDeCuenta(supervisorAgentId),
   };
 }
 
@@ -1718,6 +1737,8 @@ export async function aplicarCierreConsolidadoSupervisor(
   if (!sup.rows[0].consolidar_cierres) {
     throw new Error("Este supervisor tiene desactivada la consolidación automática de cierres.");
   }
+  // Fuera de la transacción (crea tablas con FK a supervisor_cierres si todavía no existen).
+  await asegurarTablasCargos();
 
   const client = await pool.connect();
   try {
@@ -1794,8 +1815,16 @@ export async function aplicarCierreConsolidadoSupervisor(
       [fichasDespues, ccDespues, cuenta.id]
     );
 
+    // Retenciones a cargo de esta cuenta (18/12/2026, Leo: "tiene que ser por cierre semanal para el agente y
+    // supervisor"): una cuota de cada una, como movimiento aparte de cuenta corriente atado a este cierre.
+    const retenciones = await aplicarRetencionesEnCierreSemanal(
+      client,
+      { id: cierreId, cuentaAgentId: supervisorAgentId, weekStart, weekEnd },
+      createdBy ?? null
+    );
+
     await client.query("COMMIT");
-    return { cierreId, resultadoTotal: deltaFichas, rakebackTotal: deltaCc, totalCierre, winLose, fichasAntes, ccAntes, fichasDespues, ccDespues };
+    return { retenciones, cierreId, resultadoTotal: deltaFichas, rakebackTotal: deltaCc, totalCierre, winLose, fichasAntes, ccAntes, fichasDespues, ccDespues };
   } catch (err) {
     await client.query("ROLLBACK");
     throw err;
@@ -1815,6 +1844,7 @@ export async function aplicarCierreConsolidadoSupervisor(
 // schema.sql que ignora los REVERTIDO, mismo criterio que proveedor_cierres) -- NO borra ni
 // toca supervisor_cierre_lineas, que queda como rastro histórico de lo que decía ese cierre.
 export async function revertirCierreConsolidadoSupervisor(cierreId: string, motivo?: string) {
+  await asegurarTablasCargos();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -1839,6 +1869,8 @@ export async function revertirCierreConsolidadoSupervisor(cierreId: string, moti
       `UPDATE supervisor_cierres SET status = 'REVERTIDO', motivo_reversion = $2 WHERE id = $1`,
       [cierreId, motivo ?? null]
     );
+    // Devuelve las cuotas de retención que se descontaron con este cierre (vuelven a quedar pendientes).
+    await revertirRetencionesDeCierreSemanal(client, cierreId);
     await client.query("COMMIT");
     return { id: cierreId, fichasAnterior, ccAnterior, fichasNuevo, ccNuevo };
   } catch (err) {
@@ -1956,8 +1988,8 @@ export async function rechazarSolicitudRetiro(solicitudId: string, motivo: strin
 }
 
 // Retención en cuotas (18/12/2026, pedido de Leo: "cuando nos retienen fichas, quiero poder agregar a un supervisor/agente
-// y que eso impacte de forma negativa"). Al cerrar un período de Ganancias, cada persona a cargo de un ajuste
-// extraordinario recibe su cuota como un AJUSTE de cuenta corriente negativo -- dentro de la MISMA transacción del cierre
+// y que eso impacte de forma negativa"). Al aplicar cada cierre semanal de la cuenta, cada retención a su cargo le
+// descuenta una cuota como un AJUSTE de cuenta corriente negativo -- dentro de la MISMA transacción del cierre
 // (por eso recibe el client). Nunca toca Wallet Manos ni fichas. Ver repo/retencionesCargos.ts.
 export async function registrarCargoRetencionEnCuenta(
   client: PoolClient,

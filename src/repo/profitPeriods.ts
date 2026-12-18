@@ -9,10 +9,7 @@ import {
   listCargosDeAjustes,
   normalizarCargos,
   reemplazarCargos,
-  cuotasPendientesDeCargos,
-  aplicarCargosEnCierre,
-  revertirCargosDePeriodo,
-  totalDescontadoDeAjuste,
+  cuotasDescontadasDeAjuste,
   type CargoInput,
 } from "./retencionesCargos.js";
 
@@ -42,7 +39,7 @@ export interface AjusteExtraordinarioInput {
   afectadoTipo?: string | null;
   afectadoNombre?: string | null;
   observaciones?: string | null;
-  // Supervisores/agentes a los que se les descuenta su parte de la cuenta, en las mismas cuotas (ver retencionesCargos.ts).
+  // Supervisores/agentes a los que se les descuenta su parte de la cuenta, en cuotas por cierre semanal (ver retencionesCargos.ts).
   cargos?: CargoInput[];
 }
 
@@ -139,12 +136,17 @@ export async function editarAjusteExtraordinario(id: string, input: Partial<Ajus
   // se aplicó alguna cuota — cambiar la base de cálculo a mitad de camino desarma la
   // contabilidad de lo que ya se descontó. Para eso hay que revertir los períodos que lo
   // consumieron primero (reabrirlos) y recién ahí editar.
-  if (actual.periodos_aplicados > 0 && (input.montoOriginal !== undefined || input.absorbeDigiplayers !== undefined || input.periodosTotales !== undefined || input.modoDistribucion !== undefined || input.cargos !== undefined)) {
+  if (actual.periodos_aplicados > 0 && (input.montoOriginal !== undefined || input.absorbeDigiplayers !== undefined || input.periodosTotales !== undefined || input.modoDistribucion !== undefined)) {
     throw new Error(
-      `Este ajuste ya tiene ${actual.periodos_aplicados} cuota(s) aplicada(s) en período(s) cerrados — no se puede cambiar el monto, la cantidad de cuotas ni a quién se le descuenta sin antes reabrir esos períodos.`
+      `Este ajuste ya tiene ${actual.periodos_aplicados} cuota(s) aplicada(s) en período(s) cerrados — no se puede cambiar el monto ni la cantidad de cuotas sin antes reabrir esos períodos.`
     );
   }
   await asegurarTablasCargos();
+  // Las personas a cargo se cobran por cierre semanal, aparte de DigiPlayers: se pueden cambiar mientras no se les haya
+  // descontado ninguna cuota (para corregir después hay que revertir esos cierres semanales).
+  if (input.cargos !== undefined && (await cuotasDescontadasDeAjuste(id)) > 0) {
+    throw new Error("A este ajuste ya se le descontaron cuotas a supervisores/agentes en cierres semanales: no se puede cambiar a quién ni cuánto sin revertir esos cierres.");
+  }
   let cargos: Awaited<ReturnType<typeof normalizarCargos>> | null = null;
   if (input.cargos !== undefined) {
     cargos = await normalizarCargos(input.cargos);
@@ -210,8 +212,8 @@ export async function editarAjusteExtraordinario(id: string, input: Partial<Ajus
 export async function eliminarAjusteExtraordinario(id: string) {
   // Si ya se le descontó alguna cuota a un supervisor/agente, borrar el ajuste dejaría ese descuento en su cuenta sin
   // forma de deshacerlo desde acá: primero hay que reabrir los períodos que lo cobraron.
-  if ((await totalDescontadoDeAjuste(id)) > 0) {
-    throw new Error("A este ajuste ya se le descontaron cuotas a supervisores/agentes: reabrí esos períodos antes de eliminarlo.");
+  if ((await cuotasDescontadasDeAjuste(id)) > 0) {
+    throw new Error("A este ajuste ya se le descontaron cuotas a supervisores/agentes en cierres semanales: revertí esos cierres antes de eliminarlo.");
   }
   const r = await pool.query(`DELETE FROM extraordinary_adjustments WHERE id = $1 RETURNING id`, [id]);
   if (r.rowCount === 0) throw new Error("No se encontró ese ajuste.");
@@ -268,9 +270,7 @@ async function computeAjustesExtraordinariosPendientes(client: PoolClient) {
   );
   const detalle = r.rows.map((row) => ({ id: row.id, descripcion: row.descripcion, cuota: calcularCuota(row) }));
   const total = detalle.reduce((acc, d) => acc + d.cuota, 0);
-  // Lo que se le descontaría a cada supervisor/agente a cargo (no cambia la ganancia de DigiPlayers: es su parte).
-  const cargos = await cuotasPendientesDeCargos(r.rows, client);
-  return { total: round2(total), detalle, cargos };
+  return { total: round2(total), detalle };
 }
 
 /** Vista previa en vivo — nunca escribe nada. Sirve tanto para armar un período nuevo (elegir
@@ -294,7 +294,6 @@ export async function previewPeriodo(weekStarts: string[]) {
       gananciaAntesAjustesDp,
       ajustesExtraordinariosDp: ajustes.total,
       ajustesExtraordinariosDetalle: ajustes.detalle,
-      cuotasACargoDePersonas: ajustes.cargos,
       gananciaNetaFinal,
       // Vista previa del sueldo de Manos -- no se guarda nada hasta cerrar el período.
       sueldoManos: calcularSueldoManos(gananciaNetaFinal),
@@ -484,10 +483,7 @@ export async function revisionCierrePeriodo(id: string) {
       estado: items.length ? "ALERTA" : "OK",
       resumen:
         `Sueldo ${fmt(s.sueldo)} (${s.aplicaMinimo ? `10% = ${fmt(diez)}, se aplica el mínimo de ${fmt(s.minimo)}` : `10% de ${fmt(s.base)}`}); quedan ${fmt(s.gananciaDisponibleSocios)} para socios. ` +
-        (ajustes.length ? `Cuotas de ajustes DP que se consumen: ${ajustes.join(" · ")}.` : "No se consume ninguna cuota de ajustes DP.") +
-        ((numeros.cuotasACargoDePersonas ?? []).length
-          ? ` Se descuenta de la cuenta de: ${numeros.cuotasACargoDePersonas.map((c: any) => `${c.nombre} ${fmt(c.cuota)} (${c.descripcion}${c.totalCuotas > 1 ? `, cuota ${c.nroCuota}/${c.totalCuotas}` : ""})`).join(" · ")}.`
-          : ""),
+        (ajustes.length ? `Cuotas de ajustes DP que se consumen: ${ajustes.join(" · ")}.` : "No se consume ninguna cuota de ajustes DP."),
       items,
     });
   }
@@ -584,18 +580,8 @@ export async function getPeriodoDetalle(id: string) {
      WHERE a.period_id = $1 ORDER BY a.applied_at`,
     [id]
   );
-  await asegurarTablasCargos();
-  const cargosRes = await pool.query(
-    `SELECT x.id, x.amount::float AS cuota, e.descripcion, ag.name AS nombre
-     FROM extraordinary_adjustment_cargo_aplicaciones x
-     JOIN extraordinary_adjustment_cargos c ON c.id = x.cargo_id
-     JOIN extraordinary_adjustments e ON e.id = c.adjustment_id
-     JOIN agents ag ON ag.id = c.cuenta_agent_id
-     WHERE x.period_id = $1 ORDER BY ag.name`,
-    [id]
-  );
   const sueldoManos = await getSueldoDePeriodo(id);
-  return { ...periodo, semanas, detalle, ajustesAplicados: aplicacionesRes.rows, cargosAplicados: cargosRes.rows, sueldoManos };
+  return { ...periodo, semanas, detalle, ajustesAplicados: aplicacionesRes.rows, sueldoManos };
 }
 
 export async function crearPeriodo(name: string, weekStarts: string[]) {
@@ -662,7 +648,6 @@ export async function cerrarPeriodo(id: string) {
   // Fuera de la transacción: crear la tabla con su FK a profit_periods choca con el lock de la
   // fila del período que se toma adentro.
   await asegurarTablaSueldosManos();
-  await asegurarTablasCargos();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -690,8 +675,6 @@ export async function cerrarPeriodo(id: string) {
     for (const adj of ajustesRes.rows) {
       const cuota = calcularCuota(adj);
       ajustesExtraordinariosDp += cuota;
-      // La cuota de cada supervisor/agente a cargo, a su cuenta corriente (antes de sumar periodos_aplicados).
-      await aplicarCargosEnCierre(client, adj, { id, name: periodo.name });
       await client.query(
         `INSERT INTO extraordinary_adjustment_applications (id, adjustment_id, period_id, amount) VALUES ($1,$2,$3,$4)`,
         [newId("eaa"), adj.id, id, cuota]
@@ -736,7 +719,6 @@ export async function cerrarPeriodo(id: string) {
  * toca: queda como está y se recalcula (o pasa a revisión si ya estaba pagado) al volver a
  * cerrarlo -- ver generarSueldoEnCierre. */
 export async function reabrirPeriodo(id: string) {
-  await asegurarTablasCargos();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -745,8 +727,6 @@ export async function reabrirPeriodo(id: string) {
     if (!periodo) throw new Error("No se encontró ese período.");
     if (periodo.status === "ABIERTO") throw new Error("Este período ya está abierto.");
 
-    // Devuelve a cada supervisor/agente la cuota de retención que se le descontó al cerrar este período.
-    await revertirCargosDePeriodo(client, id);
     const aplicacionesRes = await client.query(`SELECT * FROM extraordinary_adjustment_applications WHERE period_id = $1`, [id]);
     for (const app of aplicacionesRes.rows) {
       await client.query(

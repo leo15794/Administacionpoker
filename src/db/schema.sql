@@ -976,14 +976,17 @@ CREATE INDEX IF NOT EXISTS extraordinary_adjustment_applications_period_idx ON e
 CREATE INDEX IF NOT EXISTS extraordinary_adjustment_applications_adjustment_idx ON extraordinary_adjustment_applications(adjustment_id);
 
 -- Personas a cargo de un ajuste (18/12/2026, pedido de Leo): supervisores/agentes con cuenta a los que se les descuenta
--- su parte, en las mismas cuotas que DigiPlayers, al cerrar cada período (AJUSTE negativo de cuenta corriente en
--- supervisor_movimientos). Reabrir el período lo revierte. También se crean solas al primer uso (repo/retencionesCargos.ts).
+-- su parte en `cuotas` cuotas, una en cada cierre semanal que se aplica a su cuenta (AJUSTE negativo de cuenta corriente
+-- en supervisor_movimientos, registrado en extraordinary_adjustment_cargo_cuotas). Revertir el cierre la devuelve. Las
+-- tablas se crean solas al primer uso (repo/retencionesCargos.ts, que tiene también la de cuotas).
 CREATE TABLE IF NOT EXISTS extraordinary_adjustment_cargos (
-  id              TEXT PRIMARY KEY,
-  adjustment_id   TEXT NOT NULL REFERENCES extraordinary_adjustments(id) ON DELETE CASCADE,
-  cuenta_agent_id TEXT NOT NULL REFERENCES agents(id),
-  monto           NUMERIC(18,4) NOT NULL CHECK (monto > 0),
-  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  id               TEXT PRIMARY KEY,
+  adjustment_id    TEXT NOT NULL REFERENCES extraordinary_adjustments(id) ON DELETE CASCADE,
+  cuenta_agent_id  TEXT NOT NULL REFERENCES agents(id),
+  monto            NUMERIC(18,4) NOT NULL CHECK (monto > 0),
+  cuotas           INTEGER NOT NULL DEFAULT 1 CHECK (cuotas >= 1),
+  cuotas_aplicadas INTEGER NOT NULL DEFAULT 0,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE(adjustment_id, cuenta_agent_id)
 );
 CREATE INDEX IF NOT EXISTS extraordinary_adjustment_cargos_adj_idx ON extraordinary_adjustment_cargos(adjustment_id);
