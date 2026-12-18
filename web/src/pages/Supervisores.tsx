@@ -195,6 +195,9 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
       !confirm(
         `¿Aplicar el cierre de la semana del ${dateShort(weekCierre)} al ${dateShort(weekEnd)}? ` +
           (esWinLose(seleccionado) ? `Esto suma ${usd(cierreSemana.totalCierre)} a Cuenta corriente (el cierre completo de los agentes). ` : `Esto suma ${usd(cierreSemana.resultadoTotal)} a Fichas reales y ${usd(cierreSemana.efectoCuentaCorriente)} (rakeback y rebate) a Cuenta corriente. `) +
+          (cierreSemana.retenciones?.length
+            ? `Además descuenta de Cuenta corriente ${cierreSemana.retenciones.map((r: any) => `${usd(r.cuota)} de la retención "${r.descripcion}"${r.totalCuotas > 1 ? ` (cuota ${r.nroCuota}/${r.totalCuotas})` : ""}`).join(", ")}. `
+            : "") +
           `Si te equivocaste se puede desaplicar después desde el botón "Desaplicar".`
       )
     )
@@ -1119,6 +1122,23 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                             </tfoot>
                           </table>
                         </div>
+                        {cierreSemana.retenciones?.length > 0 && (
+                          <div className="panel mt-3" style={{ padding: "12px 16px" }}>
+                            <div className="fw-bold mb-1">
+                              {cierreSemana.aplicado ? "Retenciones descontadas con este cierre" : "Retenciones que se descuentan con este cierre"}
+                            </div>
+                            {cierreSemana.retenciones.map((r: any, i: number) => (
+                              <div key={i} className="flex text-sm" style={{ justifyContent: "space-between", gap: 12 }}>
+                                <span>
+                                  {r.descripcion}
+                                  {r.totalCuotas > 1 && <span className="muted"> · cuota {r.nroCuota}/{r.totalCuotas}</span>}
+                                </span>
+                                <b className="neg">{montoSignoSup(-Number(r.cuota), true)}</b>
+                              </div>
+                            ))}
+                            <div className="muted text-xs mt-1">Sale de la cuenta corriente, aparte del cierre. Se carga en Resumen financiero → Ganancias por período → Ajustes extraordinarios.</div>
+                          </div>
+                        )}
                         <div className="flex mt-3" style={{ justifyContent: "flex-end" }}>
                           <button
                             className="btn"
