@@ -31,7 +31,7 @@
     },
     en: {
       links: ['Privacy', 'Terms', 'Cookies', 'Responsible gambling'],
-      age: '19+ only. Not available in Ontario. Play responsibly.',
+      age: '19+ only. Play responsibly.',
       guar: 'No result is guaranteed. Bonuses and promotions are subject to ' + (BRAND ? BRAND + '’s' : 'the operator’s') + ' <a href="/terminos?l=en">terms and conditions</a>.',
       meta: 'This site is not part of Facebook, Instagram or Meta Platforms, Inc. and is not endorsed by them. Facebook and Instagram are trademarks of Meta Platforms, Inc.',
       aff: 'Independent affiliate site.',
