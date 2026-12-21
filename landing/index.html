@@ -16,122 +16,114 @@
   La ruleta sigue en ruleta.html (/br, /br-bonus, /en, /ruleta). Pixel, CAPI y bridge igual que antes.
 -->
 <style>
-  :root { --green: #2ee59d; --green2: #12b877; --green-ink: #06281b; --gold: #ffc83d; --muted: #a9b8d8; --navy: #0b1a3a; }
+  :root { --gold1: #fff4c2; --gold2: #ffc83d; --gold3: #c47a0a; --green: #2ee59d; --green2: #12b877; --ink: #06281b; --muted: #b9b0e6; }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
     min-height: 100svh; color: #fff; text-align: center; overflow-x: hidden;
     font-family: Inter, system-ui, -apple-system, sans-serif;
-    background:
-      radial-gradient(70% 40% at 50% 0%, rgba(255, 200, 61, .18), transparent 70%),
-      radial-gradient(70% 45% at 0% 55%, rgba(24, 160, 120, .30), transparent 70%),
-      radial-gradient(60% 40% at 100% 90%, rgba(200, 150, 40, .20), transparent 70%),
-      linear-gradient(180deg, #0d2550 0%, #0b1a3a 55%, #081430 100%) fixed, var(--navy);
+    background: radial-gradient(90% 55% at 50% 30%, #4b1fb8 0%, #22105e 48%, #0c0526 100%) fixed, #0c0526;
     display: flex; flex-direction: column;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
+  /* Rayos detras del 500% (solo CSS, misma familia visual que la ruleta). */
+  .rays { position: fixed; left: 50%; top: 28%; width: 170vmax; height: 170vmax; transform: translate(-50%, -50%); pointer-events: none; z-index: 0; opacity: .32;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 210, 120, .55) 0deg 5deg, transparent 5deg 16deg);
+    -webkit-mask: radial-gradient(closest-side, #000 8%, transparent 62%); mask: radial-gradient(closest-side, #000 8%, transparent 62%); }
   /* Alto = pantalla menos el aviso de cookies (legal.js reserva su alto con padding-bottom; --ck lo copia). */
   main { position: relative; z-index: 1; min-height: calc(100svh - var(--ck, 0px)); display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 10px; padding: 14px 14px 12px; width: 100%; max-width: 440px; margin: 0 auto; }
+    gap: 12px; padding: 14px 16px 12px; width: 100%; max-width: 430px; margin: 0 auto; }
 
-  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-    color: #ffe9a8; border: 1px solid rgba(255, 200, 61, .5); border-radius: 999px; padding: 5px 11px; background: rgba(255, 200, 61, .08); }
-  .tag b { background: #ffc83d; color: #4a2c00; border-radius: 6px; padding: 1px 5px; letter-spacing: 0; }
-  h1 { margin: 0; font-weight: 900; line-height: 1; letter-spacing: -.025em; font-size: clamp(25px, 7.6vw, 34px); white-space: nowrap;
-    background: linear-gradient(180deg, #fff 30%, #ffe9a8); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 4px 12px rgba(0,0,0,.45)); }
-  .sub { margin: -2px 0 0; font-size: clamp(15px, 4.4vw, 18px); font-weight: 800; color: #dbe6ff; }
-  .sub em { font-style: normal; color: var(--green); }
-  .sub i { font-style: normal; color: var(--gold); }
+  .brand { width: min(92px, 26vw); line-height: 0; opacity: .95; filter: drop-shadow(0 4px 12px rgba(0,0,0,.5)); }
+  .brand img { width: 100%; height: auto; }
 
-  /* 4 depositos: tarjetas oscuras tipo vidrio (mismo estilo que el popup de la ruleta). */
-  .mticket { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; cursor: pointer; }
-  .mticket .dc { position: relative; padding: 8px 6px 9px; border-radius: 15px; border: 1.5px solid transparent;
-    background: linear-gradient(160deg, rgba(40, 80, 150, .55), rgba(8, 20, 48, .85)) padding-box,
-      linear-gradient(140deg, rgba(255, 224, 138, .9), rgba(46, 229, 157, .8) 55%, rgba(46, 229, 157, .15)) border-box;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.35);
-    display: flex; flex-direction: column; align-items: center; gap: 3px; overflow: hidden; }
-  .mticket .dc::before { content: ""; position: absolute; left: -30%; top: -60%; width: 160%; height: 90%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(255,255,255,.12), transparent); }
-  .mticket .dc:nth-child(4) { border-width: 2px; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 16px rgba(0,0,0,.35), 0 0 20px rgba(255,200,61,.4);
-    background: linear-gradient(160deg, rgba(70, 60, 30, .55), rgba(8, 20, 48, .85)) padding-box,
-      linear-gradient(140deg, #fff1b8, #ffc83d 45%, #2ee59d) border-box; }
-  .mticket .hd { display: flex; align-items: center; gap: 6px; }
-  .mticket .num { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #4a2c00;
-    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc83d 55%, #c47a0a); box-shadow: 0 0 0 1.5px #7a4300, 0 2px 6px rgba(0,0,0,.4); }
-  .mticket .n { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #c8d4f0; }
-  .mticket .p { font-size: clamp(26px, 8.2vw, 34px); font-weight: 900; line-height: 1.02; letter-spacing: -.01em;
-    background: linear-gradient(180deg, #d9fff0, #4ff0b0 45%, #12b877); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 10px rgba(46, 229, 157, .35)); }
-  .mticket .g { font-size: 12px; font-weight: 800; color: #4a2c00; border-radius: 999px; padding: 3px 10px;
-    background: linear-gradient(180deg, #fff1b8, #ffc83d); box-shadow: 0 2px 8px rgba(255, 200, 61, .3); }
+  /* Hero: placa dorada con brillo que cruza. */
+  .hero { position: relative; width: 100%; padding: 12px 12px 14px; border-radius: 22px; overflow: hidden; cursor: pointer;
+    background: radial-gradient(120% 90% at 50% 0%, #4a23b0, #1c0b52 70%) padding-box,
+      linear-gradient(135deg, var(--gold1), var(--gold2) 35%, #8a4f05 60%, var(--gold2) 85%, var(--gold1)) border-box;
+    border: 2px solid transparent; box-shadow: 0 0 34px rgba(255, 200, 61, .35), 0 18px 40px rgba(0,0,0,.5); }
+  .hero::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; transform: skewX(-20deg); pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); }
+  .hero .k { font-size: 12px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--gold2); }
+  .hero h1 { margin: 2px 0 0; font-size: clamp(22px, 6.6vw, 28px); font-weight: 900; letter-spacing: -.01em; line-height: 1.05; }
+  .big { display: block; margin-top: 2px; font-size: clamp(72px, 23vw, 104px); font-weight: 900; line-height: .9; letter-spacing: -.05em; font-style: italic; white-space: nowrap;
+    background: linear-gradient(180deg, var(--gold1) 10%, var(--gold2) 55%, var(--gold3)); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 #6a3a00) drop-shadow(0 0 22px rgba(255, 200, 61, .45)); padding-right: .06em; }
+  .big small { font-size: .2em; letter-spacing: .02em; font-style: normal; margin-right: .2em; vertical-align: 1.2em; -webkit-text-fill-color: #fff4c2; color: #fff4c2; }
+  .plus { display: inline-block; margin-top: 6px; font-size: clamp(17px, 5vw, 21px); font-weight: 900; color: var(--ink);
+    background: linear-gradient(180deg, #7bf7c4, var(--green) 50%, var(--green2)); border-radius: 999px; padding: 6px 16px; box-shadow: 0 0 18px rgba(46, 229, 157, .5); }
 
-  /* 3 pasos en una fila. */
-  .steps { width: 100%; list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; counter-reset: s; }
-  .steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 4px 9px; border-radius: 12px;
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10); font-size: clamp(11.5px, 3.3vw, 13px); font-weight: 700; line-height: 1.2; color: #e6edff; }
-  .steps li::before { counter-increment: s; content: counter(s); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-    font-size: 13px; font-weight: 900; color: var(--green-ink); background: linear-gradient(180deg, #4ff0b0, var(--green2)); }
-  .steps li:not(:last-child)::after { content: "›"; position: absolute; right: -6px; top: 10px; width: 6px; font-size: 16px; font-weight: 900; color: var(--green); }
+  /* Escalera de 4 depositos: barras que suben (se entiende sin leer). */
+  .stair { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; align-items: end; cursor: pointer; }
+  .st { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; border-radius: 12px 12px 8px 8px; padding: 6px 2px 7px;
+    background: linear-gradient(180deg, rgba(46, 229, 157, .28), rgba(46, 229, 157, .06)); border: 1.5px solid rgba(46, 229, 157, .6); box-shadow: 0 0 14px rgba(46, 229, 157, .18); }
+  .st:nth-child(1) { min-height: 64px; } .st:nth-child(2) { min-height: 74px; } .st:nth-child(3) { min-height: 84px; }
+  .st:nth-child(4) { min-height: 96px; border-color: var(--gold2); background: linear-gradient(180deg, rgba(255, 200, 61, .35), rgba(255, 200, 61, .06)); box-shadow: 0 0 18px rgba(255, 200, 61, .35); }
+  .st .p { font-size: clamp(17px, 5.2vw, 21px); font-weight: 900; letter-spacing: -.02em; }
+  .st .g { font-size: 11px; font-weight: 800; color: var(--gold1); }
+  .st .d { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #4a2c00;
+    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc83d 55%, #c47a0a); }
+
+  /* 3 pasos con iconos. */
+  .steps { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: clamp(11.5px, 3.4vw, 14px); font-weight: 800; color: #ece8ff; white-space: nowrap; }
+  .steps li { white-space: nowrap; }
+  .steps li { display: flex; align-items: center; gap: 5px; }
+  .steps svg { width: 20px; height: 20px; flex: none; }
+  .steps .ar { color: var(--green); font-weight: 900; }
 
   .cta {
-    display: flex; align-items: center; justify-content: center; width: 100%; max-width: 340px; min-height: 58px; margin-top: 2px; border: 0; cursor: pointer;
-    background: linear-gradient(180deg, #4ff0b0, var(--green) 45%, var(--green2)); color: var(--green-ink); font: 900 20px/1 Inter, system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center; width: 100%; max-width: 340px; min-height: 58px; border: 0; cursor: pointer;
+    background: linear-gradient(180deg, #7bf7c4, var(--green) 45%, var(--green2)); color: var(--ink); font: 900 20px/1 Inter, system-ui, sans-serif;
     text-transform: uppercase; letter-spacing: .02em; border-radius: 34px; text-decoration: none;
-    box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 10px 30px rgba(46, 229, 157, .45); -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.2), 0 10px 30px rgba(46, 229, 157, .5); -webkit-tap-highlight-color: transparent;
   }
   .cta:active { transform: scale(.97); }
   .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .tc { margin: -3px 0 0; font-size: clamp(10.5px, 2.9vw, 11.5px); color: var(--muted); line-height: 1.35; }
-  .tc strong { color: #fff; }
+  .tc { margin: -4px 0 0; font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .tc b { color: #fff; }
 
-  /* Medios de deposito del pais del visitante (por IP), igual que en la ruleta. */
   .pay { display: none; width: 100%; max-width: 340px; }
   .pay.on { display: block; }
-  .pay .pl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
   .pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
-  .pay li { display: flex; align-items: center; height: 30px; padding: 0 7px; border-radius: 9px; background: #f1f2f3; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-  .pay img { display: block; height: 17px; width: auto; max-width: 92px; object-fit: contain; }
-  .pay ul.n4 img { max-width: min(80px, calc((100vw - 64px) / 4 - 19px)); }
-  .pay img.sq { height: 22px; border-radius: 5px; }
+  .pay li { display: flex; align-items: center; height: 28px; padding: 0 7px; border-radius: 8px; background: #f1f2f3; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .pay img { display: block; height: 16px; width: auto; max-width: 88px; object-fit: contain; }
+  .pay ul.n4 img { max-width: min(78px, calc((100vw - 64px) / 4 - 19px)); }
+  .pay img.sq { height: 21px; border-radius: 5px; }
 
-  /* Ayuda: Telegram + WhatsApp en linea (contacto.js los dibuja en #ayuda en vez de flotantes, para que no tapen nada). */
-  .help { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: #dbe6ff; }
+  /* Ayuda: Telegram + WhatsApp en linea (contacto.js los dibuja en #ayuda, no flotan). */
+  .help { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: #dcd6ff; }
   .help .fab { position: static !important; flex-direction: row !important; gap: 8px !important; }
   .help .fab .lb { display: none; }
-  .help .fab a { width: auto !important; height: 34px !important; border-radius: 999px !important; padding: 0 12px 0 8px; gap: 5px; color: #fff; text-decoration: none;
-    font: 800 13px/1 Inter, system-ui, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,.35) !important; }
-  .help .fab svg { width: 20px !important; height: 20px !important; }
+  .help .fab a { width: auto !important; height: 32px !important; border-radius: 999px !important; padding: 0 11px 0 8px; gap: 5px; color: #fff; text-decoration: none;
+    font: 800 12.5px/1 Inter, system-ui, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,.35) !important; }
+  .help .fab svg { width: 18px !important; height: 18px !important; }
 
   footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
   footer strong { color: #fff; }
 
-
-  /* Pantallas bajas (navegador interno de Facebook/Instagram, celulares chicos): todo entra sin scroll. */
+  /* Pantallas bajas (navegador de Facebook/Instagram, celulares chicos): todo entra sin scroll. */
   @media (max-height: 760px) {
-    main { gap: 8px; padding-top: 10px; padding-bottom: 8px; }
-    /* 4 tarjetas en una fila para ganar alto. */
-    .mticket { grid-template-columns: repeat(4, 1fr); gap: 5px; } .mticket .dc { padding: 6px 2px 7px; gap: 3px; border-radius: 12px; }
-    .mticket .n { display: none; } .mticket .num { width: 18px; height: 18px; font-size: 11px; }
-    .mticket .p { font-size: clamp(17px, 5.4vw, 22px); }
-    .mticket .g { font-size: 10px; padding: 2px 5px; }
-    .steps li { padding: 6px 3px 7px; gap: 4px; } .steps li::before { width: 20px; height: 20px; font-size: 12px; }
+    main { gap: 9px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { width: 76px; }
+    .hero { padding: 9px 10px 11px; }
+    .big { font-size: clamp(62px, 20vw, 88px); }
+    .plus { padding: 5px 14px; font-size: 17px; }
+    .st:nth-child(1) { min-height: 54px; } .st:nth-child(2) { min-height: 62px; } .st:nth-child(3) { min-height: 70px; } .st:nth-child(4) { min-height: 80px; }
     .cta { min-height: 52px; font-size: 18px; }
-    .pay li { height: 28px; } .pay img { height: 15px; } .pay img.sq { height: 20px; }
   }
-  @media (max-height: 640px) { .pay .pl { display: none; } .sub { font-size: 14px; } }
+  @media (max-height: 640px) { .brand { display: none; } .st .d { display: none; } }
 
   @media (prefers-reduced-motion: no-preference) {
-    .tag, h1, .sub { animation: drop .5s cubic-bezier(.2,.9,.3,1.2) both; }
-    h1 { animation-delay: .06s; } .sub { animation-delay: .12s; }
-    .mticket .dc { animation: pop .45s cubic-bezier(.2,.9,.3,1.4) both; }
-    .mticket .dc:nth-child(1) { animation-delay: .2s; } .mticket .dc:nth-child(2) { animation-delay: .3s; }
-    .mticket .dc:nth-child(3) { animation-delay: .4s; } .mticket .dc:nth-child(4) { animation-delay: .5s; }
-    .steps { animation: drop .5s ease .55s both; }
-    .cta { animation: drop .5s ease .65s both, beat 1.6s ease-in-out 1.6s infinite; }
-    .pay.on { animation: drop .5s ease both; }
-    @keyframes drop { from { opacity: 0; transform: translateY(-10px) scale(.97); } to { opacity: 1; transform: none; } }
-    @keyframes pop { from { opacity: 0; transform: scale(.75); } to { opacity: 1; transform: none; } }
+    .rays { animation: rot 50s linear infinite; }
+    .hero { animation: pop .5s cubic-bezier(.2,.9,.3,1.3) both; }
+    .hero::after { animation: shine 3.2s ease-in-out 1s infinite; }
+    .st { animation: rise .45s cubic-bezier(.2,.9,.3,1.3) both; transform-origin: bottom; }
+    .st:nth-child(1) { animation-delay: .35s; } .st:nth-child(2) { animation-delay: .45s; } .st:nth-child(3) { animation-delay: .55s; } .st:nth-child(4) { animation-delay: .65s; }
+    .cta { animation: beat 1.6s ease-in-out 1.2s infinite; }
+    @keyframes rot { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+    @keyframes rise { from { opacity: 0; transform: scaleY(.3); } to { opacity: 1; transform: none; } }
+    @keyframes shine { 0% { left: -60%; } 45%, 100% { left: 130%; } }
     @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
   }
 </style>
@@ -146,28 +138,36 @@
 </script>
 </head>
 <body>
+<div class="rays" aria-hidden="true"></div>
 <main>
-  <span class="tag"><b>+18</b> Bono de casino online</span>
-  <h1>Beneficio de bienvenida</h1>
-  <p class="sub">Hasta <em>500%</em> + <i>500 giros</i> en tus primeros 4&nbsp;depósitos</p>
+  <div class="brand"><img src="/logo-1win.webp" width="900" height="379" alt="1win"></div>
 
-  <div class="mticket" id="mticket" role="list">
-    <div class="dc" role="listitem"><span class="hd"><b class="num">1</b><span class="n">Depósito</span></span><span class="p">+100%</span><span class="g">+70 giros</span></div>
-    <div class="dc" role="listitem"><span class="hd"><b class="num">2</b><span class="n">Depósito</span></span><span class="p">+120%</span><span class="g">+100 giros</span></div>
-    <div class="dc" role="listitem"><span class="hd"><b class="num">3</b><span class="n">Depósito</span></span><span class="p">+130%</span><span class="g">+150 giros</span></div>
-    <div class="dc" role="listitem"><span class="hd"><b class="num">4</b><span class="n">Depósito</span></span><span class="p">+150%</span><span class="g">+180 giros</span></div>
+  <div class="hero" id="mticket">
+    <div class="k">Solo para nuevos</div>
+    <h1>Beneficio de bienvenida</h1>
+    <span class="big"><small>hasta</small>500%</span>
+    <span class="plus">+ 500 giros gratis</span>
+  </div>
+
+  <div class="stair" id="stair" role="list" aria-label="Repartido en 4 depósitos">
+    <div class="st" role="listitem"><b class="d">1</b><span class="p">100%</span><span class="g">+70</span></div>
+    <div class="st" role="listitem"><b class="d">2</b><span class="p">120%</span><span class="g">+100</span></div>
+    <div class="st" role="listitem"><b class="d">3</b><span class="p">130%</span><span class="g">+150</span></div>
+    <div class="st" role="listitem"><b class="d">4</b><span class="p">150%</span><span class="g">+180</span></div>
   </div>
 
   <ol class="steps">
-    <li>Regístrate gratis</li>
-    <li>Deposita con tu medio de pago</li>
-    <li>Recibe tu bono</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#2ee59d"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="#2ee59d"/></svg>Regístrate</li>
+    <li class="ar" aria-hidden="true">›</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#2ee59d"/><rect x="2" y="9" width="20" height="3" fill="#0c0526"/></svg>Deposita</li>
+    <li class="ar" aria-hidden="true">›</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="2" fill="#ffc83d"/><rect x="2" y="7" width="20" height="4" rx="1.5" fill="#ffc83d"/><rect x="11" y="7" width="2" height="14" fill="#7a4300"/><path d="M12 7c-2-4-6-4-6-1.5S10 7 12 7zm0 0c2-4 6-4 6-1.5S14 7 12 7z" fill="#ffc83d"/></svg>Recibe tu bono</li>
   </ol>
 
   <a class="cta" id="cta" href="#" rel="nofollow">Activar mi bono</a>
-  <p class="tc">Solo nuevos usuarios. Con requisitos de apuesta. Aplican T&amp;C.<br><strong>+18 · Juega con responsabilidad.</strong></p>
-  <div class="pay" id="pay"><div class="pl">Deposita con los métodos de tu país</div><ul id="payList"></ul></div>
-  <div class="help"><span>¿Dudas para depositar? <b>Ayuda:</b></span><span id="ayuda"></span></div>
+  <p class="tc">Bono de casino online · <b>+18</b> · Juega con responsabilidad · Aplican T&amp;C</p>
+  <div class="pay" id="pay"><ul id="payList"></ul></div>
+  <div class="help"><span>¿Dudas? Te ayudamos:</span><span id="ayuda"></span></div>
 </main>
 <footer>
   <div><strong>+18 · Juega con responsabilidad</strong></div>
@@ -269,6 +269,7 @@
   cta.addEventListener('click', go);
   // Tocar el ticket tambien lleva al registro (mucha gente toca la oferta, no el boton).
   document.getElementById('mticket').addEventListener('click', go);
+  document.getElementById('stair').addEventListener('click', go);
 })();
 </script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1677437227204912&ev=PageView&noscript=1"></noscript>
