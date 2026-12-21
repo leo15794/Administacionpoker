@@ -2,15 +2,15 @@
   "rewrites": [
     {
       "source": "/br",
-      "destination": "/index.html"
+      "destination": "/ruleta.html"
     },
     {
       "source": "/br-bonus",
-      "destination": "/index.html"
+      "destination": "/ruleta.html"
     },
     {
       "source": "/en",
-      "destination": "/index.html"
+      "destination": "/ruleta.html"
     },
     {
       "source": "/telegram",
@@ -18,7 +18,7 @@
     },
     {
       "source": "/ruleta",
-      "destination": "/index.html"
+      "destination": "/ruleta.html"
     },
     {
       "source": "/bono",

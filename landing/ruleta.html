@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a0b4a">
+<link rel="preload" as="image" href="/logo-1win.webp">
+<title>1win · Bono de bienvenida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --gold1: #fff1b8; --gold2: #ffc83d; --gold3: #c47a0a; --cta: #00a3ff; --cta-light: #42bbff; --muted: #c3b8ef;
+    /* Diametro de la ruleta: se adapta al ancho y al alto del celular para que todo entre sin scroll. */
+    --wheel: clamp(200px, min(calc(100vw - 64px), calc(100svh - 420px)), 340px); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100svh; color: #fff; text-align: center; overflow-x: hidden;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: radial-gradient(120% 60% at 50% 40%, #5b2bd1 0%, #2a1170 45%, #12063a 100%) fixed, #12063a;
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  /* Rayos de luz detras de la maquina (solo CSS). */
+  .rays { position: fixed; left: 50%; top: 46%; width: 180vmax; height: 180vmax; transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 0; opacity: .35;
+    background: repeating-conic-gradient(from 0deg, rgba(190, 150, 255, .5) 0deg 6deg, transparent 6deg 18deg);
+    -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 70%); mask: radial-gradient(closest-side, #000 15%, transparent 70%); }
+  main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px 12px 6px; width: 100%; }
+  .brand { width: min(150px, 40vw); line-height: 0; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+  .brand img { width: 100%; height: auto; }
+  h1 { margin: 0; line-height: .95; font-weight: 900; text-transform: uppercase; }
+  h1 .l1 { display: block; font-size: clamp(26px, 8vw, 36px); color: #eef2ff; text-shadow: 0 3px 0 #6f7fb8, 0 6px 14px rgba(0,0,0,.5); }
+  h1 .l2 { display: block; font-size: clamp(34px, 11vw, 50px); font-style: italic;
+    background: linear-gradient(180deg, var(--gold1), var(--gold2) 55%, var(--gold3)); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 #7a4300) drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+
+  /* Ruleta: aro dorado con luces + disco SVG generado en JS + puntero fijo arriba + centro con logo. */
+  .wheel-wrap { position: relative; width: var(--wheel); height: var(--wheel); margin-top: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .rim { position: absolute; inset: 0; border-radius: 50%;
+    background: linear-gradient(160deg, #fff0a8, #e9a92a 30%, #a8620a 55%, #f6cc5a 80%, #b8700d);
+    box-shadow: 0 0 0 3px #7a4300, 0 16px 40px rgba(0,0,0,.55), 0 0 44px rgba(255, 200, 61, .4); }
+  .bulbs { position: absolute; inset: 0; pointer-events: none; }
+  .bulbs i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 6px 2px rgba(255, 240, 180, .9); }
+  .bulbs i:nth-child(even) { opacity: .45; }
+  .disc { position: absolute; inset: 7%; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 3px #7a4300, 0 0 0 2px #ffe39a; will-change: transform; }
+  .disc svg { display: block; width: 100%; height: 100%; }
+  .hub { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc83d 45%, #a8620a); box-shadow: 0 0 0 3px #7a4300, 0 4px 14px rgba(0,0,0,.5);
+    display: grid; place-items: center; }
+  .hub img { width: 78%; height: auto; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
+  /* Puntero: queda fijo; solo "rebota" (lo mueve el JS) cada vez que pasa un separador, como una ruleta real. */
+  .pointer { position: absolute; left: 50%; top: -8px; width: 34px; height: 44px; margin-left: -17px; z-index: 2;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+  .pointer svg { display: block; width: 100%; height: 100%; transform-origin: 50% 32%; }
+
+  .cta {
+    display: flex; align-items: center; justify-content: center; width: min(300px, 100%); min-height: 62px; border: 0; cursor: pointer;
+    background: radial-gradient(77% 53%, var(--cta-light), var(--cta)); color: #fff; font: 900 22px/1 Inter, system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: .05em; border-radius: 34px; text-decoration: none;
+    box-shadow: 0 0 0 3px #ffe39a, 0 10px 30px rgba(0, 163, 255, .5); -webkit-tap-highlight-color: transparent;
+  }
+  .cta:active { transform: scale(.97); }
+  .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .cta[disabled] { opacity: .6; }
+  .hint { font-size: 13px; color: var(--muted); margin: -4px 0 0; min-height: 16px; }
+
+  /* Resultado: no es un premio del juego, es el bono de bienvenida de 1win (igual para todos). */
+  .reveal { display: none; width: min(320px, 100%); padding: 14px 16px; border-radius: 20px;
+    background: linear-gradient(160deg, rgba(255,200,61,.22), rgba(255,200,61,.06)); border: 2px solid var(--gold2);
+    box-shadow: 0 0 36px rgba(255,200,61,.45); }
+  .reveal .t { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold2); }
+  .reveal .a { font-size: clamp(32px, 10vw, 44px); white-space: nowrap; font-weight: 900; line-height: 1.05;
+    background: linear-gradient(180deg, var(--gold1), var(--gold2) 60%, var(--gold3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .reveal .d { font-size: 13px; color: #f3e6b8; margin-top: 2px; }
+  .done .reveal { display: block; }
+  .done #spin { display: none; }
+  .claim { display: none; }
+  .done .claim { display: flex; }
+
+  /* Medios de deposito del pais del visitante (por IP). Oculto hasta saber el pais. */
+  .pay { display: none; width: min(340px, 100%); margin: -2px 0 0; }
+  .pay.on { display: block; }
+  .done .pay.on { display: none; } /* tras girar se ve el bono y el boton; se redirige solo */
+  .pay .pl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+  .pay li { display: flex; align-items: center; height: 32px; padding: 0 7px; border-radius: 9px; background: #f1f2f3;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .pay img { display: block; height: 18px; width: auto; max-width: 96px; object-fit: contain; }
+  .pay ul.n4 img { max-width: min(84px, calc((100vw - 64px) / 4 - 19px)); }
+  .pay img.sq { height: 24px; border-radius: 5px; }
+  @media (prefers-reduced-motion: no-preference) { .pay.on { animation: drop .5s ease both; } }
+
+  /* Pantallas bajas (navegador interno de Facebook/Instagram, celulares chicos). */
+  @media (max-height: 700px) {
+    .brand { width: min(120px, 32vw); }
+    h1 .l1 { font-size: 24px; } h1 .l2 { font-size: 36px; }
+    .cta { min-height: 54px; font-size: 20px; }
+    main { gap: 10px; }
+    .pay .pl { margin-bottom: 4px; } .pay li { height: 30px; } .pay img { height: 16px; } .pay img.sq { height: 22px; }
+    footer { padding-top: 4px; padding-bottom: 12px; }
+  }
+  footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  footer strong { color: #fff; }
+
+  /* Popup del bono (2026-12-14): al frenar la ruleta se muestra el detalle de los 4 depositos, igual que el anuncio "bono 4 depositos". */
+  .modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px 14px;
+    background: rgba(6, 4, 24, .72); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .won .modal { display: flex; }
+  .mcard { position: relative; width: min(380px, 100%); max-height: calc(100svh - 24px); overflow-y: auto; padding: 18px 14px 14px; border-radius: 22px;
+    background: linear-gradient(180deg, #12306a, #0b1a3a 70%); border: 2px solid var(--gold2);
+    box-shadow: 0 0 40px rgba(255,200,61,.35), 0 20px 50px rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .mcard .mt { font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold2); }
+  .mcard .ma { font-size: clamp(38px, 12.5vw, 50px); font-weight: 900; line-height: 1; letter-spacing: -.02em; white-space: nowrap;
+    text-shadow: 0 0 24px rgba(46, 229, 157, .45); text-transform: uppercase; }
+  .mcard .ms { font-size: clamp(22px, 7vw, 28px); font-weight: 900; color: var(--gold2); margin-top: -4px; text-transform: uppercase; }
+  /* Ticket de 4 depositos: tarjetas oscuras tipo vidrio con borde degradado dorado→verde; el brillo sube de 1 a 4 (progresion). */
+  .mticket { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .mticket .dc { position: relative; padding: 9px 6px 10px; border-radius: 15px; border: 1.5px solid transparent;
+    background: linear-gradient(160deg, rgba(40, 80, 150, .55), rgba(8, 20, 48, .85)) padding-box,
+      linear-gradient(140deg, rgba(255, 224, 138, .9), rgba(46, 229, 157, .8) 55%, rgba(46, 229, 157, .15)) border-box;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.35);
+    display: flex; flex-direction: column; align-items: center; gap: 3px; overflow: hidden; }
+  .mticket .dc::before { content: ""; position: absolute; left: -30%; top: -60%; width: 160%; height: 90%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,255,255,.12), transparent); }
+  .mticket .dc:nth-child(2) { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.35), 0 0 10px rgba(46,229,157,.18); }
+  .mticket .dc:nth-child(3) { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.35), 0 0 14px rgba(46,229,157,.28); }
+  .mticket .dc:nth-child(4) { border-width: 2px; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 16px rgba(0,0,0,.35), 0 0 20px rgba(255,200,61,.4);
+    background: linear-gradient(160deg, rgba(70, 60, 30, .55), rgba(8, 20, 48, .85)) padding-box,
+      linear-gradient(140deg, #fff1b8, #ffc83d 45%, #2ee59d) border-box; }
+  .mticket .hd { display: flex; align-items: center; gap: 6px; }
+  .mticket .num { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #4a2c00;
+    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc83d 55%, #c47a0a); box-shadow: 0 0 0 1.5px #7a4300, 0 2px 6px rgba(0,0,0,.4); }
+  .mticket .n { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #c8d4f0; }
+  .mticket .p { font-size: clamp(26px, 8.4vw, 34px); font-weight: 900; line-height: 1.02; letter-spacing: -.01em;
+    background: linear-gradient(180deg, #d9fff0, #4ff0b0 45%, #12b877); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 10px rgba(46, 229, 157, .35)); }
+  .mticket .g { font-size: 12px; font-weight: 800; color: #4a2c00; border-radius: 999px; padding: 3px 10px;
+    background: linear-gradient(180deg, #fff1b8, #ffc83d); box-shadow: 0 2px 8px rgba(255, 200, 61, .3); }
+  .mcard .cta.go { width: 100%; margin-top: 4px; min-height: 58px; font-size: 20px; color: #06281b; letter-spacing: .02em;
+    background: linear-gradient(180deg, #4ff0b0, #2ee59d 45%, #12b877); box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 10px 30px rgba(46, 229, 157, .45); }
+  .mcard .tc { font-size: 11px; color: var(--muted); }
+  .mbar { width: 70%; height: 4px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; }
+  .mbar i { display: block; height: 100%; width: 0; background: var(--gold2); }
+  .won .mbar i { width: 100%; transition: width var(--auto, 6s) linear; }
+  @media (max-height: 640px) { .mcard { gap: 5px; padding: 12px 12px 10px; } .mticket { gap: 6px; } .mticket .dc { padding: 5px 4px 6px; gap: 2px; } .mcard .cta.go { min-height: 50px; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .won .mcard { animation: pop .45s cubic-bezier(.2,.9,.3,1.3) both; }
+    .won .mticket .dc { animation: pop .4s cubic-bezier(.2,.9,.3,1.4) both; }
+    .won .mticket .dc:nth-child(1) { animation-delay: .25s; } .won .mticket .dc:nth-child(2) { animation-delay: .35s; }
+    .won .mticket .dc:nth-child(3) { animation-delay: .45s; } .won .mticket .dc:nth-child(4) { animation-delay: .55s; }
+    .won .cta.go { animation: beat 1.6s ease-in-out .9s infinite; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rays { animation: rot 40s linear infinite; }
+    .brand, h1 { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) both; }
+    h1 { animation-delay: .08s; }
+    .wheel-wrap { animation: drop .7s cubic-bezier(.2,.9,.3,1.2) .15s both; }
+    .disc { animation: idle 14s linear infinite; }
+    #spin { animation: drop .6s cubic-bezier(.2,.9,.3,1.2) .3s both, beat 1.6s ease-in-out 1s infinite; }
+    .bulbs i { animation: blink 1.2s steps(2) infinite; }
+    .bulbs i:nth-child(even) { animation-delay: .6s; }
+    .spinning .bulbs i { animation-duration: .2s; }
+    .reveal { animation: pop .5s cubic-bezier(.2,.9,.3,1.4) both; }
+    @keyframes idle { to { transform: rotate(360deg); } }
+    @keyframes rot { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes drop { from { opacity: 0; transform: translateY(-14px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes blink { 50% { opacity: .2; } }
+    @keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+  }
+</style>
+
+<!-- Meta Pixel (dataset nuevo, 2026-12-07). El ID tambien esta en api/event.js (META_PIXEL_ID). -->
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+</script>
+</head>
+<body>
+<div class="rays" aria-hidden="true"></div>
+<main id="page">
+  <div class="brand"><img src="/logo-1win.webp" width="900" height="379" alt="1win" fetchpriority="high"></div>
+  <h1><span class="l1" id="t1">Bono de</span><span class="l2" id="t2">bienvenida</span></h1>
+
+  <div class="wheel-wrap" id="wheel" role="button" aria-label="Girar">
+    <div class="rim" aria-hidden="true"></div>
+    <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+    <div class="disc" id="disc" aria-hidden="true"></div>
+    <div class="hub" aria-hidden="true"><img src="/logo-1win.webp" width="900" height="379" alt=""></div>
+    <div class="pointer" aria-hidden="true"><svg id="pointer" viewBox="0 0 34 44">
+      <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#a8620a"/></linearGradient></defs>
+      <path d="M17 43 L2 12 A15 15 0 1 1 32 12 Z" fill="url(#pg)" stroke="#7a4300" stroke-width="2.5"/>
+      <circle cx="17" cy="14" r="5" fill="#1d5fe0" stroke="#0a2a7a" stroke-width="2"/>
+    </svg></div>
+  </div>
+
+  <div class="reveal" id="reveal" aria-live="polite"><div class="t" id="rt">Tu bono de bienvenida</div><div class="a" id="ra">Hasta 500%</div><div class="d" id="rd">repartido en tus primeros 4 depósitos</div></div>
+  <button class="cta" id="spin" type="button">Girar</button>
+  <a class="cta claim" id="cta" href="#" rel="nofollow">Reclámalo</a>
+  <p class="hint" id="hint">Toca «Girar» o la ruleta</p>
+  <div class="pay" id="pay"><div class="pl" id="payl">Deposita con</div><ul id="payList"></ul></div>
+
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="mcard">
+    <div class="mt" id="mt">Tu bono de bienvenida</div>
+    <div class="ma" id="ma">Hasta 500%</div>
+    <div class="ms" id="ms">+ 500 giros</div>
+    <div class="mticket" id="mticket"></div>
+    <a class="cta go" id="go" href="#" rel="nofollow">Activar mi bono</a>
+    <div class="tc" id="tc">Solo nuevos usuarios. Con requisitos de apuesta. Aplican T&amp;C.</div>
+    <div class="mbar" aria-hidden="true"><i></i></div>
+  </div>
+</div>
+
+<footer>
+  <div><strong id="rg">+18 · Juega con responsabilidad</strong></div>
+  <div id="legal">Sitio de afiliado independiente.</div>
+</footer>
+
+<script>
+(function () {
+  var PIXEL_ID = '1677437227204912';
+  // Bridge de Cloudflare: arma sub1..sub4 con fbclid y utm_content y redirige a 1win.
+  var BRIDGE = 'https://1win-bridge.digiplayers.workers.dev';
+
+  // Textos por idioma (mismo contenido para todos, sin cloaking). "/" es la version general en español neutro (tuteo), no solo Peru.
+  // Bono confirmado por Leo (2026-12-09): hasta 500% repartido en 4 depositos (100/120/130/150% + FS).
+  var ES = {
+    lang: 'es', t1: 'Bono de', t2: 'bienvenida', spin: 'Girar', hint: 'Toca «Girar» o la ruleta', dep: 'DEP.', fs: 'GIROS', bonus: 'BONO',
+    rt: 'Tu bono de bienvenida', ra: 'Hasta 500%', rd: 'repartido en tus primeros 4 depósitos', cta: 'Reclámalo', going: 'Te llevamos al registro…',
+    rg: '+18 · Juega con responsabilidad', legal: 'Sitio de afiliado independiente. Solo para mayores de 18 años.', pay: 'Deposita con',
+    ma: 'Hasta 500%', ms: '+ 500 giros', go: 'Activar mi bono', tc: 'Solo nuevos usuarios. Con requisitos de apuesta. Aplican T&C.',
+    depw: 'Depósito', giros: 'giros'
+  };
+  var PT = {
+    lang: 'pt-BR', t1: 'Bônus de', t2: 'boas-vindas', spin: 'Girar', hint: 'Toque em «Girar» ou na roleta', dep: 'DEP.', fs: 'GIROS', bonus: 'BÔNUS',
+    rt: 'Seu bônus de boas-vindas', ra: 'Até 500%', rd: 'dividido nos seus 4 primeiros depósitos', cta: 'Resgatar', going: 'Levando você ao cadastro…',
+    rg: '+18 · Jogue com responsabilidade', legal: 'Site afiliado independente. Proibido para menores de 18 anos.', pay: 'Deposite com',
+    ma: 'Até 500%', ms: '+ 500 giros', go: 'Ativar meu bônus', tc: 'Só para novos usuários. Com requisitos de apostas. Aplicam-se T&C.',
+    depw: 'Depósito', giros: 'giros'
+  };
+  // Ingles (Canada). Bridge "/" = link general dln1t hasta que Leo confirme otro. Bono a confirmar para Canada.
+  var EN = {
+    lang: 'en', t1: 'Welcome', t2: 'bonus', spin: 'Spin', hint: 'Tap «Spin» or the wheel', dep: 'DEP.', fs: 'SPINS', bonus: 'BONUS',
+    rt: 'Your welcome bonus', ra: 'Up to 500%', rd: 'split across your first 4 deposits', cta: 'Claim it', going: 'Taking you to sign-up…',
+    rg: '19+ · Play responsibly', legal: 'Independent affiliate site. 19+ only. Not available in Ontario.', pay: 'Deposit with',
+    ma: 'Up to 500%', ms: '+ 500 spins', go: 'Activate my bonus', tc: 'New users only. Wagering requirements apply. T&Cs apply.',
+    depw: 'Deposit', giros: 'spins'
+  };
+  var ROUTES = {
+    '': { bridge: '/', t: ES },
+    'pe': { bridge: '/', t: ES },
+    'br': { bridge: '/br', t: PT },
+    'br-bonus': { bridge: '/br-bonus', t: PT },
+    'en': { bridge: '/', t: EN }
+  };
+
+  var path = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  var route = ROUTES[path] || ROUTES[''];
+  var t = route.t;
+  document.documentElement.lang = t.lang;
+  ['t1', 't2', 'spin', 'hint', 'rt', 'ra', 'rd', 'cta', 'rg', 'legal'].forEach(function (id) {
+    document.getElementById(id).textContent = t[id === 'spin' ? 'spin' : id];
+  });
+  document.title = '1win · ' + t.t1 + ' ' + t.t2;
+  ['ma', 'ms', 'go', 'tc'].forEach(function (id) { document.getElementById(id).textContent = t[id]; });
+  document.getElementById('mt').textContent = t.rt;
+  // Ticket de los 4 depositos (bono confirmado por Leo el 2026-12-09).
+  document.getElementById('mticket').innerHTML = [['100%', 70], ['120%', 100], ['130%', 150], ['150%', 180]].map(function (d, i) {
+    return '<div class="dc"><span class="hd"><b class="num">' + (i + 1) + '</b><span class="n">' + t.depw + '</span></span><span class="p">+' + d[0] + '</span><span class="g">+' + d[1] + ' ' + t.giros + '</span></div>';
+  }).join('');
+
+  // ---- Medios de deposito segun el pais (IP via /api/geo) ----
+  // Lista vista por Leo en la caja de 1win el 2026-12-11. Pais sin lista (BR, EC, otros) = no se muestra nada. EC se saco el 2026-12-11.
+  // Logos recortados de las capturas de la caja de 1win (carpeta /pagos, ~1-4 KB cada uno).
+  var NAMES = { yape: 'Yape', plin: 'Plin', bbva: 'BBVA', kashio: 'Kashio', spei: 'SPEI', oxxo: 'OXXO Pay', tarjeta: 'Visa / Mastercard',
+    codi: 'CoDi', webpay: 'Webpay', mach: 'MACH', pago46: 'Pago46', tigo: 'Tigo Money', pagofacil: 'Pago Fácil', itau: 'Itaú',
+    atlas: 'Banco Atlas', pagomovil: 'Pago Móvil', debito: 'Débito inmediato', interac: 'Interac', airtm: 'Airtm', peigo: 'peiGo',
+    akisi: 'Akisi Cash', super24: 'Super24', astropay: 'AstroPay', ficohsa: 'Ficohsa', sinpe: 'SINPE Móvil', bancopopular: 'Banco Popular',
+    ekono: 'Ekono', qik: 'QIK Banco Digital', prex: 'Prex', redpagos: 'Redpagos', mercadopago: 'Mercado Pago', tigohn: 'Tigo Money' };
+  var SQUARE = { yape: 1, plin: 1, interac: 1, pagofacil: 1, itau: 1, qik: 1, redpagos: 1, tigohn: 1, sinpe: 1 };
+  var PAY = {
+    PE: ['yape', 'plin', 'bbva', 'kashio'],
+    MX: ['spei', 'oxxo', 'tarjeta', 'codi'],
+    CL: ['webpay', 'mach', 'tarjeta', 'pago46'],
+    BO: ['yape', 'tigo', 'tarjeta', 'pagofacil'],
+    PY: ['tarjeta', 'itau', 'atlas'],
+    VE: ['pagomovil', 'debito'],
+    CA: ['tarjeta', 'interac'],
+    // 2026-12-11 (capturas de Leo): Centroamerica, Caribe y Uruguay. NI, PA y SV no se muestran (Leo no se enfoca ahi).
+    GT: ['tarjeta', 'akisi', 'super24', 'astropay'],
+    HN: ['tigohn', 'tarjeta', 'ficohsa', 'airtm'],
+    CR: ['sinpe', 'tarjeta', 'bancopopular', 'ekono'],
+    DO: ['qik', 'tarjeta'],
+    UY: ['mercadopago', 'redpagos', 'prex', 'tarjeta']
+  };
+  function showPay(cc) {
+    var list = PAY[cc];
+    if (!list) return;
+    var ul = document.getElementById('payList');
+    if (list.length > 3) ul.className = 'n4';
+    list.forEach(function (m) {
+      var li = document.createElement('li'), img = new Image();
+      img.src = '/pagos/' + m + '.webp'; img.alt = NAMES[m]; img.decoding = 'async';
+      if (SQUARE[m]) img.className = 'sq';
+      li.appendChild(img); ul.appendChild(li);
+    });
+    document.getElementById('payl').textContent = t.pay;
+    document.getElementById('pay').classList.add('on');
+  }
+  (function () {
+    // ?country=MX fuerza un pais (para probar). No se pasa al bridge.
+    var forced = (new URLSearchParams(location.search).get('country') || '').toUpperCase();
+    if (/^[A-Z]{2}$/.test(forced)) return showPay(forced);
+    try {
+      fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.country) showPay(d.country); }).catch(function () {});
+    } catch (e) {}
+  })();
+
+  var params = new URLSearchParams(location.search);
+  var fbclid = params.get('fbclid') || '';
+  var landedAt = Date.now();
+
+  function uid(prefix) {
+    var r = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Math.random().toString(36).slice(2) + landedAt);
+    return prefix + '.' + r;
+  }
+  function cookie(name) {
+    var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function fbc() {
+    return cookie('_fbc') || (fbclid ? 'fb.1.' + landedAt + '.' + fbclid : '');
+  }
+  // Copia server-side (CAPI) del mismo evento, con el mismo event_id para que Meta deduplique.
+  function sendServer(eventName, eventId) {
+    var body = JSON.stringify({
+      event_name: eventName, event_id: eventId, event_source_url: location.href,
+      fbp: cookie('_fbp'), fbc: fbc()
+    });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }))) return;
+    } catch (e) {}
+    try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+  }
+
+  var pageViewId = uid('pv');
+  fbq('init', PIXEL_ID);
+  fbq('track', 'PageView', {}, { eventID: pageViewId });
+  // Esperamos un momento para que el pixel cree la cookie _fbp antes de mandar la copia server-side.
+  var pageViewSent = false;
+  function sendPageView() { if (!pageViewSent) { pageViewSent = true; sendServer('PageView', pageViewId); } }
+  setTimeout(sendPageView, 1200);
+
+  // Destino: bridge conservando fbclid, utm_content y el resto de los parametros del anuncio.
+  var dest = new URL(route.bridge, BRIDGE);
+  params.forEach(function (v, k) { if (k !== 'country') dest.searchParams.set(k, v); });
+
+  // Un solo Lead por visita: se dispara en la primera interaccion (girar o tocar "Reclamalo").
+  var leadSent = false;
+  function sendLead() {
+    if (leadSent) return;
+    leadSent = true;
+    sendPageView();
+    var leadId = uid('lead');
+    fbq('track', 'Lead', {}, { eventID: leadId });
+    sendServer('Lead', leadId);
+  }
+  var leaving = false;
+  function go() {
+    if (leaving) return;
+    leaving = true;
+    sendLead();
+    // ~150 ms para que salga el evento del pixel y despues redirigimos.
+    setTimeout(function () { location.href = finalDest(); }, 150);
+  }
+  // Al momento del clic se suman fbp y fbc (cookies del pixel; fbc se arma desde fbclid si falta).
+  // El bridge los guarda para mejorar la coincidencia del postback con Meta.
+  function finalDest() {
+    var u = new URL(dest.toString());
+    var fbp = cookie('_fbp'), c = fbc();
+    if (fbp) u.searchParams.set('fbp', fbp);
+    if (c) u.searchParams.set('fbc', c);
+    return u.toString();
+  }
+
+  var cta = document.getElementById('cta');
+  cta.href = dest.toString();
+  cta.addEventListener('click', function (e) { e.preventDefault(); go(); });
+  var goBtn = document.getElementById('go');
+  goBtn.href = dest.toString();
+  goBtn.addEventListener('click', function (e) { e.preventDefault(); go(); });
+  document.getElementById('mticket').addEventListener('click', go);
+
+  // ---- Ruleta ----
+  // Todas las casillas son partes reales del bono de bienvenida (4 depositos: 100%+70FS, 120%+100FS, 130%+150FS, 150%+180FS)
+  // y la casilla dorada es el total "500%". No hay premios falsos: todos reciben el mismo bono y siempre frena en 500%.
+  var ORD = t.lang === 'en' ? ['1st', '2nd', '3rd', '4th'] : ['1º', '2º', '3º', '4º'];
+  var SEGS = [
+    { l: '500%', s: t.bonus, c: 'gold' },
+    { l: '100%', s: ORD[0] + ' ' + t.dep, c: 'b' }, { l: '70', s: t.fs, c: 'a' },
+    { l: '120%', s: ORD[1] + ' ' + t.dep, c: 'b' }, { l: '100', s: t.fs, c: 'a' },
+    { l: '130%', s: ORD[2] + ' ' + t.dep, c: 'b' }, { l: '150', s: t.fs, c: 'a' },
+    { l: '150%', s: ORD[3] + ' ' + t.dep, c: 'b' }, { l: '180', s: t.fs, c: 'a' }
+  ];
+  var FILL = { gold: 'url(#gg)', a: '#3b1aa8', b: '#0d7fd6' };
+  var N = SEGS.length, STEP = 360 / N, R = 100;
+  function pt(a, r) { var rad = (a - 90) * Math.PI / 180; return [(R + r * Math.cos(rad)).toFixed(2), (R + r * Math.sin(rad)).toFixed(2)]; }
+  var svg = '<svg viewBox="0 0 200 200"><defs><radialGradient id="gg" cx="50%" cy="20%" r="80%">' +
+    '<stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#ffc83d"/><stop offset="1" stop-color="#c47a0a"/></radialGradient></defs>';
+  SEGS.forEach(function (sg, i) {
+    // La casilla i queda centrada en el angulo i*STEP (0 = arriba).
+    var a0 = i * STEP - STEP / 2, a1 = a0 + STEP, p0 = pt(a0, R), p1 = pt(a1, R);
+    svg += '<path d="M100 100 L' + p0[0] + ' ' + p0[1] + ' A100 100 0 0 1 ' + p1[0] + ' ' + p1[1] + ' Z" fill="' + FILL[sg.c] + '" stroke="#ffe39a" stroke-width="1.2"/>';
+    var gold = sg.c === 'gold', col = gold ? '#5a2a00' : '#fff';
+    svg += '<g transform="rotate(' + (i * STEP) + ' 100 100)">' +
+      '<text x="100" y="' + (gold ? 32 : 30) + '" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="900" font-size="' + (gold ? 17 : 15) + '" fill="' + col + '">' + sg.l + '</text>' +
+      '<text x="100" y="' + (gold ? 44 : 42) + '" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="7.5" letter-spacing=".6" fill="' + col + '" opacity=".9">' + sg.s + '</text></g>';
+  });
+  var disc = document.getElementById('disc');
+  disc.innerHTML = svg + '</svg>';
+
+  var bulbsHtml = '';
+  for (var bI = 0; bI < 16; bI++) bulbsHtml += '<i style="transform:rotate(' + (bI * 22.5) + 'deg) translateY(calc(var(--wheel) * -0.465))"></i>';
+  document.getElementById('bulbs').innerHTML = bulbsHtml;
+
+  var wheel = document.getElementById('wheel');
+  var pointer = document.getElementById('pointer');
+  var page = document.getElementById('page');
+  var spinBtn = document.getElementById('spin');
+  var hint = document.getElementById('hint');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var spun = false;
+  var AUTO_MS = 6000;
+  document.body.style.setProperty('--auto', (AUTO_MS / 1000) + 's');
+
+  // ---- Sonido (Web Audio, sin archivos): solo arranca despues del toque, porque el navegador bloquea el audio automatico. ----
+  var ac = null, master = null;
+  function audioOn() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ac = new AC();
+      if (ac.state === 'suspended') ac.resume();
+      master = ac.createGain();
+      master.gain.value = 0.35; // volumen moderado
+      master.connect(ac.destination);
+    } catch (e) { ac = null; }
+  }
+  // "Clac" corto de la flecha al pasar cada division.
+  function tickSound() {
+    if (!ac) return;
+    try {
+      var now = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(1800, now);
+      o.frequency.exponentialRampToValueAtTime(600, now + 0.03);
+      g.gain.setValueAtTime(0.5, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      o.connect(g); g.connect(master);
+      o.start(now); o.stop(now + 0.05);
+    } catch (e) {}
+  }
+  // Campanita de 4 notas al frenar en el bono.
+  function chimeSound() {
+    if (!ac) return;
+    try {
+      var now = ac.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+        var o = ac.createOscillator(), g = ac.createGain(), t0 = now + i * 0.11;
+        o.type = 'triangle';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.6, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + (i === 3 ? 0.9 : 0.35));
+        o.connect(g); g.connect(master);
+        o.start(t0); o.stop(t0 + 1);
+      });
+    } catch (e) {}
+  }
+
+  function angleOf(el) {
+    var m = getComputedStyle(el).transform, v = m && m.match(/matrix\(([^)]+)\)/);
+    if (!v) return 0;
+    var p = v[1].split(',');
+    return Math.atan2(+p[1], +p[0]) * 180 / Math.PI;
+  }
+
+  // Puntero: cada vez que un separador pasa por arriba, el puntero se dobla hacia atras y vuelve (rapido al principio, lento al frenar).
+  var ticking = false;
+  function watchTicks() {
+    var last = angleOf(disc), total = 0, lastSlot = Math.floor((last + STEP / 2) / STEP);
+    ticking = true;
+    (function frame() {
+      if (!ticking) return;
+      var a = angleOf(disc), d = a - last;
+      if (d < -180) d += 360;
+      last = a; total += d;
+      var slot = Math.floor((total + STEP / 2) / STEP);
+      if (slot !== lastSlot) {
+        lastSlot = slot;
+        pointer.style.transition = 'none';
+        pointer.style.transform = 'rotate(-22deg)';
+        void pointer.getBoundingClientRect();
+        pointer.style.transition = 'transform 140ms cubic-bezier(.3,1.6,.5,1)';
+        pointer.style.transform = 'rotate(0deg)';
+        tickSound();
+        if (navigator.vibrate && d < 8) try { navigator.vibrate(8); } catch (e) {}
+      }
+      requestAnimationFrame(frame);
+    })();
+  }
+
+  function finish() {
+    ticking = false;
+    pointer.style.transform = 'rotate(0deg)';
+    page.classList.remove('spinning');
+    page.classList.add('done');
+    document.body.classList.add('won');
+    chimeSound();
+    hint.textContent = t.going;
+    if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {}
+    // Muestra el popup con los 4 depositos; el boton lleva al registro y, si no toca, redirige solo a los 6 s (barra dorada).
+    setTimeout(go, AUTO_MS);
+  }
+
+  function spin() {
+    if (spun) return;
+    spun = true;
+    audioOn();
+    sendLead();
+    spinBtn.disabled = true;
+    // Angulo actual (la ruleta gira lento mientras espera) para que el arranque no salte.
+    var cur = angleOf(disc);
+    if (cur < 0) cur += 360;
+    disc.style.animation = 'none';
+    disc.style.transform = 'rotate(' + cur + 'deg)';
+    if (reduce) { disc.style.transform = 'rotate(360deg)'; finish(); return; }
+    page.classList.add('spinning');
+    // 6 vueltas y frena con la casilla 500% bajo el puntero (angulo final multiplo de 360).
+    var target = 360 * 7;
+    void disc.offsetWidth;
+    disc.style.transition = 'transform 4200ms cubic-bezier(.17,.67,.2,1)';
+    disc.style.transform = 'rotate(' + target + 'deg)';
+    watchTicks();
+    setTimeout(finish, 4250);
+  }
+  spinBtn.addEventListener('click', spin);
+  wheel.addEventListener('click', spin);
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1677437227204912&ev=PageView&noscript=1"></noscript>
+<script src="/legal.js"></script>
+<script src="/contacto.js"></script>
+</body>
+</html>
