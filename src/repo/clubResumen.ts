@@ -14,6 +14,7 @@
 // repo/imports.ts). NULL en cierres cargados antes de este cambio o de otras plataformas.
 import { pool, newId } from "../db/pool.js";
 import { getResumenTinyExtra } from "./tinyResumen.js";
+import { asegurarAgentesEnLineaSa } from "./proveedores.js";
 
 // A que "familia" de formula pertenece un club, para que el frontend elija que columnas
 // mostrar en la tabla por agente (cada familia tiene columnas distintas en la planilla real).
@@ -121,13 +122,21 @@ export async function getResumenClubSemanal(clubId: string, weekStart: string): 
   const rebateTinyRes = await pool.query(`SELECT 1 FROM tiny_rebate_union WHERE club_id = $1 LIMIT 1`, [clubId]);
   const clubFamily = familiaDeClub(club.name, club.import_platform ?? null, rebateTinyRes.rows.length > 0);
 
+  // Super agencias (22/12/2026, pedido de Leo): si esa semana el agente entró en el cierre de una super agencia, lo que el proveedor
+  // reconoce sobre su rake es el % de ESE cierre (60%, 75%, el que sea) y no el del club. Antes iba siempre el del club y la ganancia
+  // de Fénix GG daba de más. Va antes que el override del deal porque es lo que realmente se liquidó.
+  await asegurarAgentesEnLineaSa();
   const cierresRes = await pool.query(
     `SELECT wc.agent_id, a.name as agent_name, wc.week_end, wc.result, wc.rake_total, wc.rakeback_pct,
             wc.rakeback, wc.rebate, wc.final_closing, wc.rodeo, wc.rodeo_club_share, wc.rodeo_detalle, wc.system,
             wc.jugadores, wc.ring_game, wc.mtt, wc.sng, wc.spin, wc.ajuste_manual,
             (SELECT d.club_payout_ratio_override FROM agent_club_deals d
              WHERE d.agent_id = wc.agent_id AND d.club_id = wc.club_id AND d.valid_to IS NULL
-             ORDER BY d.valid_from DESC LIMIT 1) as ratio_override
+             ORDER BY d.valid_from DESC LIMIT 1) as ratio_override,
+            (SELECT l.rakeback_pct FROM proveedor_cierre_lineas l JOIN proveedor_cierres pc ON pc.id = l.cierre_id
+             WHERE l.tipo = 'SUPER_AGENCIA' AND l.club_id = wc.club_id AND wc.agent_id = ANY(l.agent_ids) AND l.rakeback_pct IS NOT NULL
+               AND pc.week_start = wc.week_start AND pc.status <> 'REVERTIDO'
+             ORDER BY l.created_at DESC LIMIT 1) as pct_super_agencia
      FROM weekly_closings wc
      JOIN agents a ON a.id = wc.agent_id
      WHERE wc.club_id = $1 AND wc.week_start = $2 AND wc.status <> 'REVERTIDO'
@@ -179,7 +188,8 @@ export async function getResumenClubSemanal(clubId: string, weekStart: string): 
   for (const r of cierresRes.rows) {
     const rake = Number(r.rake_total);
     const rakeback = Number(r.rakeback);
-    const ratio = r.ratio_override !== null ? Number(r.ratio_override) : ratioDefaultClub;
+    const ratio =
+      r.pct_super_agencia !== null ? Number(r.pct_super_agencia) : r.ratio_override !== null ? Number(r.ratio_override) : ratioDefaultClub;
     const gananciaFila = rake * ratio - rakeback;
     const comisionPlataformaFila = rake * (1 - ratio);
     const system: "PREPAGO" | "WIN_LOSE" = r.system;
