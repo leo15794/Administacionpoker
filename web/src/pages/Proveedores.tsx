@@ -1165,7 +1165,7 @@ interface LineaState {
   key: number;
   tipo: LineaTipo;
   clubId: string;
-  rakebackPct: string; // CLUB y SUPER_AGENCIA
+  rakebackPct: string; // solo CLUB (el de cada super agencia se define en el paso previo al cierre, ver SaCierre)
   agentId: string; // solo AGENTE
   superAgenciaId: string; // solo SUPER_AGENCIA
 }
@@ -1179,6 +1179,22 @@ interface AjusteState {
   clubId: string;
 }
 let ajusteSeq = 1;
+
+// Paso previo al cierre (22/12/2026, pedido de Leo: "poder setear el % de rakeback [de la super agencia], ya que va cambiando"):
+// una fila por super agencia del cierre, las nuevas y las que ya estaban aplicadas esa semana. El % arranca vacío a propósito
+// (antes venía 75 y podía pasar de largo); las que ya estaban arrancan con el % con el que se aplicaron.
+interface SaCierre {
+  id: string;
+  name: string;
+  clubes: { clubId: string; clubName: string; resultado: number; rake: number }[];
+  ultimo: { pct: number; weekStart: string } | null;
+  pct: string;
+  pctAplicado: string | null; // null = todavía no estaba en el cierre
+}
+const pctNumero = (fraccion: number) => String(Math.round(fraccion * 10000) / 100);
+const pctValido = (p: string) => p.trim() !== "" && Number(p) >= 0 && Number(p) <= 100;
+// Misma cuenta que calcularLineaSuperAgenciaPreview (repo/proveedores.ts): (resultado + rake × %) invertido.
+const montoSa = (c: { resultado: number; rake: number }, p: string) => -(Number(c.resultado) + Number(c.rake) * ((Number(p) || 0) / 100));
 
 let lineaKeySeq = 1;
 function nuevaLinea(): LineaState {
@@ -1289,14 +1305,14 @@ function LineaSuperAgenciaEditor({
   useEffect(() => {
     setPreview(null);
     setError(null);
-    if (!linea.superAgenciaId || !weekStart || !(Number(linea.rakebackPct) >= 0)) return;
+    if (!linea.superAgenciaId || !weekStart) return;
     setCargando(true);
     api
-      .cierreSuperAgenciaPreview(linea.superAgenciaId, weekStart, (Number(linea.rakebackPct) || 0) / 100)
+      .cierreSuperAgenciaPreview(linea.superAgenciaId, weekStart, 0)
       .then(setPreview)
       .catch((err) => setError(err.message || "No se pudo calcular."))
       .finally(() => setCargando(false));
-  }, [linea.superAgenciaId, linea.rakebackPct, weekStart]);
+  }, [linea.superAgenciaId, weekStart]);
 
   return (
     <div className="panel mb-3" style={{ background: "rgba(255,255,255,0.02)" }}>
@@ -1308,10 +1324,6 @@ function LineaSuperAgenciaEditor({
             {opciones.map((sa) => <option key={sa.id} value={sa.id}>{sa.name}</option>)}
           </select>
         </div>
-        <div className="field">
-          <label>% rakeback sobre el rake de sus agentes</label>
-          <input value={linea.rakebackPct} onChange={(e) => onChange({ ...linea, rakebackPct: e.target.value })} type="number" step="0.01" />
-        </div>
       </div>
       {opciones.length === 0 && (
         <div className="muted text-xs">Este proveedor no tiene super agencias asignadas. Se asignan en Finanzas › Super agencias.</div>
@@ -1322,11 +1334,10 @@ function LineaSuperAgenciaEditor({
         <div className="muted text-xs mt-2">
           {preview.clubes.map((c: any) => (
             <div key={c.clubId}>
-              {c.clubName} ({c.agentes.map((a: any) => a.agentName).join(", ")}): resultado {usd(c.resultado)} + rake {usd(c.rake)} × {Number(linea.rakebackPct) || 0}% ={" "}
-              {usd(c.montoCrudo)} · se guarda invertido: <b>{usd(c.montoAplicado)}</b>
+              {c.clubName} ({c.agentes.map((a: any) => a.agentName).join(", ")}): resultado <b>{usd(c.resultado)}</b> · rake <b>{usd(c.rake)}</b>
             </div>
           ))}
-          <div className="mt-1">Sus agentes salen del Club total de este cierre para no contarlos dos veces. Sin rodeo ni rebate del club.</div>
+          <div className="mt-1">El % de rakeback se define en el paso siguiente, antes de aplicar. Sus agentes salen del Club total de este cierre para no contarlos dos veces. Sin rodeo ni rebate del club.</div>
         </div>
       )}
       {!soloUna && (
@@ -1412,6 +1423,65 @@ function LineaAgenteEditor({
   );
 }
 
+// Una línea ya calculada del cierre. Las de super agencia no llevan monto fijo: sale del % que se elija en el paso previo.
+type LineaCalculada = { label: string; monto: number; clubId?: string } | { saId: string; previa: boolean };
+
+function PasoPctSuperAgencias({
+  sas,
+  onPct,
+}: {
+  sas: SaCierre[];
+  onPct: (id: string, p: string) => void;
+}) {
+  const conUltimo = sas.filter((sa) => sa.ultimo && sa.pctAplicado == null);
+  return (
+    <>
+      {sas.map((sa, i) => {
+        const ok = pctValido(sa.pct);
+        const ultimo = sa.ultimo ? pctNumero(sa.ultimo.pct) : null;
+        const total = sa.clubes.reduce((t, c) => t + montoSa(c, sa.pct), 0);
+        return (
+          <div className="sa-pct" key={sa.id}>
+            <div className="sa-pct-quien">
+              <b className="text-lg">{sa.name}</b>
+              {sa.clubes.map((c) => (
+                <div className="muted text-xs" key={c.clubId}>{c.clubName}: <span>resultado {usd(c.resultado)}</span> · <span>rake {usd(c.rake)}</span></div>
+              ))}
+              {sa.pctAplicado != null && <div className="muted text-xs">Ya estaba en el cierre con {sa.pctAplicado}%</div>}
+            </div>
+            <div className="sa-pct-campo">
+              <label className="sa-pct-input">
+                <input
+                  type="number" step="0.01" min="0" max="100" inputMode="decimal"
+                  aria-label={`% de rakeback de ${sa.name}`}
+                  autoFocus={i === 0}
+                  value={sa.pct}
+                  onChange={(e) => onPct(sa.id, e.target.value)}
+                />
+                <span>%</span>
+              </label>
+              {sa.ultimo && ultimo != null && (
+                <button type="button" className="sa-pct-ultimo" title={`Semana del ${dateShort(sa.ultimo.weekStart)}`} disabled={sa.pct === ultimo} onClick={() => onPct(sa.id, ultimo)}>
+                  Última vez: {ultimo}%
+                </button>
+              )}
+            </div>
+            <div className="sa-pct-monto">
+              <div className="saldo-sub m-0">Va al saldo</div>
+              <b className="text-lg">{ok ? usd(total) : "—"}</b>
+            </div>
+          </div>
+        );
+      })}
+      {conUltimo.length > 1 && (
+        <button type="button" className="btn secondary small mt-3" onClick={() => conUltimo.forEach((sa) => onPct(sa.id, pctNumero(sa.ultimo!.pct)))}>
+          Usar los de la última vez
+        </button>
+      )}
+    </>
+  );
+}
+
 function CierreForm({
   proveedores,
   clubes,
@@ -1431,7 +1501,10 @@ function CierreForm({
   const [lineas, setLineas] = useState<LineaState[]>([nuevaLinea()]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
-  const [revision, setRevision] = useState<Array<{ label: string; monto: number; clubId?: string }> | null>(null);
+  const [calculo, setCalculo] = useState<LineaCalculada[] | null>(null);
+  const [sas, setSas] = useState<SaCierre[]>([]);
+  // Pasos antes de aplicar: 1) % de cada super agencia (solo si el cierre tiene alguna), 2) revisión y ajustes manuales.
+  const [paso, setPaso] = useState<"pct" | "revision" | null>(null);
   const [ajustes, setAjustes] = useState<AjusteState[]>([]);
   const [superAgencias, setSuperAgencias] = useState<any[]>([]);
   // Cierre que el proveedor ya tiene esa semana (ej. el automático de Fénix GG): las líneas nuevas se le suman.
@@ -1461,7 +1534,6 @@ function CierreForm({
     for (const l of lineas) {
       if (l.tipo === "SUPER_AGENCIA") {
         if (!l.superAgenciaId) return setMsg({ ok: false, text: "Elegí la super agencia de cada línea de super agencia." });
-        if (!(Number(l.rakebackPct) >= 0) || Number(l.rakebackPct) > 100) return setMsg({ ok: false, text: "El % de cada super agencia tiene que ser un número entre 0 y 100." });
         continue;
       }
       if (!l.clubId) return setMsg({ ok: false, text: "Todas las líneas necesitan un club." });
@@ -1482,6 +1554,7 @@ function CierreForm({
       const cierres: any[] = await api.cierresProveedor(proveedorId);
       const ex = cierres.find((c) => c.status !== "REVERTIDO" && String(c.week_start).slice(0, 10) === weekStart) ?? null;
       const previas: LineaState[] = [];
+      const pctAplicadoSa = new Map<string, string>();
       const ajustesPrevios: Array<{ label: string; monto: number; clubId?: string }> = [];
       if (ex) {
         const filas: any[] = await api.lineasCierreProveedor(ex.id);
@@ -1490,6 +1563,7 @@ function CierreForm({
         const nuevas = new Set(lineas.map(clave));
         const vistas = new Set<string>();
         for (const f of filas) {
+          if (f.tipo === "SUPER_AGENCIA" && f.super_agencia_id && f.rakeback_pct != null) pctAplicadoSa.set(f.super_agencia_id, pctNumero(Number(f.rakeback_pct)));
           if (f.tipo === "AJUSTE") {
             ajustesPrevios.push({ label: `Ajuste ya cargado: ${f.notes ?? ""}`, monto: Number(f.monto_aplicado), clubId: f.club_id });
             continue;
@@ -1511,9 +1585,10 @@ function CierreForm({
       setExistente(ex ? { id: ex.id, cierre: Number(ex.cierre) } : null);
       const todas = [...previas.map((l) => ({ l, previa: true })), ...lineas.map((l) => ({ l, previa: false }))];
       const excluir = Array.from(new Set(todas.filter((x) => x.l.tipo === "SUPER_AGENCIA").map((x) => x.l.superAgenciaId)));
-      const calculo = (
+      const listaSas: SaCierre[] = [];
+      const lineasCalculadas = (
         await Promise.all(
-          todas.map(async ({ l, previa }) => {
+          todas.map(async ({ l, previa }): Promise<LineaCalculada[]> => {
             const ya = previa ? " (ya estaba)" : "";
             const club = clubes.find((c) => c.id === l.clubId)?.name ?? "Club";
             if (l.tipo === "CLUB") {
@@ -1521,8 +1596,18 @@ function CierreForm({
               return [{ label: `${club} · club total (rakeback ${Number(l.rakebackPct) || 0}%)${pv.excluido ? ` sin ${pv.excluido.agentes.join(", ")}` : ""}${ya}`, monto: Number(pv.montoAplicado), clubId: l.clubId }];
             }
             if (l.tipo === "SUPER_AGENCIA") {
-              const pv: any = await api.cierreSuperAgenciaPreview(l.superAgenciaId, weekStart, (Number(l.rakebackPct) || 0) / 100);
-              return pv.clubes.map((c: any) => ({ label: `${c.clubName} · super agencia ${pv.superAgenciaName} (${Number(l.rakebackPct) || 0}%)${ya}`, monto: Number(c.montoAplicado), clubId: c.clubId }));
+              const pv: any = await api.cierreSuperAgenciaPreview(l.superAgenciaId, weekStart, 0);
+              const aplicado = previa ? l.rakebackPct : pctAplicadoSa.get(l.superAgenciaId) ?? null;
+              listaSas.push({
+                id: l.superAgenciaId,
+                name: pv.superAgenciaName,
+                clubes: pv.clubes,
+                ultimo: pv.ultimo ?? null,
+                // Al volver al formulario y seguir de nuevo se conserva lo que ya se había escrito.
+                pct: sas.find((x) => x.id === l.superAgenciaId)?.pct || aplicado || "",
+                pctAplicado: aplicado,
+              });
+              return [{ saId: l.superAgenciaId, previa: aplicado != null }];
             }
             const pv: any = await api.cierreAgentePreview(l.agentId, l.clubId, weekStart);
             if (!pv) throw new Error(`${agentes.find((a) => a.id === l.agentId)?.name ?? "El agente"} no tiene un cierre aplicado en ${club} para esa semana -- cargalo primero en "Cierres semanales".`);
@@ -1531,13 +1616,28 @@ function CierreForm({
         )
       ).flat();
       setAjustes([]);
-      setRevision([...calculo, ...ajustesPrevios]);
+      // Promise.all termina en cualquier orden: las super agencias se muestran en el orden de las líneas.
+      const orden = todas.map((x) => x.l.superAgenciaId);
+      listaSas.sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
+      setSas(listaSas);
+      setCalculo([...lineasCalculadas, ...ajustesPrevios]);
+      setPaso(listaSas.length ? "pct" : "revision");
     } catch (err: any) {
       setMsg({ ok: false, text: err.message || "No se pudo calcular el cierre." });
     } finally {
       setLoading(false);
     }
   }
+
+  // Líneas con su monto: las de super agencia salen del % elegido en el paso previo.
+  const revision = (calculo ?? []).flatMap((r): Array<{ label: string; monto: number; clubId?: string }> => {
+    if (!("saId" in r)) return [r];
+    const sa = sas.find((x) => x.id === r.saId);
+    if (!sa) return [];
+    const ya = !r.previa ? "" : sa.pct === sa.pctAplicado ? " (ya estaba)" : ` (antes ${sa.pctAplicado}%)`;
+    return sa.clubes.map((c) => ({ label: `${c.clubName} · super agencia ${sa.name} (${Number(sa.pct) || 0}%)${ya}`, monto: montoSa(c, sa.pct), clubId: c.clubId }));
+  });
+  const saSinPct = sas.filter((sa) => !pctValido(sa.pct));
 
   function agregarAjuste() {
     setAjustes((prev) => [...prev, { key: ++ajusteSeq, signo: "+", motivo: "", monto: "", clubId: clubesDelCierre[0] ?? "" }]);
@@ -1548,12 +1648,13 @@ function CierreForm({
 
   const montoAjuste = (a: AjusteState) => (a.signo === "-" ? -1 : 1) * (Math.abs(Number(a.monto)) || 0);
   const ajustesCargados = ajustes.filter((a) => Math.abs(Number(a.monto)) > 0);
-  const calculado = (revision ?? []).reduce((acc, r) => acc + r.monto, 0);
+  const calculado = revision.reduce((acc, r) => acc + r.monto, 0);
   const totalAjustes = ajustesCargados.reduce((acc, a) => acc + montoAjuste(a), 0);
-  const clubesDelCierre = Array.from(new Set((revision ?? []).map((r) => r.clubId).filter(Boolean) as string[]));
+  const clubesDelCierre = Array.from(new Set(revision.map((r) => r.clubId).filter(Boolean) as string[]));
 
   async function aplicar(conAjustes: boolean) {
     const validos = conAjustes ? ajustesCargados : [];
+    if (saSinPct.length) return setMsg({ ok: false, text: `Falta el % de ${saSinPct.map((sa) => sa.name).join(", ")}.` });
     if (validos.some((a) => !a.motivo.trim())) {
       return setMsg({ ok: false, text: "Cada ajuste necesita un motivo (para que quede rastreable)." });
     }
@@ -1564,13 +1665,13 @@ function CierreForm({
         proveedorId,
         weekStart,
         lineas: [
-          ...lineas.map((l) =>
+          ...lineas.filter((l) => l.tipo !== "SUPER_AGENCIA").map((l) =>
             l.tipo === "CLUB"
               ? { tipo: "CLUB" as const, clubId: l.clubId, rakebackPct: (Number(l.rakebackPct) || 0) / 100 }
-              : l.tipo === "SUPER_AGENCIA"
-                ? { tipo: "SUPER_AGENCIA" as const, clubId: "", superAgenciaId: l.superAgenciaId, rakebackPct: (Number(l.rakebackPct) || 0) / 100 }
-                : { tipo: "AGENTE" as const, clubId: l.clubId, agentId: l.agentId }
+              : { tipo: "AGENTE" as const, clubId: l.clubId, agentId: l.agentId }
           ),
+          // Todas las super agencias del cierre con su %; las que ya estaban reemplazan a su línea anterior (sumarAlExistente).
+          ...sas.map((sa) => ({ tipo: "SUPER_AGENCIA" as const, clubId: "", superAgenciaId: sa.id, rakebackPct: Number(sa.pct) / 100 })),
           ...validos.map((a) => ({ tipo: "AJUSTE" as const, clubId: a.clubId || clubesDelCierre[0], monto: montoAjuste(a), notes: a.motivo.trim() })),
         ],
         notes: notes.trim() || undefined,
@@ -1586,8 +1687,23 @@ function CierreForm({
 
   return (
     <>
-    {revision && (
-      <Modal title="Antes de aplicar el cierre" onClose={() => !loading && setRevision(null)}>
+    {paso === "pct" && (
+      <Modal title="% de cada super agencia" onClose={() => setPaso(null)}>
+        <p className="muted m-0 mb-3 text-md">
+          {proveedores.find((p) => p.id === proveedorId)?.name ?? "Proveedor"} · semana del {dateShort(weekStart)}. Definí el % de rakeback de esta semana. Todavía no se aplica nada.
+        </p>
+        <form onSubmit={(e) => { e.preventDefault(); if (!saSinPct.length) { setMsg(null); setPaso("revision"); } }}>
+          <PasoPctSuperAgencias sas={sas} onPct={(id, p) => setSas((prev) => prev.map((x) => (x.id === id ? { ...x, pct: p } : x)))} />
+          <div className="flex gap-3 mt-4 flex-wrap items-center" style={{ justifyContent: "flex-end" }}>
+            {saSinPct.length > 0 && <span className="muted text-sm flex-1">Falta el % de {saSinPct.map((sa) => sa.name).join(", ")}.</span>}
+            <button type="button" className="btn secondary" onClick={() => setPaso(null)}>Volver</button>
+            <button className="btn" disabled={saSinPct.length > 0}>Continuar</button>
+          </div>
+        </form>
+      </Modal>
+    )}
+    {paso === "revision" && (
+      <Modal title="Antes de aplicar el cierre" onClose={() => !loading && setPaso(null)}>
         <p className="muted m-0 mb-3 text-md">
           {proveedores.find((p) => p.id === proveedorId)?.name ?? "Proveedor"} · semana del {dateShort(weekStart)}. ¿Querés agregar algo más? Podés sumar o restar ajustes manuales.
         </p>
@@ -1599,7 +1715,7 @@ function CierreForm({
         <div className="py-3 px-4 mb-4" style={{ background: "var(--panel-2)", borderRadius: 14 }}>
           {revision.map((r, i) => (
             <div className="flex justify-between gap-3 text-md py-1 px-0" key={i}>
-              <span className="muted">{r.label}</span><b>{usd(r.monto)}</b>
+              <span className="muted">{r.label}</span><b style={{ whiteSpace: "nowrap" }}>{usd(r.monto)}</b>
             </div>
           ))}
           <div className="flex justify-between text-md p-0 pt-2 pb-05 mt-1" style={{ borderTop: "1px solid var(--border)" }}>
@@ -1647,7 +1763,7 @@ function CierreForm({
         </div>
         {msg && !msg.ok && <div className="error mt-3">{msg.text}</div>}
         <div className="flex gap-3 mt-4 flex-wrap" style={{ justifyContent: "flex-end" }}>
-          <button type="button" className="btn secondary" disabled={loading} onClick={() => setRevision(null)}>Volver</button>
+          <button type="button" className="btn secondary" disabled={loading} onClick={() => { setMsg(null); setPaso(sas.length ? "pct" : null); }}>Volver</button>
           {ajustesCargados.length > 0 && <button type="button" className="btn secondary" disabled={loading} onClick={() => aplicar(false)}>Aplicar sin ajustes</button>}
           <button type="button" className="btn" disabled={loading} onClick={() => aplicar(true)}>{loading ? "Aplicando..." : "Aplicar cierre"}</button>
         </div>
@@ -1722,7 +1838,7 @@ function CierreForm({
       </div>
 
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <button className="btn" disabled={loading}>{loading ? "Calculando..." : "Aplicar cierre"}</button>
+      <button className="btn" disabled={loading}>{loading ? "Calculando..." : saElegidas.length ? "Continuar" : "Aplicar cierre"}</button>
     </form>
     </>
   );
