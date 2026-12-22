@@ -2045,7 +2045,7 @@ function PagoForm({ proveedores, clubes, saldos, proveedorInicial, onDone, onCan
       )}
 
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <div className="flex gap-2" style={{ justifyContent: "flex-end" }}>
+      <div className="pc-botones">
         <button type="button" className="btn secondary" onClick={onCancel}>Cancelar</button>
         <button className="btn" disabled={loading || !valido}>
           {loading ? "Guardando..." : `${verbo}${valido ? " " + fmtPc(totalMostrado) : ""}${comisionTotal > 0 ? " · comisión " + fmtPc(comisionTotal) : ""}`}
