@@ -492,7 +492,10 @@ export interface CierreProveedorInput {
 // Ajustes manuales del cierre (27/10/2026): si la base todavía no corrió "npm run migrate", acepta el tipo AJUSTE igual.
 // Línea SUPER_AGENCIA (02/12/2026): mismo mecanismo, suma el tipo y la columna super_agencia_id.
 let tipoAjusteListo = false;
-async function asegurarTipoAjuste() {
+// agent_ids (22/12/2026): qué agentes entraron en cada línea SUPER_AGENCIA al cerrarla. "Resumen por club" lo usa para calcular la
+// ganancia con el % real (ver getResumenClubSemanal) sin depender de la super agencia que el agente tenga hoy: si después lo cambian de
+// super agencia, las semanas ya cerradas no se mueven. Las líneas anteriores se completan una sola vez con los nombres de su nota.
+export async function asegurarTipoAjuste() {
   if (tipoAjusteListo) return;
   await asegurarSchemaSuperAgencias();
   await pool.query(`
@@ -504,8 +507,37 @@ async function asegurarTipoAjuste() {
         ALTER TABLE proveedor_cierre_lineas ADD CONSTRAINT proveedor_cierre_lineas_tipo_check CHECK (tipo IN ('CLUB','AGENTE','AJUSTE','SUPER_AGENCIA'));
       END IF;
     END $$;
-    ALTER TABLE proveedor_cierre_lineas ADD COLUMN IF NOT EXISTS super_agencia_id TEXT REFERENCES super_agencias(id) ON DELETE SET NULL;`);
+    ALTER TABLE proveedor_cierre_lineas ADD COLUMN IF NOT EXISTS super_agencia_id TEXT REFERENCES super_agencias(id) ON DELETE SET NULL;
+    DO $$
+    BEGIN
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                     WHERE table_schema = current_schema() AND table_name = 'proveedor_cierre_lineas' AND column_name = 'agent_ids') THEN
+        ALTER TABLE proveedor_cierre_lineas ADD COLUMN IF NOT EXISTS agent_ids TEXT[];
+        UPDATE proveedor_cierre_lineas l SET agent_ids = (
+          SELECT array_agg(DISTINCT wc.agent_id) FROM proveedor_cierres pc
+          JOIN weekly_closings wc ON wc.week_start = pc.week_start AND wc.club_id = l.club_id AND wc.status <> 'REVERTIDO'
+          JOIN agents a ON a.id = wc.agent_id
+          WHERE pc.id = l.cierre_id AND a.name = ANY(string_to_array(substring(l.notes from position(': ' in l.notes) + 2), ', ')))
+        WHERE l.tipo = 'SUPER_AGENCIA' AND l.agent_ids IS NULL;
+      END IF;
+    END $$;`);
   tipoAjusteListo = true;
+}
+
+let agentesLineaSaListo: Promise<void> | null = null;
+/** Para las pantallas de solo lectura: mira si la columna agent_ids ya existe y solo si falta corre la migración (que bloquea la tabla). */
+export function asegurarAgentesEnLineaSa(): Promise<void> {
+  agentesLineaSaListo ??= pool
+    .query(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_schema = current_schema() AND table_name = 'proveedor_cierre_lineas' AND column_name = 'agent_ids'`
+    )
+    .then((r) => (r.rows[0] ? undefined : asegurarTipoAjuste()))
+    .catch((e) => {
+      agentesLineaSaListo = null;
+      throw e;
+    });
+  return agentesLineaSaListo;
 }
 
 export async function aplicarCierreProveedor(input: CierreProveedorInput): Promise<any> {
@@ -585,6 +617,8 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput): Promi
       saldoNuevo: number;
       notes: string | null;
       superAgenciaId: string | null;
+      /** Solo SUPER_AGENCIA: los agentes que entraron en la línea. */
+      agentIds?: string[];
     }> = [];
 
     for (const linea of input.lineas) {
@@ -640,6 +674,7 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput): Promi
             saldoNuevo: entry.actual,
             notes: `${pv.superAgenciaName}: ${c.agentes.map((a) => a.agentName).join(", ")}`,
             superAgenciaId: pv.superAgenciaId,
+            agentIds: c.agentes.map((a) => a.agentId),
           });
         }
       } else if (linea.tipo === "AJUSTE") {
@@ -756,8 +791,8 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput): Promi
       await client.query(
         `INSERT INTO proveedor_cierre_lineas
           (id, cierre_id, tipo, club_id, agent_id, weekly_closing_id, resultado_total, rake_total,
-           rakeback_pct, club_rebate, impacto_rodeo, monto_crudo, monto_aplicado, saldo_anterior, saldo_nuevo, notes, rodeo_detalle, super_agencia_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
+           rakeback_pct, club_rebate, impacto_rodeo, monto_crudo, monto_aplicado, saldo_anterior, saldo_nuevo, notes, rodeo_detalle, super_agencia_id, agent_ids)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
         [
           newId("pclin"),
           id,
@@ -777,6 +812,7 @@ export async function aplicarCierreProveedor(input: CierreProveedorInput): Promi
           linea.notes,
           linea.rodeoDetalle ? JSON.stringify(linea.rodeoDetalle) : null,
           linea.superAgenciaId,
+          linea.agentIds ?? null,
         ]
       );
     }
