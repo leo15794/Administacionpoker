@@ -4325,8 +4325,8 @@ body.dp-dragging-menu .dock-fichas.df-arrastrable { cursor: grabbing; }
 .sa-pct-quien span { white-space: nowrap; }
 .sa-pct-input { display: flex; align-items: center; gap: var(--sp-2); margin: 0; }
 .sa-pct-input input { width: 100%; min-width: 0; text-align: right; font-weight: 700; }
-.sa-pct-ultimo { margin-top: var(--sp-1); padding: 0; border: 0; background: none; color: var(--accent-2); font: inherit; font-size: var(--fs-xs); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-.sa-pct-ultimo:disabled { color: var(--text-dim); text-decoration: none; cursor: default; }
+.sa-pct-sugerido { margin-top: var(--sp-1); padding: 0; border: 0; background: none; color: var(--accent-2); font: inherit; font-size: var(--fs-xs); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.sa-pct-sugerido:disabled { color: var(--text-dim); text-decoration: none; cursor: default; }
 .sa-pct-monto { text-align: right; white-space: nowrap; }
 @media (max-width: 520px) {
   .sa-pct { grid-template-columns: minmax(0, 1fr) auto; }

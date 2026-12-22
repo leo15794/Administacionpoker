@@ -1196,6 +1196,11 @@ const pctValido = (p: string) => p.trim() !== "" && Number(p) >= 0 && Number(p) 
 // Misma cuenta que calcularLineaSuperAgenciaPreview (repo/proveedores.ts): (resultado + rake × %) invertido.
 const montoSa = (c: { resultado: number; rake: number }, p: string) => -(Number(c.resultado) + Number(c.rake) * ((Number(p) || 0) / 100));
 
+// Regla confirmada por Leo el 22/12/2026: si resultado + 75% del rake da negativo se cierra al 75%; si no, al 60%.
+// Es solo una sugerencia: el campo sigue vacío hasta que se elige y se puede poner cualquier otro %.
+const saldoAl75 = (sa: SaCierre) => sa.clubes.reduce((t, c) => t - montoSa(c, "75"), 0);
+const pctSugerido = (sa: SaCierre) => (saldoAl75(sa) < 0 ? "75" : "60");
+
 let lineaKeySeq = 1;
 function nuevaLinea(): LineaState {
   return { key: lineaKeySeq++, tipo: "CLUB", clubId: "", rakebackPct: "75", agentId: "", superAgenciaId: "" };
@@ -1433,12 +1438,14 @@ function PasoPctSuperAgencias({
   sas: SaCierre[];
   onPct: (id: string, p: string) => void;
 }) {
-  const conUltimo = sas.filter((sa) => sa.ultimo && sa.pctAplicado == null);
+  // Las que ya estaban en el cierre conservan su %: "Usar los sugeridos" no las toca.
+  const nuevas = sas.filter((sa) => sa.pctAplicado == null);
   return (
     <>
       {sas.map((sa, i) => {
         const ok = pctValido(sa.pct);
-        const ultimo = sa.ultimo ? pctNumero(sa.ultimo.pct) : null;
+        const sugerido = pctSugerido(sa);
+        const al75 = saldoAl75(sa);
         const total = sa.clubes.reduce((t, c) => t + montoSa(c, sa.pct), 0);
         return (
           <div className="sa-pct" key={sa.id}>
@@ -1447,6 +1454,8 @@ function PasoPctSuperAgencias({
               {sa.clubes.map((c) => (
                 <div className="muted text-xs" key={c.clubId}>{c.clubName}: <span>resultado {usd(c.resultado)}</span> · <span>rake {usd(c.rake)}</span></div>
               ))}
+              <div className="muted text-xs">Resultado + 75% del rake: {usd(al75)}</div>
+              {sa.ultimo && <div className="muted text-xs">Última vez: {pctNumero(sa.ultimo.pct)}% (semana del {dateShort(sa.ultimo.weekStart)})</div>}
               {sa.pctAplicado != null && <div className="muted text-xs">Ya estaba en el cierre con {sa.pctAplicado}%</div>}
             </div>
             <div className="sa-pct-campo">
@@ -1460,11 +1469,9 @@ function PasoPctSuperAgencias({
                 />
                 <span>%</span>
               </label>
-              {sa.ultimo && ultimo != null && (
-                <button type="button" className="sa-pct-ultimo" title={`Semana del ${dateShort(sa.ultimo.weekStart)}`} disabled={sa.pct === ultimo} onClick={() => onPct(sa.id, ultimo)}>
-                  Última vez: {ultimo}%
-                </button>
-              )}
+              <button type="button" className="sa-pct-sugerido" disabled={sa.pct === sugerido} onClick={() => onPct(sa.id, sugerido)}>
+                Sugerido: {sugerido}%
+              </button>
             </div>
             <div className="sa-pct-monto">
               <div className="saldo-sub m-0">Va al saldo</div>
@@ -1473,9 +1480,9 @@ function PasoPctSuperAgencias({
           </div>
         );
       })}
-      {conUltimo.length > 1 && (
-        <button type="button" className="btn secondary small mt-3" onClick={() => conUltimo.forEach((sa) => onPct(sa.id, pctNumero(sa.ultimo!.pct)))}>
-          Usar los de la última vez
+      {nuevas.length > 1 && (
+        <button type="button" className="btn secondary small mt-3" onClick={() => nuevas.forEach((sa) => onPct(sa.id, pctSugerido(sa)))}>
+          Usar los sugeridos
         </button>
       )}
     </>
@@ -1690,7 +1697,7 @@ function CierreForm({
     {paso === "pct" && (
       <Modal title="% de cada super agencia" onClose={() => setPaso(null)}>
         <p className="muted m-0 mb-3 text-md">
-          {proveedores.find((p) => p.id === proveedorId)?.name ?? "Proveedor"} · semana del {dateShort(weekStart)}. Definí el % de rakeback de esta semana. Todavía no se aplica nada.
+          {proveedores.find((p) => p.id === proveedorId)?.name ?? "Proveedor"} · semana del {dateShort(weekStart)}. Definí el % de rakeback de esta semana. Se sugiere 75% si resultado + 75% del rake da negativo, y 60% si da positivo. Todavía no se aplica nada.
         </p>
         <form onSubmit={(e) => { e.preventDefault(); if (!saSinPct.length) { setMsg(null); setPaso("revision"); } }}>
           <PasoPctSuperAgencias sas={sas} onPct={(id, p) => setSas((prev) => prev.map((x) => (x.id === id ? { ...x, pct: p } : x)))} />
