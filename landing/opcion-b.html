@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07090f">
+<title>Cupón de bienvenida · Bono de casino online hasta 500%</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
+<!--
+  Opcion B (2026-12-22, Leo pidio cambiar "/"): negro + verde neon, un "cupon" troquelado con el bono completo
+  (hasta 500% + 500 giros) y 4 talones, uno por deposito. Un solo boton. Dice que es bono de casino online, +18.
+  Pixel, CAPI y bridge igual que index.html. Lead content_name=opcion-b.
+-->
+<style>
+  :root { --neon: #39ff9e; --neon2: #12d47e; --bg: #07090f; --card: #10141f; --mut: #8b93a8; --gold: #ffd24d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100svh; background: radial-gradient(80% 50% at 50% 20%, rgba(57, 255, 158, .16), transparent 70%), var(--bg); color: #fff;
+    text-align: center; overflow-x: hidden; font-family: Inter, system-ui, -apple-system, sans-serif; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  /* Grilla tenue de fondo. */
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .25;
+    background-image: linear-gradient(rgba(57,255,158,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(57,255,158,.12) 1px, transparent 1px);
+    background-size: 28px 28px; -webkit-mask: radial-gradient(70% 60% at 50% 35%, #000, transparent); mask: radial-gradient(70% 60% at 50% 35%, #000, transparent); }
+  main { position: relative; z-index: 1; min-height: calc(100svh - var(--ck, 0px)); width: 100%; max-width: 420px; margin: 0 auto; padding: 14px 16px 12px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; }
+  .brand { height: 28px; width: auto; }
+
+  /* Cupon troquelado. */
+  .coupon { position: relative; width: 100%; border-radius: 20px; background: var(--card); border: 1.5px solid rgba(57,255,158,.55); cursor: pointer;
+    box-shadow: 0 0 0 1px rgba(57,255,158,.1), 0 0 40px rgba(57,255,158,.22), 0 20px 40px rgba(0,0,0,.6); }
+  .coupon .main { padding: 16px 14px 14px; }
+  .coupon .k { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--neon);
+    border: 1px dashed rgba(57,255,158,.6); border-radius: 6px; padding: 4px 8px; }
+  .coupon .v { display: block; margin-top: 8px; font-size: clamp(70px, 22vw, 100px); line-height: .88; font-weight: 900; letter-spacing: -.06em; color: var(--neon);
+    text-shadow: 0 0 18px rgba(57,255,158,.6), 0 0 40px rgba(57,255,158,.3); }
+  .coupon .v small { font-size: .22em; letter-spacing: 0; color: #fff; text-shadow: none; vertical-align: 1.5em; margin-right: .2em; }
+  .coupon .s { margin-top: 6px; font-size: clamp(18px, 5.4vw, 22px); font-weight: 900; color: var(--gold); }
+  /* Linea de corte con muescas a los costados. */
+  .cut { position: relative; height: 0; border-top: 2px dashed rgba(255,255,255,.18); margin: 0 14px; }
+  .cut::before, .cut::after { content: ""; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg);
+    box-shadow: inset 0 0 0 1.5px rgba(57,255,158,.55); }
+  .cut::before { left: -26px; clip-path: inset(0 0 0 50%); }
+  .cut::after { right: -26px; clip-path: inset(0 50% 0 0); }
+  .stubs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 6px 12px; }
+  .stub { display: flex; flex-direction: column; gap: 2px; padding: 0 2px; }
+  .stub + .stub { border-left: 1px dashed rgba(255,255,255,.14); }
+  .stub .n { font-size: 10px; font-weight: 800; letter-spacing: .08em; color: var(--mut); text-transform: uppercase; }
+  .stub .p { font-size: clamp(17px, 5.2vw, 21px); font-weight: 900; }
+  .stub .g { font-size: 11px; font-weight: 800; color: var(--gold); }
+  .stub:last-child .p { color: var(--neon); }
+
+  .cta { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; border-radius: 14px; text-decoration: none;
+    background: linear-gradient(180deg, #7dffc0, var(--neon) 40%, var(--neon2)); color: #032013; font: 900 19px/1 Inter, system-ui, sans-serif;
+    letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 0 26px rgba(57,255,158,.45); -webkit-tap-highlight-color: transparent; }
+  .cta:active { transform: scale(.98); }
+  .tc { margin: -6px 0 0; font-size: 11px; color: var(--mut); line-height: 1.4; }
+  .tc b { color: #fff; }
+
+  .pay { display: none; width: 100%; }
+  .pay.on { display: block; }
+  .pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+  .pay li { display: flex; align-items: center; height: 28px; padding: 0 7px; border-radius: 8px; background: #f1f2f3; }
+  .pay img { display: block; height: 16px; width: auto; max-width: 88px; object-fit: contain; }
+  .pay ul.n4 img { max-width: min(78px, calc((100vw - 64px) / 4 - 19px)); }
+  .pay img.sq { height: 21px; border-radius: 5px; }
+
+  .help { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: var(--mut); }
+  .help .fab { position: static !important; flex-direction: row !important; gap: 8px !important; }
+  .help .fab .lb { display: none; }
+  .help .fab a { width: auto !important; height: 32px !important; border-radius: 999px !important; padding: 0 11px 0 8px; gap: 5px; color: #fff; text-decoration: none;
+    font: 800 12.5px/1 Inter, system-ui, sans-serif; box-shadow: none !important; }
+  .help .fab svg { width: 18px !important; height: 18px !important; }
+
+  footer { position: relative; z-index: 1; padding: 10px 24px 20px; font-size: 12px; color: var(--mut); }
+
+  @media (max-height: 740px) {
+    main { gap: 10px; padding-top: 10px; }
+    .coupon .main { padding: 12px 12px 10px; } .coupon .v { font-size: clamp(62px, 19vw, 86px); }
+    .cta { min-height: 52px; font-size: 18px; }
+  }
+  @media (max-height: 640px) { .brand { display: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .coupon { animation: drop .55s cubic-bezier(.2,.9,.3,1.2) both; }
+    .coupon .v { animation: flick 4s linear 1s infinite; }
+    .cta { animation: drop .5s ease .25s both, pulse 1.8s ease-in-out 1.2s infinite; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-14px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+    @keyframes flick { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .55; } 95% { opacity: 1; } 96% { opacity: .7; } }
+    @keyframes pulse { 50% { box-shadow: 0 0 40px rgba(57,255,158,.75); } }
+  }
+</style>
+<!-- Meta Pixel (mismo dataset que index.html). El ID tambien esta en api/event.js (META_PIXEL_ID). -->
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+</script>
+</head>
+<body data-lead="opcion-b">
+<main>
+  <img class="brand" src="/logo-1win.webp" width="900" height="379" alt="1win">
+
+  <div class="coupon" data-go>
+    <div class="main">
+      <span class="k">Cupón de bienvenida</span>
+      <span class="v"><small>hasta</small>500%</span>
+      <div class="s">+ 500 giros gratis</div>
+    </div>
+    <div class="cut" aria-hidden="true"></div>
+    <div class="stubs" role="list" aria-label="Repartido en tus 4 primeros depósitos">
+      <div class="stub" role="listitem"><span class="n">1er dep.</span><span class="p">100%</span><span class="g">+70</span></div>
+      <div class="stub" role="listitem"><span class="n">2º dep.</span><span class="p">120%</span><span class="g">+100</span></div>
+      <div class="stub" role="listitem"><span class="n">3er dep.</span><span class="p">130%</span><span class="g">+150</span></div>
+      <div class="stub" role="listitem"><span class="n">4º dep.</span><span class="p">150%</span><span class="g">+180</span></div>
+    </div>
+  </div>
+
+  <a class="cta" id="cta" href="#" rel="nofollow">Usar mi cupón</a>
+  <p class="tc">Bono de casino online · <b>+18</b> · Solo nuevos usuarios · Aplican T&amp;C</p>
+  <div class="pay" id="pay"><ul id="payList"></ul></div>
+  <div class="help"><span>¿Dudas?</span><span id="ayuda"></span></div>
+</main>
+<footer>
+  <div><strong>+18 · Juega con responsabilidad</strong></div>
+  <div>Sitio de afiliado independiente.</div>
+</footer>
+
+<script>
+(function () {
+  var PIXEL_ID = '1677437227204912';
+  // Bridge de Cloudflare: ruta "/" = link general (dln1t). Conserva fbclid/utm y suma fbp/fbc al clic.
+  var BRIDGE = 'https://1win-bridge.digiplayers.workers.dev';
+  var BRIDGE_PATH = '/';
+
+  // ---- Medios de deposito segun el pais (IP via /api/geo). Misma lista que index.html. ----
+  var NAMES = { yape: 'Yape', plin: 'Plin', bbva: 'BBVA', kashio: 'Kashio', spei: 'SPEI', oxxo: 'OXXO Pay', tarjeta: 'Visa / Mastercard',
+    codi: 'CoDi', webpay: 'Webpay', mach: 'MACH', pago46: 'Pago46', tigo: 'Tigo Money', pagofacil: 'Pago Fácil', itau: 'Itaú',
+    atlas: 'Banco Atlas', pagomovil: 'Pago Móvil', debito: 'Débito inmediato', interac: 'Interac', airtm: 'Airtm', peigo: 'peiGo',
+    akisi: 'Akisi Cash', super24: 'Super24', astropay: 'AstroPay', ficohsa: 'Ficohsa', sinpe: 'SINPE Móvil', bancopopular: 'Banco Popular',
+    ekono: 'Ekono', qik: 'QIK Banco Digital', prex: 'Prex', redpagos: 'Redpagos', mercadopago: 'Mercado Pago', tigohn: 'Tigo Money' };
+  var SQUARE = { yape: 1, plin: 1, interac: 1, pagofacil: 1, itau: 1, qik: 1, redpagos: 1, tigohn: 1, sinpe: 1 };
+  var PAY = {
+    PE: ['yape', 'plin', 'bbva', 'kashio'], MX: ['spei', 'oxxo', 'tarjeta', 'codi'], CL: ['webpay', 'mach', 'tarjeta', 'pago46'],
+    BO: ['yape', 'tigo', 'tarjeta', 'pagofacil'], PY: ['tarjeta', 'itau', 'atlas'], VE: ['pagomovil', 'debito'],
+    GT: ['tarjeta', 'akisi', 'super24', 'astropay'], HN: ['tigohn', 'tarjeta', 'ficohsa', 'airtm'],
+    CR: ['sinpe', 'tarjeta', 'bancopopular', 'ekono'], DO: ['qik', 'tarjeta'], UY: ['mercadopago', 'redpagos', 'prex', 'tarjeta']
+  };
+  function showPay(cc) {
+    var list = PAY[cc] || (document.body.getAttribute('data-payfb') ? document.body.getAttribute('data-payfb').split(',') : null);
+    if (!list) return;
+    var ul = document.getElementById('payList');
+    if (list.length > 3) ul.className = 'n4';
+    list.forEach(function (m) {
+      var li = document.createElement('li'), img = new Image();
+      img.src = '/pagos/' + m + '.webp'; img.alt = NAMES[m]; img.decoding = 'async';
+      if (SQUARE[m]) img.className = 'sq';
+      li.appendChild(img); ul.appendChild(li);
+    });
+    document.getElementById('pay').classList.add('on');
+  }
+  (function () {
+    var forced = (new URLSearchParams(location.search).get('country') || '').toUpperCase();
+    if (/^[A-Z]{2}$/.test(forced)) return showPay(forced);
+    try {
+      fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.json(); })
+        .then(function (d) { showPay(d && d.country || ''); }).catch(function () { showPay(''); });
+    } catch (e) {}
+  })();
+
+  // ---- Pixel + CAPI + bridge (igual que index.html) ----
+  var params = new URLSearchParams(location.search);
+  var fbclid = params.get('fbclid') || '';
+  var landedAt = Date.now();
+  function uid(prefix) {
+    var r = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Math.random().toString(36).slice(2) + landedAt);
+    return prefix + '.' + r;
+  }
+  function cookie(name) {
+    var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function fbc() { return cookie('_fbc') || (fbclid ? 'fb.1.' + landedAt + '.' + fbclid : ''); }
+  function sendServer(eventName, eventId) {
+    var body = JSON.stringify({ event_name: eventName, event_id: eventId, event_source_url: location.href, fbp: cookie('_fbp'), fbc: fbc() });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }))) return; } catch (e) {}
+    try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+  }
+
+  var pageViewId = uid('pv');
+  fbq('init', PIXEL_ID);
+  fbq('track', 'PageView', {}, { eventID: pageViewId });
+  var pageViewSent = false;
+  function sendPageView() { if (!pageViewSent) { pageViewSent = true; sendServer('PageView', pageViewId); } }
+  setTimeout(sendPageView, 1200);
+
+  var dest = new URL(BRIDGE_PATH, BRIDGE);
+  params.forEach(function (v, k) { if (k !== 'country') dest.searchParams.set(k, v); });
+  function finalDest() {
+    var u = new URL(dest.toString());
+    var fbp = cookie('_fbp'), c = fbc();
+    if (fbp) u.searchParams.set('fbp', fbp);
+    if (c) u.searchParams.set('fbc', c);
+    return u.toString();
+  }
+
+  // Un solo Lead por visita (content_name=beneficio separa esta landing de la ruleta y de /bono en el pixel).
+  var leaving = false;
+  function go(e) {
+    if (e) e.preventDefault();
+    if (leaving) return;
+    leaving = true;
+    sendPageView();
+    var leadId = uid('lead');
+    fbq('track', 'Lead', { content_name: document.body.getAttribute('data-lead') || 'beneficio' }, { eventID: leadId });
+    sendServer('Lead', leadId);
+    setTimeout(function () { location.href = finalDest(); }, 150);
+  }
+  var cta = document.getElementById('cta');
+  cta.href = dest.toString();
+  cta.addEventListener('click', go);
+  // Tocar la oferta tambien lleva al registro (mucha gente toca la oferta, no el boton).
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (el) { el.addEventListener('click', go); });
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1677437227204912&ev=PageView&noscript=1"></noscript>
+<script src="/legal.js"></script>
+<script src="/contacto.js"></script>
+<script>
+  // Copia el alto que legal.js reserva para el aviso de cookies, asi el boton queda siempre a la vista sin scroll.
+  (function () {
+    function sync() { document.documentElement.style.setProperty('--ck', document.body.style.paddingBottom || '0px'); }
+    sync();
+    if (window.MutationObserver) new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['style'], childList: true });
+    window.addEventListener('resize', sync);
+  })();
+</script>
+</body>
+</html>

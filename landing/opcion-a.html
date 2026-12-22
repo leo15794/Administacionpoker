@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f6fb">
+<title>Duplica tu primer depósito · Bono de casino online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<!--
+  Opcion A (2026-12-22, Leo pidio cambiar "/"): clara, estilo app de pagos. Protagonista = el primer deposito (+100% + 70 giros),
+  medios de pago del pais arriba, un solo boton. El resto del bono (hasta 500% en 4 depositos) en una linea.
+  Dice que es bono de casino online, +18. Pixel, CAPI y bridge igual que index.html. Lead content_name=opcion-a.
+-->
+<style>
+  :root { --blue: #1d5cff; --blue2: #0a3fd1; --ink: #0d1530; --mut: #5b6684; --line: #e3e7f1; --green: #12b877; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100svh; background: #f4f6fb; color: var(--ink); text-align: center; overflow-x: hidden;
+    font-family: Inter, system-ui, -apple-system, sans-serif; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  main { min-height: calc(100svh - var(--ck, 0px)); width: 100%; max-width: 420px; margin: 0 auto; padding: 14px 16px 12px;
+    display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .top img { height: 26px; width: auto; filter: drop-shadow(0 1px 0 rgba(0,0,0,.15)); }
+  .top .age { font-size: 12px; font-weight: 800; color: var(--mut); border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 9px; background: #fff; }
+
+  /* Medios de pago del pais: arriba de todo. */
+  .pay { display: none; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 10px 10px 12px; box-shadow: 0 6px 18px rgba(20, 40, 90, .06); }
+  .pay.on { display: block; }
+  .pay .pl { font-size: 13px; font-weight: 700; color: var(--mut); margin-bottom: 8px; }
+  .pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .pay li { display: flex; align-items: center; height: 38px; padding: 0 9px; border-radius: 10px; background: #f4f6fb; border: 1px solid var(--line); }
+  .pay img { display: block; height: 21px; width: auto; max-width: 96px; object-fit: contain; }
+  .pay ul.n4 li { padding: 0 6px; } .pay ul.n4 img { max-width: min(80px, calc((100vw - 80px) / 4 - 14px)); }
+  .pay img.sq { height: 28px; border-radius: 6px; }
+
+  /* Tarjeta principal: el primer deposito. */
+  .card { position: relative; border-radius: 24px; padding: 18px 16px 16px; color: #fff; overflow: hidden; cursor: pointer;
+    background: radial-gradient(120% 80% at 100% 0%, #4f86ff 0%, transparent 60%), linear-gradient(160deg, var(--blue), var(--blue2));
+    box-shadow: 0 16px 34px rgba(29, 92, 255, .35); }
+  .card::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .card .k { font-size: 13px; font-weight: 700; opacity: .85; }
+  .card h1 { margin: 0; font-size: clamp(30px, 9.4vw, 40px); line-height: 1.02; font-weight: 900; letter-spacing: -.03em; }
+  .card h1 b { color: #ffd84d; }
+  .eq { margin: 14px 0 2px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .eq .box { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 8px 12px; min-width: 88px; }
+  .eq .box small { display: block; font-size: 11px; font-weight: 700; opacity: .8; }
+  .eq .box b { font-size: 26px; font-weight: 900; letter-spacing: -.02em; }
+  .eq .box.hot { background: #fff; color: var(--blue2); }
+  .eq .op { font-size: 22px; font-weight: 900; opacity: .9; }
+  .card .fs { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 800; background: #ffd84d; color: #3a2a00; border-radius: 999px; padding: 5px 12px; }
+
+  .more { font-size: 13.5px; font-weight: 600; color: var(--mut); margin: -4px 0 0; }
+  .more b { color: var(--ink); }
+
+  .cta { display: flex; align-items: center; justify-content: center; min-height: 58px; border-radius: 16px; text-decoration: none;
+    background: var(--green); color: #fff; font: 900 19px/1 Inter, system-ui, sans-serif; letter-spacing: .01em;
+    box-shadow: 0 10px 24px rgba(18, 184, 119, .35); -webkit-tap-highlight-color: transparent; }
+  .cta:active { transform: scale(.98); }
+  .tc { margin: -6px 0 0; font-size: 11px; color: var(--mut); line-height: 1.4; } .tc b { color: var(--ink); }
+
+  .help { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: var(--mut); }
+  .help .fab { position: static !important; flex-direction: row !important; gap: 8px !important; }
+  .help .fab .lb { display: none; }
+  .help .fab a { width: auto !important; height: 32px !important; border-radius: 999px !important; padding: 0 11px 0 8px; gap: 5px; color: #fff; text-decoration: none;
+    font: 800 12.5px/1 Inter, system-ui, sans-serif; box-shadow: 0 3px 8px rgba(0,0,0,.15) !important; }
+  .help .fab svg { width: 18px !important; height: 18px !important; }
+
+  footer { padding: 10px 24px 20px; font-size: 12px; color: var(--mut); }
+  footer.lg { color: var(--mut) !important; } footer.lg a { color: var(--blue) !important; } footer.lg strong { color: var(--ink) !important; }
+
+  @media (max-height: 740px) {
+    main { gap: 10px; padding-top: 10px; }
+    .card { padding: 14px 14px 13px; } .eq { margin-top: 10px; } .eq .box b { font-size: 22px; }
+    .pay li { height: 34px; } .pay img { height: 19px; } .pay img.sq { height: 25px; }
+    .cta { min-height: 52px; font-size: 18px; }
+  }
+  @media (max-height: 640px) { main { gap: 8px; } .pay .pl { margin-bottom: 6px; } .more { font-size: 12.5px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .card { animation: up .5s cubic-bezier(.2,.9,.3,1.2) both; }
+    .eq .box.hot { animation: glow 1.8s ease-in-out 1s infinite; }
+    .cta { animation: up .5s ease .2s both; }
+    @keyframes up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(255,255,255,.25); } }
+  }
+</style>
+<!-- Meta Pixel (mismo dataset que index.html). El ID tambien esta en api/event.js (META_PIXEL_ID). -->
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+</script>
+</head>
+<body data-lead="opcion-a" data-payfb="tarjeta,astropay">
+<main>
+  <div class="top"><img src="/logo-1win.webp" width="900" height="379" alt="1win"><span class="age">+18</span></div>
+
+  <div class="pay" id="pay"><div class="pl">Deposita con lo que ya usas</div><ul id="payList"></ul></div>
+
+  <div class="card" data-go>
+    <h1>Duplica tu <b>primer depósito</b></h1>
+    <div class="eq">
+      <div class="box"><small>Depositas</small><b>100</b></div>
+      <span class="op">→</span>
+      <div class="box hot"><small>Juegas con</small><b>200</b></div>
+    </div>
+    <span class="fs">+ 70 giros gratis</span>
+  </div>
+
+  <p class="more">Y sigue: <b>hasta 500% + 500 giros</b> en tus primeros 4 depósitos</p>
+
+  <a class="cta" id="cta" href="#" rel="nofollow">Crear cuenta y depositar</a>
+  <p class="tc">Bono de casino online · <b>+18</b> · Solo nuevos usuarios · Aplican T&amp;C</p>
+  <div class="help"><span>¿Dudas para depositar?</span><span id="ayuda"></span></div>
+</main>
+<footer>
+  <div><strong>+18 · Juega con responsabilidad</strong></div>
+  <div>Sitio de afiliado independiente.</div>
+</footer>
+
+<script>
+(function () {
+  var PIXEL_ID = '1677437227204912';
+  // Bridge de Cloudflare: ruta "/" = link general (dln1t). Conserva fbclid/utm y suma fbp/fbc al clic.
+  var BRIDGE = 'https://1win-bridge.digiplayers.workers.dev';
+  var BRIDGE_PATH = '/';
+
+  // ---- Medios de deposito segun el pais (IP via /api/geo). Misma lista que index.html. ----
+  var NAMES = { yape: 'Yape', plin: 'Plin', bbva: 'BBVA', kashio: 'Kashio', spei: 'SPEI', oxxo: 'OXXO Pay', tarjeta: 'Visa / Mastercard',
+    codi: 'CoDi', webpay: 'Webpay', mach: 'MACH', pago46: 'Pago46', tigo: 'Tigo Money', pagofacil: 'Pago Fácil', itau: 'Itaú',
+    atlas: 'Banco Atlas', pagomovil: 'Pago Móvil', debito: 'Débito inmediato', interac: 'Interac', airtm: 'Airtm', peigo: 'peiGo',
+    akisi: 'Akisi Cash', super24: 'Super24', astropay: 'AstroPay', ficohsa: 'Ficohsa', sinpe: 'SINPE Móvil', bancopopular: 'Banco Popular',
+    ekono: 'Ekono', qik: 'QIK Banco Digital', prex: 'Prex', redpagos: 'Redpagos', mercadopago: 'Mercado Pago', tigohn: 'Tigo Money' };
+  var SQUARE = { yape: 1, plin: 1, interac: 1, pagofacil: 1, itau: 1, qik: 1, redpagos: 1, tigohn: 1, sinpe: 1 };
+  var PAY = {
+    PE: ['yape', 'plin', 'bbva', 'kashio'], MX: ['spei', 'oxxo', 'tarjeta', 'codi'], CL: ['webpay', 'mach', 'tarjeta', 'pago46'],
+    BO: ['yape', 'tigo', 'tarjeta', 'pagofacil'], PY: ['tarjeta', 'itau', 'atlas'], VE: ['pagomovil', 'debito'],
+    GT: ['tarjeta', 'akisi', 'super24', 'astropay'], HN: ['tigohn', 'tarjeta', 'ficohsa', 'airtm'],
+    CR: ['sinpe', 'tarjeta', 'bancopopular', 'ekono'], DO: ['qik', 'tarjeta'], UY: ['mercadopago', 'redpagos', 'prex', 'tarjeta']
+  };
+  function showPay(cc) {
+    var list = PAY[cc] || (document.body.getAttribute('data-payfb') ? document.body.getAttribute('data-payfb').split(',') : null);
+    if (!list) return;
+    var ul = document.getElementById('payList');
+    if (list.length > 3) ul.className = 'n4';
+    list.forEach(function (m) {
+      var li = document.createElement('li'), img = new Image();
+      img.src = '/pagos/' + m + '.webp'; img.alt = NAMES[m]; img.decoding = 'async';
+      if (SQUARE[m]) img.className = 'sq';
+      li.appendChild(img); ul.appendChild(li);
+    });
+    document.getElementById('pay').classList.add('on');
+  }
+  (function () {
+    var forced = (new URLSearchParams(location.search).get('country') || '').toUpperCase();
+    if (/^[A-Z]{2}$/.test(forced)) return showPay(forced);
+    try {
+      fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.json(); })
+        .then(function (d) { showPay(d && d.country || ''); }).catch(function () { showPay(''); });
+    } catch (e) {}
+  })();
+
+  // ---- Pixel + CAPI + bridge (igual que index.html) ----
+  var params = new URLSearchParams(location.search);
+  var fbclid = params.get('fbclid') || '';
+  var landedAt = Date.now();
+  function uid(prefix) {
+    var r = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Math.random().toString(36).slice(2) + landedAt);
+    return prefix + '.' + r;
+  }
+  function cookie(name) {
+    var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function fbc() { return cookie('_fbc') || (fbclid ? 'fb.1.' + landedAt + '.' + fbclid : ''); }
+  function sendServer(eventName, eventId) {
+    var body = JSON.stringify({ event_name: eventName, event_id: eventId, event_source_url: location.href, fbp: cookie('_fbp'), fbc: fbc() });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }))) return; } catch (e) {}
+    try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+  }
+
+  var pageViewId = uid('pv');
+  fbq('init', PIXEL_ID);
+  fbq('track', 'PageView', {}, { eventID: pageViewId });
+  var pageViewSent = false;
+  function sendPageView() { if (!pageViewSent) { pageViewSent = true; sendServer('PageView', pageViewId); } }
+  setTimeout(sendPageView, 1200);
+
+  var dest = new URL(BRIDGE_PATH, BRIDGE);
+  params.forEach(function (v, k) { if (k !== 'country') dest.searchParams.set(k, v); });
+  function finalDest() {
+    var u = new URL(dest.toString());
+    var fbp = cookie('_fbp'), c = fbc();
+    if (fbp) u.searchParams.set('fbp', fbp);
+    if (c) u.searchParams.set('fbc', c);
+    return u.toString();
+  }
+
+  // Un solo Lead por visita (content_name=beneficio separa esta landing de la ruleta y de /bono en el pixel).
+  var leaving = false;
+  function go(e) {
+    if (e) e.preventDefault();
+    if (leaving) return;
+    leaving = true;
+    sendPageView();
+    var leadId = uid('lead');
+    fbq('track', 'Lead', { content_name: document.body.getAttribute('data-lead') || 'beneficio' }, { eventID: leadId });
+    sendServer('Lead', leadId);
+    setTimeout(function () { location.href = finalDest(); }, 150);
+  }
+  var cta = document.getElementById('cta');
+  cta.href = dest.toString();
+  cta.addEventListener('click', go);
+  // Tocar la oferta tambien lleva al registro (mucha gente toca la oferta, no el boton).
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (el) { el.addEventListener('click', go); });
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1677437227204912&ev=PageView&noscript=1"></noscript>
+<script src="/legal.js"></script>
+<script src="/contacto.js"></script>
+<script>
+  // Copia el alto que legal.js reserva para el aviso de cookies, asi el boton queda siempre a la vista sin scroll.
+  (function () {
+    function sync() { document.documentElement.style.setProperty('--ck', document.body.style.paddingBottom || '0px'); }
+    sync();
+    if (window.MutationObserver) new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['style'], childList: true });
+    window.addEventListener('resize', sync);
+  })();
+</script>
+</body>
+</html>

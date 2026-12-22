@@ -47,6 +47,14 @@
     {
       "source": "/juego-responsable",
       "destination": "/legal.html"
+    },
+    {
+      "source": "/opcion-a",
+      "destination": "/opcion-a.html"
+    },
+    {
+      "source": "/opcion-b",
+      "destination": "/opcion-b.html"
     }
   ],
   "headers": [
