@@ -8,11 +8,13 @@ import Cifra from "../components/Cifra";
 
 // "Super agencias" (02/12/2026, pedido de Leo: "una sección de cómo quedan las superagencias"). SOLO LECTURA: por super agencia,
 // los números de la semana de sus agentes (los mismos de "Resumen por club", filtrados) y el saldo actual de esos agentes.
-// El "estimado con el proveedor" es provisorio hasta que se defina el cierre por super agencia: ver repo/superAgencias.ts.
+// Ganancia por rake y proveedor (22/12/2026): con el % real del cierre de esa semana; si todavía no se cerró, estimado. Ver repo/superAgencias.ts.
 const color = (n: number) => (n > 0.004 ? "var(--green)" : n < -0.004 ? "var(--red)" : "var(--text-dim)");
 // Un agente puede ser de una super agencia en un club y de otra en otro (02/12/2026): en ese caso se nombran los clubes de esta.
 const nombreAg = (a: any) => (a.parcial ? `${a.name} (${a.clubes.join(", ")})` : a.name);
 const pctTxt = (p: number | null) => (p == null ? "" : `${Math.round(p * 10000) / 100}%`);
+// % con los que se calculó (casi siempre uno solo; puede haber más si la super agencia juega en varios clubes).
+const pcts = (filas: any[]) => [...new Set(filas.filter((f) => f.pctProveedor != null).map((f) => pctTxt(f.pctProveedor)))].join(" / ");
 
 function Detalle({ sa }: { sa: any }) {
   const s = sa.semana;
@@ -28,8 +30,8 @@ function Detalle({ sa }: { sa: any }) {
             <thead>
               <tr>
                 <th>Agente</th><th>Club</th><th className="num">Resultado</th><th className="num">Rake</th>
-                <th className="num">Rakeback agente</th><th className="num">Cierre del agente</th><th className="num">Ganancia por rake</th>
-                <th className="num">Estimado con el proveedor</th>
+                <th className="num">Rakeback agente</th><th className="num">Cierre del agente</th><th className="num">{s.cerrado ? "Ganancia por rake" : "Ganancia por rake (est.)"}</th>
+                <th className="num">{s.cerrado ? "Cierre con el proveedor" : "Estimado con el proveedor"}</th>
               </tr>
             </thead>
             <tbody>
@@ -43,7 +45,7 @@ function Detalle({ sa }: { sa: any }) {
                   <td className="num"><b>{usd(f.cierreAgente)}</b></td>
                   <td className="num" style={{ color: color(f.gananciaPorRake) }}>{usd(f.gananciaPorRake)}</td>
                   <td className="num">
-                    {f.estimadoProveedor == null ? <span className="muted">sin %</span> : <>{usd(f.estimadoProveedor)} <span className="muted text-xs">({pctTxt(f.pctProveedor)})</span></>}
+                    {f.montoProveedor == null ? <span className="muted">sin %</span> : <>{usd(f.montoProveedor)} <span className="muted text-xs">({pctTxt(f.pctProveedor)}{!s.cerrado && f.cerrado ? ", cerrado" : ""})</span></>}
                   </td>
                 </tr>
               ))}
@@ -54,7 +56,7 @@ function Detalle({ sa }: { sa: any }) {
                   <td>Total</td><td></td>
                   <td className="num">{usd(s.resultado)}</td><td className="num">{usd(s.rake)}</td><td className="num">{usd(s.rakebackAgentes)}</td>
                   <td className="num">{usd(s.cierreAgentes)}</td><td className="num">{usd(s.gananciaPorRake)}</td>
-                  <td className="num">{s.estimadoProveedor == null ? "—" : usd(s.estimadoProveedor)}</td>
+                  <td className="num">{s.montoProveedor == null ? "—" : usd(s.montoProveedor)}</td>
                 </tr>
               </tfoot>
             )}
@@ -63,9 +65,12 @@ function Detalle({ sa }: { sa: any }) {
       )}
       {s.filas.length > 0 && (
         <div className="saldo-sub m-0 mt-3" style={{ whiteSpace: "normal" }}>
-          <b>Estimado con el proveedor (provisorio):</b> la misma cuenta de la línea "Club total" pero solo con los agentes de {sa.name}: (resultado + rake × %) invertido,
-          con el % de la última línea de club aplicada en ese club{s.filas[0]?.proveedor ? ` (${s.filas[0].proveedor})` : ""}. No incluye rodeo ni rebate del club. Positivo = a favor del proveedor.
-          Todavía no se aplica en ningún lado: es solo para ver cómo daría.
+          {s.cerrado ? (
+            <><b>Con el % real del cierre ({pcts(s.filas)}).</b> Ganancia por rake = rake × % − rakeback del agente. </>
+          ) : (
+            <><b>Estimado: todavía no se cerró con el proveedor esa semana.</b> Se calcula con el último % usado ({pcts(s.filas) || "sin %"}) y se corrige solo al cerrarla en Proveedores. Ganancia por rake = rake × % − rakeback del agente. </>
+          )}
+          Proveedor = (resultado + rake × %) invertido, sin rodeo ni rebate del club; positivo = a favor del proveedor.
         </div>
       )}
       {sinCierre.length > 0 && (
@@ -118,6 +123,7 @@ export default function SuperAgencias() {
   const sas: any[] = data?.superAgencias ?? [];
   const tot = (k: string) => sas.reduce((t, sa) => t + Number(sa.semana[k] || 0), 0);
   const totSaldo = sas.reduce((t, sa) => t + Number(sa.saldoAgentes || 0), 0);
+  const hayEstimadas = sas.some((sa) => sa.semana.filas.length > 0 && !sa.semana.cerrado);
   const conCierre = sas.filter((sa) => sa.semana.filas.length > 0).length;
 
   return (
@@ -161,7 +167,7 @@ export default function SuperAgencias() {
               <div className="stat-card">
                 <div className="l">Rake de la semana</div>
                 <div className="v"><Cifra texto={usd(tot("rake"))} /></div>
-                <div className="s">ganancia por rake {usd(tot("gananciaPorRake"))}</div>
+                <div className="s">ganancia por rake {usd(tot("gananciaPorRake"))}{hayEstimadas ? " (con estimados)" : ""}</div>
               </div>
               <div className="stat-card">
                 <div className="l">Cierre de sus agentes</div>
@@ -189,6 +195,9 @@ export default function SuperAgencias() {
                         <b className="text-lg">{sa.name}</b>
                         <span className="pill">{sa.agentes.length} agente{sa.agentes.length === 1 ? "" : "s"}</span>
                         {s.filas.length === 0 && <span className="pill">Sin cierres esa semana</span>}
+                        {s.filas.length > 0 && (s.cerrado
+                          ? <span className="pill g">Cerrada al {pcts(s.filas)}</span>
+                          : <span className="pill">Sin cerrar · estimado{pcts(s.filas) ? ` al ${pcts(s.filas)}` : ""}</span>)}
                       </div>
                       <div className="saldo-sub m-0 mt-1">
                         {sa.agentes.length === 0 ? "Sin agentes asignados" : sa.agentes.map(nombreAg).join(" · ")}
@@ -205,7 +214,7 @@ export default function SuperAgencias() {
                       <div><div className="saldo-sub m-0">Resultado</div><b style={{ color: color(s.resultado) }}>{usd(s.resultado)}</b></div>
                       <div><div className="saldo-sub m-0">Rake</div><b>{usd(s.rake)}</b></div>
                       <div><div className="saldo-sub m-0">Cierre agentes</div><b>{usd(s.cierreAgentes)}</b></div>
-                      <div><div className="saldo-sub m-0">Estimado prov.</div><b>{s.estimadoProveedor == null ? "—" : usd(s.estimadoProveedor)}</b></div>
+                      <div><div className="saldo-sub m-0">{s.cerrado ? "Cierre prov." : "Estimado prov."}</div><b>{s.montoProveedor == null ? "—" : usd(s.montoProveedor)}</b></div>
                       <div><div className="saldo-sub m-0">Saldo actual</div><b>{usd(sa.saldoAgentes)}</b></div>
                     </div>
                   </div>
