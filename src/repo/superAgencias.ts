@@ -114,10 +114,10 @@ export async function crearSuperAgencia(nombre: string): Promise<{ id: string; n
 
 // "Cómo quedan las super agencias" (02/12/2026, pedido de Leo). SOLO LECTURA: junta, por super agencia, los números de la
 // semana de sus agentes tal como salen de "Resumen por club" (getResumenClubSemanal, filtrado a sus agentes, así nunca hay
-// una segunda fórmula) y el saldo actual de esos agentes (mismo criterio que /dashboard/agentes). El "estimado con el
-// proveedor" es una cuenta provisoria mientras Leo define el cierre por super agencia: la fórmula de la línea "Club total"
-// (resultado + rake × %, invertido) pero solo con sus agentes, con el % de la última línea de club aplicada a ese club.
-// No incluye rodeo con memoria ni rebate del club (se calculan sobre el club entero). No guarda ni mueve nada.
+// una segunda fórmula) y el saldo actual de esos agentes (mismo criterio que /dashboard/agentes). Lo del proveedor
+// ((resultado + rake × %) invertido) y la ganancia por rake (rake × % - rakeback del agente) usan el % con el que se cerró la super
+// agencia esa semana (22/12/2026, pedido de Leo: antes iba siempre el del club, 75%, aunque se cerrara al 60%). Si todavía no se cerró
+// es un estimado: último % con el que se cerró esa super agencia, o el de la última línea de club si nunca se cerró. No incluye rodeo con memoria ni rebate del club (se calculan sobre el club entero). No guarda ni mueve nada.
 function r2(n: number) {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
@@ -173,7 +173,7 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
   const saDePar = new Map<string, string>(pares.map((x) => [`${x.agentId}|${x.clubId}`, x.superAgenciaId]));
   const clubIds: string[] = [...new Set(pares.map((x) => x.clubId))];
 
-  const [resumenes, pctR] = await Promise.all([
+  const [resumenes, pctR, pctSaR] = await Promise.all([
     Promise.all(clubIds.map((id) => getResumenClubSemanal(id, weekStart as string))),
     clubIds.length
       ? pool.query(
@@ -186,7 +186,24 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
           [clubIds]
         )
       : Promise.resolve({ rows: [] as any[] }),
+    // Último cierre aplicado de cada (super agencia, club) hasta esa semana: si es de esa misma semana, es el % real.
+    clubIds.length
+      ? pool.query(
+          `SELECT DISTINCT ON (l.super_agencia_id, l.club_id) l.super_agencia_id, l.club_id, l.rakeback_pct, p.name AS proveedor,
+                  pc.week_start = $2::date AS aplicado
+           FROM proveedor_cierre_lineas l
+           JOIN proveedor_cierres pc ON pc.id = l.cierre_id
+           JOIN proveedores p ON p.id = pc.proveedor_id
+           WHERE l.tipo = 'SUPER_AGENCIA' AND l.super_agencia_id IS NOT NULL AND l.rakeback_pct IS NOT NULL
+             AND pc.status <> 'REVERTIDO' AND l.club_id = ANY($1::text[]) AND pc.week_start <= $2::date
+           ORDER BY l.super_agencia_id, l.club_id, pc.week_start DESC, l.created_at DESC`,
+          [clubIds, weekStart]
+        )
+      : Promise.resolve({ rows: [] as any[] }),
   ]);
+  const pctPorSaClub = new Map<string, { pct: number; proveedor: string; aplicado: boolean }>(
+    pctSaR.rows.map((x: any) => [`${x.super_agencia_id}|${x.club_id}`, { pct: Number(x.rakeback_pct), proveedor: x.proveedor, aplicado: x.aplicado === true }])
+  );
   const pctPorClub = new Map<string, { pct: number; proveedor: string }>(
     pctR.rows.map((x: any) => [x.club_id, { pct: Number(x.rakeback_pct), proveedor: x.proveedor }])
   );
@@ -194,11 +211,12 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
   const filasPorSa = new Map<string, any[]>();
   for (const res of resumenes) {
     if (!res) continue;
-    const ref = pctPorClub.get(res.clubId) ?? null;
     for (const f of res.filas) {
       const saId = saDePar.get(`${f.agentId}|${res.clubId}`);
       if (!saId) continue;
-      const estimado = ref ? r2(-(f.resultado + f.rakeTotal * ref.pct)) : null;
+      const refSa = pctPorSaClub.get(`${saId}|${res.clubId}`);
+      const ref = refSa ?? pctPorClub.get(res.clubId) ?? null;
+      const montoProveedor = ref ? r2(-(f.resultado + f.rakeTotal * ref.pct)) : null;
       const arr = filasPorSa.get(saId) ?? [];
       arr.push({
         agentId: f.agentId,
@@ -211,10 +229,12 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
         rake: r2(f.rakeTotal),
         rakebackAgente: r2(f.rakebackAgente),
         cierreAgente: r2(f.cierreFinalAgente),
-        gananciaPorRake: r2(f.gananciaPorRake),
+        // Con % del proveedor: lo que reconoce sobre el rake menos el rakeback del agente. Sin ninguno, la del resumen del club.
+        gananciaPorRake: r2(ref ? f.rakeTotal * ref.pct - f.rakebackAgente : f.gananciaPorRake),
         pctProveedor: ref?.pct ?? null,
         proveedor: ref?.proveedor ?? null,
-        estimadoProveedor: estimado,
+        cerrado: refSa?.aplicado === true,
+        montoProveedor,
       });
       filasPorSa.set(saId, arr);
     }
@@ -239,7 +259,7 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
     const agentes = [...porAgente.values()].sort((p, q) => p.name.localeCompare(q.name));
     const filas = (filasPorSa.get(sa.id) ?? []).sort((a, b) => a.clubName.localeCompare(b.clubName) || a.agentName.localeCompare(b.agentName));
     const sum = (k: string) => r2(filas.reduce((t, f) => t + (Number(f[k]) || 0), 0));
-    const sinPct = filas.some((f) => f.estimadoProveedor === null);
+    const sinPct = filas.some((f) => f.montoProveedor === null);
     return {
       id: sa.id,
       name: sa.name,
@@ -256,7 +276,9 @@ export async function resumenSuperAgencias(weekStartIn?: string) {
         rakebackAgentes: sum("rakebackAgente"),
         cierreAgentes: sum("cierreAgente"),
         gananciaPorRake: sum("gananciaPorRake"),
-        estimadoProveedor: filas.length && !sinPct ? sum("estimadoProveedor") : null,
+        // true = todas sus filas ya se cerraron con el proveedor esa semana; false = hay al menos una estimada.
+        cerrado: filas.length > 0 && filas.every((f) => f.cerrado),
+        montoProveedor: filas.length && !sinPct ? sum("montoProveedor") : null,
         filas,
       },
     };
