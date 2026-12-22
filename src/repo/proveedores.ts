@@ -204,6 +204,8 @@ export interface LineaSuperAgenciaPreview {
   agentIds: string[];
   clubes: LineaSuperAgenciaClub[];
   montoAplicado: number;
+  /** % con el que se cerró la última vez, en una semana anterior a esta (22/12/2026): referencia para el paso previo al cierre. */
+  ultimo: { pct: number; weekStart: string } | null;
 }
 
 export async function calcularLineaSuperAgenciaPreview(superAgenciaId: string, weekStart: string, rakebackPct: number): Promise<LineaSuperAgenciaPreview> {
@@ -242,6 +244,16 @@ export async function calcularLineaSuperAgenciaPreview(superAgenciaId: string, w
     });
   }
   clubes.sort((a, b) => a.clubName.localeCompare(b.clubName));
+  await asegurarTipoAjuste(); // la columna super_agencia_id puede no existir todavía en una base nueva
+  const ultR = await pool.query(
+    `SELECT l.rakeback_pct, pc.week_start::date::text AS ws
+     FROM proveedor_cierre_lineas l JOIN proveedor_cierres pc ON pc.id = l.cierre_id
+     WHERE l.tipo = 'SUPER_AGENCIA' AND l.super_agencia_id = $1 AND l.rakeback_pct IS NOT NULL
+       AND pc.status <> 'REVERTIDO' AND pc.week_start < $2
+     ORDER BY pc.week_start DESC, l.created_at DESC LIMIT 1`,
+    [superAgenciaId, weekStart]
+  );
+  const ult = ultR.rows[0];
   return {
     superAgenciaId: sa.id,
     superAgenciaName: sa.name,
@@ -249,6 +261,7 @@ export async function calcularLineaSuperAgenciaPreview(superAgenciaId: string, w
     agentIds,
     clubes,
     montoAplicado: round2(clubes.reduce((t, c) => t + c.montoAplicado, 0)),
+    ultimo: ult ? { pct: Number(ult.rakeback_pct), weekStart: ult.ws } : null,
   };
 }
 
