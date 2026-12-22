@@ -9,6 +9,8 @@ import Modal from "../components/Modal";
 import Ayuda from "../components/Ayuda";
 import { usePaginado, WmPaginacion, WmTabs, WmSaldoCard, WmConteos, type WmTab } from "../components/ListaWm";
 import { Contexto, IconoSemana } from "../components/Identidad";
+import LibroCierres from "../components/LibroCierres";
+import { useInterfaz } from "../interfaz";
 
 // Monto en USD con color segun signo (verde positivo, rojo negativo) y sin salto de linea
 // entre el "-" y el numero (Intl mete un espacio despues del simbolo de moneda que, en una
@@ -26,6 +28,7 @@ function pctTexto(fraccion: number | string | null | undefined): string {
 
 export default function Cierres() {
   const { alertDialog, promptDialog } = useConfirmDialog();
+  const contable = useInterfaz() === "contable";
   // Deep-link desde otras pantallas (ej. Resumen financiero → "ver en Cierres" de una fila de
   // Ganancia cierres semanales): ?week=YYYY-MM-DD&club=<clubId> — expande esa semana aunque no
   // sea la más reciente, resalta sus filas (todas si no vino club, o solo las de ese club) y
@@ -99,7 +102,8 @@ export default function Cierres() {
   const filasVisibles = filasDelClub
     .filter((c) => mostrarCero || !enCero(c))
     .filter((c) => (sistemaFiltro === "" || c.system === sistemaFiltro) && (qb === "" || `${c.agent_name} ${c.club_name}`.toLowerCase().includes(qb)))
-    .sort((a, b) => Math.abs(Number(b.final_closing)) - Math.abs(Number(a.final_closing)));
+    // En la interfaz contable van agrupadas por club (mismo orden que las pestañas) y adentro igual que siempre, por monto.
+    .sort((a, b) => (contable ? clubesDeLaSemana.indexOf(a.club_name) - clubesDeLaSemana.indexOf(b.club_name) : 0) || Math.abs(Number(b.final_closing)) - Math.abs(Number(a.final_closing)));
   const seleccionados = cierres.filter((c) => seleccion.has(c.id));
   const hayVisiblesSel = filasVisibles.some((c) => seleccion.has(c.id));
   const todosVisiblesSel = filasVisibles.length > 0 && filasVisibles.every((c) => seleccion.has(c.id));
@@ -307,8 +311,20 @@ export default function Cierres() {
     },
   ];
 
+  const casillaTodos = (
+    <input
+      type="checkbox"
+      aria-label="Seleccionar todos los de esta vista"
+      title="Seleccionar todos los de esta vista (todas las páginas)"
+      checked={todosVisiblesSel}
+      ref={(el) => { if (el) el.indeterminate = hayVisiblesSel && !todosVisiblesSel; }}
+      onChange={tildarTodosVisibles}
+      disabled={filasVisibles.length === 0}
+    />
+  );
+
   return (
-    <div>
+    <div className="pg-cierres">
       <div className="topbar">
         <div>
           <h2>Cierres semanales <Ayuda>Clave idempotente (agente + club + semana) — un cierre nunca se aplica dos veces (BIT-001).</Ayuda></h2>
@@ -372,6 +388,7 @@ export default function Cierres() {
         <div className="wm-cab">
           <div className="wm-h">Historial de cierres <span className="wm-n">{filasDelClub.length}</span></div>
           <div className="wm-fil">
+            {contable && <span className="lb-moneda">Montos en US$</span>}
             <input className="wm-in" placeholder="Buscar agente o club..." value={busca} onChange={(e) => setBusca(e.target.value)} />
             <select className="wm-in" value={sistemaFiltro} onChange={(e) => setSistemaFiltro(e.target.value)} aria-label="Sistema">
               <option value="">Sistema: todos</option>
@@ -467,19 +484,25 @@ export default function Cierres() {
               }
             />
 
+            {contable && (
+              <div className="ag-table-wrap">
+                <LibroCierres
+                  filas={filasVisibles}
+                  seleccion={seleccion}
+                  tildar={tildar}
+                  casillaTodos={casillaTodos}
+                  extra={extraCierre}
+                  acciones={(c) => <ActionsMenu items={itemsCierre(c)} />}
+                  desglose={(c) => (expandido.has(c.id) && tieneDesglose(c) ? desgloseCierre(c) : null)}
+                  esResaltada={(c) => c.week_start === weekObjetivo && (!clubObjetivo || c.club_id === clubObjetivo)}
+                />
+                {filasVisibles.length === 0 && <div className="muted py-4 px-2">No hay cierres para mostrar con estos filtros.</div>}
+              </div>
+            )}
+            {!contable && (
             <div className="ag-table-wrap">
               <div className="cz-th">
-                <span className="cz-chk">
-                  <input
-                    type="checkbox"
-                    aria-label="Seleccionar todos los de esta vista"
-                    title="Seleccionar todos los de esta vista (todas las páginas)"
-                    checked={todosVisiblesSel}
-                    ref={(el) => { if (el) el.indeterminate = hayVisiblesSel && !todosVisiblesSel; }}
-                    onChange={tildarTodosVisibles}
-                    disabled={filasVisibles.length === 0}
-                  />
-                </span>
+                <span className="cz-chk">{casillaTodos}</span>
                 <span>AGENTE · CLUB</span><span>SISTEMA</span><span>RESULTADO</span><span>RAKE</span><span>RAKEBACK</span><span>CIERRE FINAL</span><span>EXTRA</span><span />
               </div>
               {pgCierres.recorte.map((c) => {
@@ -519,6 +542,7 @@ export default function Cierres() {
               })}
               {filasVisibles.length === 0 && <div className="muted py-4 px-2">No hay cierres para mostrar con estos filtros.</div>}
             </div>
+            )}
 
             <div className="ag-cards">
               {pgCierres.recorte.map((c) => {

@@ -9,6 +9,8 @@ import Loading from "../components/Loading";
 import Ayuda, { Leyenda } from "../components/Ayuda";
 import Cifra from "../components/Cifra";
 import { Contexto, IconoSemana } from "../components/Identidad";
+import { BarrasGanancia, CuentasAbiertas, TiraCifras } from "../components/LibroResumen";
+import { useInterfaz } from "../interfaz";
 
 // ================================================================================================
 // Resumen ejecutivo -- rediseño visual/UX (25/09/2026, pedido de Leo: "mejorar visualmente y a
@@ -84,6 +86,7 @@ function IconLapiz() {
 
 export default function Resumen() {
   const nav = useNavigate();
+  const contable = useInterfaz() === "contable";
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   const [filtro, setFiltro] = useState("");
@@ -250,8 +253,168 @@ export default function Resumen() {
   const walletEstado = Number(data.kpis.saldoWallet) > 0 ? "pos" : Number(data.kpis.saldoWallet) < 0 ? "neg" : "neutral";
   const walletTexto = walletEstado === "pos" ? "Saldo positivo" : walletEstado === "neg" ? "Saldo negativo" : "Sin saldo";
 
+  // ============================== Saldo por club ==============================
+  // Antes eran 1 (General) + hasta 2 paneles más (Win/Lose, Prepago) apilados uno debajo
+  // del otro. Pedido de Leo: agruparlos en pestañas para no alargar tanto la página --
+  // mismos datos, mismos cálculos, solo cambia cómo se muestran.
+  const panelSaldoClub = (
+      <div className={`panel ${historico.length > 1 ? "mt-5" : "mt-8"}`} id="panel-saldo-por-club">
+        <div className="topbar mb-4">
+          <h3 className="m-0">Saldo neto por club</h3>
+          <button
+            className="btn secondary small"
+            onClick={() =>
+              exportCsv(
+                "saldo_por_club.csv",
+                data.porClub.map((c: any) => ({ club: c.club, agentes_con_saldo: c.agentes, saldo_neto: c.saldo_neto }))
+              )
+            }
+          >
+            Exportar CSV
+          </button>
+        </div>
+        {data.porClubPorSistema && data.porClubPorSistema.length > 0 && (
+          <div className="tabs mb-4">
+            {([
+              ["general", "General"],
+              ["win_lose", "Win/Lose"],
+              ["prepago", "Prepago"],
+            ] as const).map(([key, label]) => (
+              <button key={key} className={`btn secondary small ${tabSaldoClub === key ? "active" : ""}`} onClick={() => setTabSaldoClub(key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        {tabSaldoClub === "general" && (
+          <SaldoPorClubBarras porClub={data.porClub} onClickClub={(clubId, club) => setDetalle({ title: `Movimientos — ${club}`, clubId })} />
+        )}
+        {tabSaldoClub !== "general" && data.porClubPorSistema && (
+          <SaldoPorClubPorSistema
+            porClubPorSistema={data.porClubPorSistema}
+            onClickClub={(clubId, club) => setDetalle({ title: `Movimientos — ${club}`, clubId })}
+            sistema={tabSaldoClub === "win_lose" ? "WIN_LOSE" : "PREPAGO"}
+          />
+        )}
+      </div>
+  );
+
+  const panelResultadoClub = data.resultadoPorClub && data.resultadoPorClub.length > 0 && (
+        <div className="panel">
+          <div className="topbar mb-4">
+            <div>
+              <h3 className="m-0">Resultado por club</h3>
+              {data.kpis.gananciaSemanaInicio && (
+                <div className="muted mt-05">
+                  Semana {dateShort(data.kpis.gananciaSemanaInicio)} al {dateShort(data.kpis.gananciaSemanaFin)} — misma semana que "Ganancia/Rake de la semana"
+                </div>
+              )}
+            </div>
+            <button
+              className="btn secondary small"
+              onClick={() =>
+                exportCsv(
+                  "resultado_por_club.csv",
+                  data.resultadoPorClub.map((c: any) => ({
+                    club: c.club_name,
+                    rake: c.rake_total,
+                    ganancia_nuestra: c.ganancia,
+                    cierre_agentes: c.cierre_agentes,
+                  }))
+                )
+              }
+            >
+              Exportar CSV
+            </button>
+          </div>
+          <div className="tabs mb-4">
+            {([
+              ["general", "General"],
+              ["win_lose", "Win/Lose"],
+              ["prepago", "Prepago"],
+            ] as const).map(([key, label]) => (
+              <button key={key} className={`btn secondary small ${tabResultadoClub === key ? "active" : ""}`} onClick={() => setTabResultadoClub(key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {tabResultadoClub === "general" && (
+            <table>
+              <thead>
+                <tr><th>Club</th><th className="num">Rake</th><th className="num">Ganancia nuestra</th><th className="num">Cierre agentes</th></tr>
+              </thead>
+              <tbody>
+                {data.resultadoPorClub.map((c: any) => (
+                  <tr key={c.club_id}>
+                    <td>{c.club_name}</td>
+                    <td className="num money">{usd(c.rake_total)}</td>
+                    <td className="num money">{usd(c.ganancia)}</td>
+                    <td className="num"><span className={`badge ${Number(c.cierre_agentes) >= 0 ? "pos" : "neg"}`}>{usd(c.cierre_agentes)}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+              {contable && (
+                <tfoot>
+                  <tr>
+                    <td>Total</td>
+                    {(["rake_total", "ganancia", "cierre_agentes"] as const).map((k) => (
+                      <td key={k} className="num">{usd(data.resultadoPorClub.reduce((t: number, c: any) => t + Number(c[k]), 0))}</td>
+                    ))}
+                  </tr>
+                </tfoot>
+              )}
+            </table>
+          )}
+          {tabResultadoClub !== "general" && (
+            <>
+              <ResultadoPorClubPorSistema resultadoPorClub={data.resultadoPorClub} sistema={tabResultadoClub === "win_lose" ? "win_lose" : "prepago"} />
+              <div className="muted text-xs mt-3">
+                "Ganancia nuestra" acá es solo la parte atribuible al rake de cada agente — el rodeo del club, ventas y tasa fija (si el club los tiene) quedan afuera de este desglose y siguen en el total de la pestaña "General".
+              </div>
+            </>
+          )}
+        </div>
+      );
+
   return (
     <div>
+      {contable ? (
+        <>
+          <div className="topbar">
+            <div>
+              <h2>Resumen</h2>
+              <div className="lr-sub">
+                {historico.length > 0 && <>Semana del {dateShort(historico[historico.length - 1].week_start)} al {dateShort(historico[historico.length - 1].week_end)}</>}
+                {actualizadoEn && <> · Actualizado: {formatearHoraActualizacion(actualizadoEn).toLowerCase()}</>}
+              </div>
+            </div>
+          </div>
+          <TiraCifras
+            items={[
+              {
+                k: "Ganancia",
+                valor: data.kpis.gananciaSemana != null ? usd(data.kpis.gananciaSemana) : "—",
+                nota: variacionGanancia != null && (
+                  <><span className={variacionGanancia >= 0 ? "pos" : "neg"}>{variacionGanancia >= 0 ? "+" : "−"}{num(Math.abs(variacionGanancia * 100), 1)}%</span> vs. semana anterior</>
+                ),
+                title: "Ir a Cierres",
+                onClick: () => nav("/dashboard/cierres"),
+              },
+              {
+                k: "Rake",
+                valor: data.kpis.rakeSemana != null ? usd(data.kpis.rakeSemana) : "—",
+                nota: data.kpis.rakeSemanaWinLose != null && <>Win/Lose {num(data.kpis.rakeSemanaWinLose)} · Prepago {num(data.kpis.rakeSemanaPrepago)}</>,
+                title: "Ir a Cierres",
+                onClick: () => nav("/dashboard/cierres"),
+              },
+              { k: "Saldo Wallet", valor: usd(data.kpis.saldoWallet), nota: walletTexto, title: "Ir a Wallet", onClick: () => nav("/dashboard/wallet") },
+              { k: "Por cobrar", valor: usd(porCobrar), nota: <>incluye adelantos {num(data.kpis.adelantosPendientes)}</>, title: "Ver Adelantos", onClick: () => nav("/dashboard/movimientos") },
+              { k: "Por pagar", valor: usd(porPagar), nota: <>incluye garantías {num(data.kpis.garantiasPendientes)}</>, title: "Ver Garantías", onClick: () => nav("/dashboard/garantias") },
+            ]}
+          />
+        </>
+      ) : (
+        <>
       <div className="dash-header">
         <div>
           <h2 className="mb-1">Resumen</h2>
@@ -364,6 +527,8 @@ export default function Resumen() {
           </div>
         </div>
       </div>
+        </>
+      )}
 
       <button className="info-trigger mt-4" onClick={() => setInfoAbierta(true)}>
         ⓘ Cómo se calculan estos números
@@ -376,122 +541,33 @@ export default function Resumen() {
         </Modal>
       )}
 
-      {/* ============================== Gráfico de evolución ============================== */}
-      {historico.length > 1 && (
-        <div className="panel mt-8">
-          <EvolucionGananciaRake semanas={historico} />
-        </div>
-      )}
-
-      {/* ============================== Saldo por club ==============================
-          Antes eran 1 (General) + hasta 2 paneles más (Win/Lose, Prepago) apilados uno debajo
-          del otro. Pedido de Leo: agruparlos en pestañas para no alargar tanto la página --
-          mismos datos, mismos cálculos, solo cambia cómo se muestran. */}
-      <div className={`panel ${historico.length > 1 ? "mt-5" : "mt-8"}`} id="panel-saldo-por-club">
-        <div className="topbar mb-4">
-          <h3 className="m-0">Saldo neto por club</h3>
-          <button
-            className="btn secondary small"
-            onClick={() =>
-              exportCsv(
-                "saldo_por_club.csv",
-                data.porClub.map((c: any) => ({ club: c.club, agentes_con_saldo: c.agentes, saldo_neto: c.saldo_neto }))
-              )
-            }
-          >
-            Exportar CSV
-          </button>
-        </div>
-        {data.porClubPorSistema && data.porClubPorSistema.length > 0 && (
-          <div className="tabs mb-4">
-            {([
-              ["general", "General"],
-              ["win_lose", "Win/Lose"],
-              ["prepago", "Prepago"],
-            ] as const).map(([key, label]) => (
-              <button key={key} className={`btn secondary small ${tabSaldoClub === key ? "active" : ""}`} onClick={() => setTabSaldoClub(key)}>
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-        {tabSaldoClub === "general" && (
-          <SaldoPorClubBarras porClub={data.porClub} onClickClub={(clubId, club) => setDetalle({ title: `Movimientos — ${club}`, clubId })} />
-        )}
-        {tabSaldoClub !== "general" && data.porClubPorSistema && (
-          <SaldoPorClubPorSistema
-            porClubPorSistema={data.porClubPorSistema}
-            onClickClub={(clubId, club) => setDetalle({ title: `Movimientos — ${club}`, clubId })}
-            sistema={tabSaldoClub === "win_lose" ? "WIN_LOSE" : "PREPAGO"}
-          />
-        )}
-      </div>
-
-      {data.resultadoPorClub && data.resultadoPorClub.length > 0 && (
-        <div className="panel">
-          <div className="topbar mb-4">
-            <div>
-              <h3 className="m-0">Resultado por club</h3>
-              {data.kpis.gananciaSemanaInicio && (
-                <div className="muted mt-05">
-                  Semana {dateShort(data.kpis.gananciaSemanaInicio)} al {dateShort(data.kpis.gananciaSemanaFin)} — misma semana que "Ganancia/Rake de la semana"
-                </div>
-              )}
-            </div>
-            <button
-              className="btn secondary small"
-              onClick={() =>
-                exportCsv(
-                  "resultado_por_club.csv",
-                  data.resultadoPorClub.map((c: any) => ({
-                    club: c.club_name,
-                    rake: c.rake_total,
-                    ganancia_nuestra: c.ganancia,
-                    cierre_agentes: c.cierre_agentes,
-                  }))
-                )
-              }
-            >
-              Exportar CSV
-            </button>
-          </div>
-          <div className="tabs mb-4">
-            {([
-              ["general", "General"],
-              ["win_lose", "Win/Lose"],
-              ["prepago", "Prepago"],
-            ] as const).map(([key, label]) => (
-              <button key={key} className={`btn secondary small ${tabResultadoClub === key ? "active" : ""}`} onClick={() => setTabResultadoClub(key)}>
-                {label}
-              </button>
-            ))}
-          </div>
-          {tabResultadoClub === "general" && (
-            <table>
-              <thead>
-                <tr><th>Club</th><th className="num">Rake</th><th className="num">Ganancia nuestra</th><th className="num">Cierre agentes</th></tr>
-              </thead>
-              <tbody>
-                {data.resultadoPorClub.map((c: any) => (
-                  <tr key={c.club_id}>
-                    <td>{c.club_name}</td>
-                    <td className="num money">{usd(c.rake_total)}</td>
-                    <td className="num money">{usd(c.ganancia)}</td>
-                    <td className="num"><span className={`badge ${Number(c.cierre_agentes) >= 0 ? "pos" : "neg"}`}>{usd(c.cierre_agentes)}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-          {tabResultadoClub !== "general" && (
-            <>
-              <ResultadoPorClubPorSistema resultadoPorClub={data.resultadoPorClub} sistema={tabResultadoClub === "win_lose" ? "win_lose" : "prepago"} />
-              <div className="muted text-xs mt-3">
-                "Ganancia nuestra" acá es solo la parte atribuible al rake de cada agente — el rodeo del club, ventas y tasa fija (si el club los tiene) quedan afuera de este desglose y siguen en el total de la pestaña "General".
+      {contable ? (
+        <>
+          {panelResultadoClub}
+          <div className="lr-dos">
+            {historico.length > 1 && (
+              <div className="panel">
+                <h3>Ganancia, últimas {historico.length} semanas <small>US$</small></h3>
+                <BarrasGanancia semanas={historico} />
               </div>
-            </>
+            )}
+            <div className="panel">
+              <h3>Cuentas abiertas <small>US$</small></h3>
+              <CuentasAbiertas saldos={data.saldoFinanciero} adelantos={Number(data.kpis.adelantosPendientes)} garantias={Number(data.kpis.garantiasPendientes)} />
+            </div>
+          </div>
+          {panelSaldoClub}
+        </>
+      ) : (
+        <>
+          {historico.length > 1 && (
+            <div className="panel mt-8">
+              <EvolucionGananciaRake semanas={historico} />
+            </div>
           )}
-        </div>
+          {panelSaldoClub}
+          {panelResultadoClub}
+        </>
       )}
 
       {/* (19/10/2026, pedido de Leo: "mejorar visualmente" -- aprobado el mockup) Saldos por agente y

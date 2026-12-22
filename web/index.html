@@ -35,6 +35,8 @@
       try {
         var t = localStorage.getItem("dp_theme");
         if (t !== "dark") document.documentElement.setAttribute("data-theme", "light");
+        // Interfaz contable (ver src/interfaz.ts): solo el panel de administración.
+        if (location.pathname.indexOf("/dashboard") === 0 && localStorage.getItem("dp_interfaz") === "contable") document.documentElement.setAttribute("data-ui", "contable");
       } catch (e) {}
     </script>
     <div id="root"></div>
