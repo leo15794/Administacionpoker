@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './contable.css'
 import App from './App.tsx'
 // Instalar como app (13/10/2026, ver installPrompt.ts): side-effect import que engancha el
 // listener de "beforeinstallprompt" lo antes posible, antes de que monte ningún componente.

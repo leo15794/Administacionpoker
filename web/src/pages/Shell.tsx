@@ -11,6 +11,8 @@ import BandejaAvisos from "../components/BandejaAvisos";
 import { DockOverlay, useMenuPos } from "../components/MenuDock";
 import { IrA, PanelMas, useAtajoIrA, useFavoritos, type SeccionNav } from "../components/DockFavoritos";
 import { iconosPoker } from "../components/IconosPoker";
+import { iconosLibro } from "../components/IconosLibro";
+import { guardarInterfaz, useInterfaz, useMarcarInterfaz } from "../interfaz";
 import VistaDividida, { useVistaDividida } from "../components/VistaDividida";
 import Notificaciones from "./Notificaciones";
 import VincularTelegram from "../components/VincularTelegram";
@@ -178,7 +180,8 @@ const iconBase = {
 };
 
 // Los del menú son los de póker (opción "Mesa", 22/10/2026); el resto de los íconos de la app siguen siendo los de siempre.
-const icon = { ...iconBase, ...iconosPoker };
+const iconosClasicos = { ...iconBase, ...iconosPoker };
+const iconosContables: Record<keyof typeof iconosClasicos, React.ReactNode> = { ...iconosClasicos, ...iconosLibro };
 
 type Theme = "dark" | "light";
 
@@ -216,7 +219,7 @@ function getInitialPinned() {
 // cada uno. OPERACIÓN = pantallas de uso diario/operativo (cargar cosas, administrar). FINANZAS
 // = todo lo que mueve o refleja plata (wallet, garantías, adelantos, etc). REPORTES = pantallas
 // de solo-lectura que resumen/analizan datos (los "resumen de..." y "ganancias por...").
-const NAV_ITEMS: { key: string; to: string; end?: boolean; icon: keyof typeof icon; label: string; group: "operacion" | "finanzas" | "reportes" }[] = [
+const NAV_ITEMS: { key: string; to: string; end?: boolean; icon: keyof typeof iconosClasicos; label: string; group: "operacion" | "finanzas" | "reportes" }[] = [
   { key: "resumen", to: "/dashboard", end: true, icon: "resumen", label: "Resumen", group: "operacion" },
   { key: "agentes", to: "/dashboard/agentes", icon: "agentes", label: "Administración", group: "operacion" },
   // "Cargar movimiento" salió del menú (29/10/2026, pedido de Leo: no se usa más). La ruta /dashboard/movimientos sigue existiendo
@@ -263,8 +266,14 @@ const iconoDividir = (
   </svg>
 );
 
+const iconoInterfaz = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" />
+  </svg>
+);
+
 // Ícono de cada grupo cuando el menú está compacto y el grupo cerrado.
-const GROUP_ICON: Record<"operacion" | "finanzas" | "reportes", keyof typeof icon> = { operacion: "movimientos", finanzas: "wallet", reportes: "resumenClub" };
+const GROUP_ICON: Record<"operacion" | "finanzas" | "reportes", keyof typeof iconosClasicos> = { operacion: "movimientos", finanzas: "wallet", reportes: "resumenClub" };
 
 const NAV_GROUPS: { key: "operacion" | "finanzas" | "reportes"; label: string }[] = [
   { key: "operacion", label: "Operación" },
@@ -300,6 +309,11 @@ function getInitialNavOrder(): string[] {
 export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR" | "PROVEEDOR" | "SOCIO" | "SUBAGENTE" }) {
   const nav = useNavigate();
   const location = useLocation();
+  // Dos interfaces (22/12/2026, ver interfaz.ts): el botón de arriba (en celular, el de "Más") pasa de una a la otra sin recargar.
+  const contable = useInterfaz() === "contable" && role === "ADMIN";
+  useMarcarInterfaz(contable);
+  const cambiarInterfaz = () => guardarInterfaz(contable ? "clasica" : "contable");
+  const icon = contable ? iconosContables : iconosClasicos;
   const [pinned, setPinned] = useState(getInitialPinned);
   const [desplegado, setDesplegado] = useState<string | null>(null);
   // Vista dividida (22/10/2026, pedido de Leo): dos secciones lado a lado. Con ella activa, el menú abre cada sección en el panel donde estabas.
@@ -841,6 +855,15 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
         {role === "ADMIN" && (
           <div className="main-topbar">
             <GlobalSearch />
+            <button
+              type="button"
+              className="np-open cambiar-ui"
+              onClick={cambiarInterfaz}
+              title={contable ? "Volver a la interfaz de siempre" : "Probar la interfaz nueva, tipo libro contable"}
+            >
+              {iconoInterfaz}
+              <span>{contable ? "Interfaz anterior" : "Interfaz nueva"}</span>
+            </button>
             {vd.posible && (
               <button
                 type="button"
@@ -945,6 +968,7 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
               );
             })}
             <div className="mas-pie">
+              <button type="button" onClick={cambiarInterfaz}>{iconoInterfaz} {contable ? "Interfaz anterior" : "Interfaz nueva"}</button>
               <button type="button" onClick={toggleTheme}>{theme === "dark" ? icon.sun : icon.moon} {theme === "dark" ? "Modo día" : "Modo noche"}</button>
               <button type="button" onClick={logout}>{icon.logout} Salir</button>
             </div>
