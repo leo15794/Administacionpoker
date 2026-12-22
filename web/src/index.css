@@ -3170,7 +3170,21 @@ body.vd-completa .vd-barra { margin-bottom: 6px; }
 .pc-res > div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
 .pc-res > div.t { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 7px; font-weight: 700; }
 .pc-mas { background: none; border: 0; color: var(--accent); font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; padding: 6px 0 0; }
-@media (max-width: 520px) { .pc-ag { grid-template-columns: 22px minmax(0, 1fr); } .pc-ag .pc-imp { grid-column: 2; } }
+/* Los importes no se parten en dos renglones ("US$" arriba y el número abajo). */
+.pc-big-ro > span, .pc-ag small b, .pc-res b, .pc-monto { white-space: nowrap; }
+.pc-res > div > span:last-child { text-align: right; }
+.pc-botones { display: flex; justify-content: flex-end; gap: 8px; }
+/* Celular (22/12/2026): misma fila que en PC (casilla, agente, importe) con el importe más angosto. Los botones van uno
+   debajo del otro: el de confirmar lleva monto, comisión y cantidad de agentes, y al lado de "Cancelar" se salía. */
+@media (max-width: 520px) {
+  .modal-backdrop:has(.pc-botones) { padding: 12px; }
+  .pc-ag { grid-template-columns: 20px minmax(0, 1fr) 112px; gap: 10px; padding: 10px; }
+  .pc-ag .pc-imp { padding: 10px; }
+  .pc-big-ro { flex-wrap: wrap; gap: 0 10px; }
+  .pc-res > div > span:first-child { flex: none; max-width: 55%; }
+  .pc-botones { flex-direction: column-reverse; }
+  .pc-botones .btn { width: 100%; white-space: normal; justify-content: center; text-align: center; }
+}
 
 /* Administración > Lista con el estilo de la Wallet (23/10/2026, mockup aprobado): filas con círculo de iniciales, supervisor en su columna */
 .ag-resumen { display: flex; gap: 34px; flex-wrap: wrap; }
@@ -4293,3 +4307,15 @@ body.dp-dragging-menu .dock-fichas.df-arrastrable { cursor: grabbing; }
 .hc-tabla tr.sel > td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .hc-tabla tr.sel > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .hc-tabla tr.hc-anio > td { border-top: 2px solid var(--border-strong, var(--border)); }
+
+/* Cuenta de supervisor / agente en celular (22/12/2026): las 6 pestañas ocupaban 4 renglones; van en uno que se
+   desliza de costado. Los saldos quedan alineados a la izquierda, sin la línea separadora de PC. */
+@media (max-width: 768px) {
+  .ag-toolbar > .wm-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .ag-toolbar > .wm-tabs::-webkit-scrollbar { display: none; }
+  .ag-toolbar > .wm-tabs button { flex: none; white-space: nowrap; }
+}
+@media (max-width: 520px) {
+  .sp-kp { gap: 12px 28px; }
+  .sp-kp > div { padding: 0; border-left: 0; }
+}

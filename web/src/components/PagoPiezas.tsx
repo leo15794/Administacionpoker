@@ -100,7 +100,7 @@ export function PcResumen({ filas }: { filas: PcResumenFila[] }) {
           <span>
             {f.valor ?? (
               <>
-                {fmtPc(f.antes ?? 0)} → <b className={(f.despues ?? 0) < -0.004 ? "neg" : f.total && (f.despues ?? 0) > 0.004 ? "pos" : ""}>{fmtPc(f.despues ?? 0)}</b>
+                <span className="pc-monto">{fmtPc(f.antes ?? 0)} →</span> <b className={(f.despues ?? 0) < -0.004 ? "neg" : f.total && (f.despues ?? 0) > 0.004 ? "pos" : ""}>{fmtPc(f.despues ?? 0)}</b>
               </>
             )}
           </span>

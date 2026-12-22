@@ -1931,7 +1931,7 @@ function PagoCobroForm({
         </div>
       )}
       {msg && <div className={msg.ok ? "success" : "error"}>{msg.text}</div>}
-      <div className="flex gap-2" style={{ justifyContent: "flex-end" }}>
+      <div className="pc-botones">
         <button type="button" className="btn secondary" onClick={onCancel}>Cancelar</button>
         <button className="btn" disabled={loading || !montoValido}>
           {loading ? "Guardando..." : `${tipo === "PAGO" ? "Pagar" : "Cobrar"}${montoValido ? " " + fmt(monto) : ""}${comisionTotal > 0 ? " · comisión " + fmt(comisionTotal) : ""}${tildados.length > 1 ? " (" + tildados.length + " agentes)" : ""}`}
