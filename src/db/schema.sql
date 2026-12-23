@@ -2714,3 +2714,35 @@ CREATE TABLE IF NOT EXISTS telegram_codigos (
   usado_at   TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Cargas y descargas de fichas del reporte de Suprema (23/12/2026, pedido de Leo). Solo consulta: no toca saldos ni movimientos del
+-- panel. También las crea repo/fichasSuprema.ts en el primer pedido (asegurarSchema).
+CREATE TABLE IF NOT EXISTS fichas_suprema_imports (
+  id          TEXT PRIMARY KEY,
+  club_id     TEXT NOT NULL,
+  club_nombre TEXT NOT NULL,
+  archivo     TEXT,
+  desde       DATE NOT NULL,
+  hasta       DATE NOT NULL,
+  exportado   TIMESTAMPTZ NOT NULL,
+  nuevos      INTEGER NOT NULL DEFAULT 0,
+  repetidos   INTEGER NOT NULL DEFAULT 0,
+  created_by  TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS fichas_suprema_movs (
+  id          BIGSERIAL PRIMARY KEY,
+  import_id   TEXT NOT NULL REFERENCES fichas_suprema_imports(id) ON DELETE CASCADE,
+  club_id     TEXT NOT NULL,
+  hoja        TEXT NOT NULL CHECK (hoja IN ('TRADE','CREDIT')),
+  fecha       TIMESTAMPTZ NOT NULL,
+  tipo        TEXT NOT NULL CHECK (tipo IN ('CARGA','DESCARGA')),
+  monto       NUMERIC(18,4) NOT NULL CHECK (monto >= 0),
+  op_rol      TEXT NOT NULL CHECK (op_rol IN ('MANAGER','AGENTE','SUBAGENTE')),
+  op_id       TEXT NOT NULL,
+  op_nombre   TEXT NOT NULL,
+  dest_id     TEXT NOT NULL,
+  dest_nombre TEXT NOT NULL,
+  n           INTEGER NOT NULL DEFAULT 1,
+  UNIQUE (club_id, hoja, fecha, tipo, monto, op_id, dest_id, n)
+);
