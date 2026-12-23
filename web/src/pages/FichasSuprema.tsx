@@ -84,16 +84,26 @@ export default function FichasSuprema() {
     }
   }
 
-  async function quitar(imp: any) {
-    if (!(await confirmDialog(`¿Quitar ${imp.archivo || "este archivo"}? Se borran de esta sección los ${imp.nuevos} movimientos que entraron con él. No cambia ningún saldo del panel.`, { danger: true }))) return;
+  // Con un solo archivo se borra ese; con varios, se abre la lista para elegir cuál.
+  function borrarImportacion() {
+    if (data.imports.length === 1) borrar(data.imports[0]);
+    else setVerArchivos((v) => !v);
+  }
+
+  async function borrar(imp: any) {
+    // Un movimiento repetido queda guardado con el primer archivo que lo trajo: borrar ese también lo saca de los posteriores.
+    const compartido = data.imports.some((o: any) => o.club_id === imp.club_id && o.created_at > imp.created_at && o.repetidos > 0 && o.desde <= imp.hasta && o.hasta >= imp.desde);
+    const aviso = compartido ? " Otro archivo que subiste después repetía movimientos de estas fechas: si los querés conservar, volvé a subir ese otro archivo después de borrar." : "";
+    if (!(await confirmDialog(`¿Borrar la importación ${imp.archivo ? `"${imp.archivo}"` : ""} (${imp.club_nombre}, ${dateShort(imp.desde)} al ${dateShort(imp.hasta)})? Se borran de esta sección los ${imp.nuevos} movimientos que entraron con ese archivo. No cambia ningún saldo del panel, y podés volver a subirlo.${aviso}`, { danger: true }))) return;
     setError("");
     try {
       await api.quitarFichasSuprema(imp.id);
       setResultado(null);
       setPersona(null);
+      setVerArchivos(false);
       setFiltro({});
     } catch (e: any) {
-      setError(e.message || "No se pudo quitar.");
+      setError(e.message || "No se pudo borrar.");
     }
   }
 
@@ -131,7 +141,12 @@ export default function FichasSuprema() {
             no cambia saldos, cierres ni los movimientos del panel. Si subís dos veces el mismo archivo, o uno con fechas que se superponen, los movimientos repetidos no se duplican.</Ayuda></h2>
           <Contexto chips={[data?.clubId && { texto: clubes.find(([id]) => id === data.clubId)?.[1] ?? "" }, { texto: "Solo consulta: no toca saldos" }]} />
         </div>
-        {botonSubir}
+        <div className="flex items-center gap-2 flex-wrap">
+          {data?.imports.length > 0 && (
+            <button className="btn danger" disabled={subiendo} aria-expanded={data.imports.length > 1 ? verArchivos : undefined} onClick={borrarImportacion}>Borrar importación</button>
+          )}
+          {botonSubir}
+        </div>
       </div>
 
       {error && <div className="error mt-4">{error}</div>}
@@ -139,12 +154,35 @@ export default function FichasSuprema() {
         <div className="mt-4">
           <Aviso>
             {resultado.nuevos > 0
-              ? `${resultado.clubNombre}, ${dateShort(resultado.desde)} al ${dateShort(resultado.hasta)}: entraron ${resultado.nuevos} movimientos nuevos${resultado.repetidos ? ` y ${resultado.repetidos} ya estaban` : ""}.`
+              ? `${resultado.clubNombre}, ${dateShort(resultado.desde)} al ${dateShort(resultado.hasta)}: ${resultado.nuevos === 1 ? "entró 1 movimiento nuevo" : `entraron ${resultado.nuevos} movimientos nuevos`}${resultado.repetidos ? ` y ${resultado.repetidos} ya estaban` : ""}.`
               : resultado.repetidos > 0
                 ? `No hay nada nuevo: los ${resultado.repetidos} movimientos de ese archivo ya estaban importados.`
                 : "El archivo no trae cargas ni descargas."}
           </Aviso>
           {resultado.avisos.map((a: string) => <Aviso key={a} tipo="warn">{a}</Aviso>)}
+        </div>
+      )}
+
+      {verArchivos && data?.imports.length > 1 && (
+        <div className="panel mt-4">
+          <h3>¿Qué importación querés borrar?</h3>
+          <div style={{ overflowX: "auto" }}>
+            <table className="saldos-table">
+              <thead><tr><th>Archivo</th><th>Club</th><th>Fechas</th><th className="num">Movimientos</th><th>Subido</th><th></th></tr></thead>
+              <tbody>
+                {data.imports.map((i: any) => (
+                  <tr key={i.id}>
+                    <td>{i.archivo || "—"}</td>
+                    <td>{i.club_nombre}</td>
+                    <td className="money">{dateShort(i.desde)} al {dateShort(i.hasta)}</td>
+                    <td className="num">{i.nuevos}</td>
+                    <td className="money muted">{dateTime(i.created_at)}</td>
+                    <td className="num"><button className="btn danger small" onClick={() => borrar(i)}>Borrar</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -278,28 +316,6 @@ export default function FichasSuprema() {
             )}
             {lista.length > visibles && <button className="btn secondary small mt-3" onClick={() => setVisibles((v) => v + POR_PAGINA)}>Ver más ({lista.length - visibles})</button>}
           </div>
-
-          <button className="btn secondary small" aria-expanded={verArchivos} onClick={() => setVerArchivos((v) => !v)}>Archivos importados ({data.imports.length}) {verArchivos ? "▴" : "▾"}</button>
-          {verArchivos && (
-            <div className="panel mt-3" style={{ overflowX: "auto" }}>
-              <table className="saldos-table">
-                <thead><tr><th>Archivo</th><th>Club</th><th>Fechas</th><th className="num">Nuevos</th><th className="num">Repetidos</th><th>Subido</th><th></th></tr></thead>
-                <tbody>
-                  {data.imports.map((i: any) => (
-                    <tr key={i.id}>
-                      <td>{i.archivo || "—"}</td>
-                      <td>{i.club_nombre}</td>
-                      <td className="money">{dateShort(i.desde)} al {dateShort(i.hasta)}</td>
-                      <td className="num">{i.nuevos}</td>
-                      <td className="num muted">{i.repetidos}</td>
-                      <td className="money muted">{dateTime(i.created_at)}</td>
-                      <td><button className="btn secondary small" onClick={() => quitar(i)}>Quitar</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
         </>
       )}
     </div>
