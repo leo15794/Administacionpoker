@@ -23,6 +23,7 @@ export default function LibroCierres({
   acciones,
   desglose,
   esResaltada,
+  colorClub,
 }: {
   filas: any[];
   seleccion: Set<string>;
@@ -33,6 +34,8 @@ export default function LibroCierres({
   /** Contenido del desglose si la fila está abierta; null si no. */
   desglose: (c: any) => ReactNode;
   esResaltada: (c: any) => boolean;
+  /** Número de color del club (0 a 7, ver .lb-k0… en contable.css). */
+  colorClub: (clubId: string) => number;
 }) {
   const grupos: { id: string; nombre: string; filas: any[] }[] = [];
   for (const c of filas) {
@@ -57,7 +60,7 @@ export default function LibroCierres({
         </tr>
       </thead>
       {grupos.map((g) => (
-        <tbody key={g.id}>
+        <tbody key={g.id} className={`lb-club lb-k${colorClub(g.id)}`}>
           {grupos.length > 1 && (
             <tr className="lb-grupo">
               <td />

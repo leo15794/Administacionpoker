@@ -393,6 +393,7 @@ export default function Resumen() {
             items={[
               {
                 k: "Ganancia",
+                color: "verde",
                 valor: data.kpis.gananciaSemana != null ? usd(data.kpis.gananciaSemana) : "—",
                 nota: variacionGanancia != null && (
                   <><span className={variacionGanancia >= 0 ? "pos" : "neg"}>{variacionGanancia >= 0 ? "+" : "−"}{num(Math.abs(variacionGanancia * 100), 1)}%</span> vs. semana anterior</>
@@ -402,14 +403,15 @@ export default function Resumen() {
               },
               {
                 k: "Rake",
+                color: "azul",
                 valor: data.kpis.rakeSemana != null ? usd(data.kpis.rakeSemana) : "—",
                 nota: data.kpis.rakeSemanaWinLose != null && <>Win/Lose {num(data.kpis.rakeSemanaWinLose)} · Prepago {num(data.kpis.rakeSemanaPrepago)}</>,
                 title: "Ir a Cierres",
                 onClick: () => nav("/dashboard/cierres"),
               },
-              { k: "Saldo Wallet", valor: usd(data.kpis.saldoWallet), nota: walletTexto, title: "Ir a Wallet", onClick: () => nav("/dashboard/wallet") },
-              { k: "Por cobrar", valor: usd(porCobrar), nota: <>incluye adelantos {num(data.kpis.adelantosPendientes)}</>, title: "Ver Adelantos", onClick: () => nav("/dashboard/movimientos") },
-              { k: "Por pagar", valor: usd(porPagar), nota: <>incluye garantías {num(data.kpis.garantiasPendientes)}</>, title: "Ver Garantías", onClick: () => nav("/dashboard/garantias") },
+              { k: "Saldo Wallet", color: "violeta", valor: usd(data.kpis.saldoWallet), nota: walletTexto, title: "Ir a Wallet", onClick: () => nav("/dashboard/wallet") },
+              { k: "Por cobrar", color: "ambar", valor: usd(porCobrar), nota: <>incluye adelantos {num(data.kpis.adelantosPendientes)}</>, title: "Ver Adelantos", onClick: () => nav("/dashboard/movimientos") },
+              { k: "Por pagar", color: "rojo", valor: usd(porPagar), nota: <>incluye garantías {num(data.kpis.garantiasPendientes)}</>, title: "Ver Garantías", onClick: () => nav("/dashboard/garantias") },
             ]}
           />
         </>
