@@ -1092,6 +1092,17 @@ export const api = {
   // sheetClubOverrides: elección explícita del club para cada hoja (siempre gana sobre
   // cualquier auto-match por nombre). sheetsIgnoradas: hojas que el usuario decide no procesar
   // esta semana (no hace falta elegirles club) — el archivo se vuelve a mandar entero cada vez.
+  // Fichas Suprema (23/12/2026): cargas y descargas del reporte del club. Solo consulta, no toca saldos.
+  fichasSuprema: (f: { clubId?: string; desde?: string; hasta?: string } = {}) => {
+    const q = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]).toString();
+    return request(`/fichas-suprema${q ? `?${q}` : ""}`);
+  },
+  importarFichasSuprema: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return requestForm("/fichas-suprema/importar", form);
+  },
+  quitarFichasSuprema: (id: string) => request(`/fichas-suprema/importaciones/${encodeURIComponent(id)}`, { method: "DELETE" }),
   previsualizarImportacion: (
     file: File,
     weekEnd?: string,

@@ -28,6 +28,7 @@ const Liquidaciones = lazyPage(() => import("./pages/Liquidaciones"));
 const ResumenClub = lazyPage(() => import("./pages/ResumenClub"));
 const JugadoresBancados = lazyPage(() => import("./pages/JugadoresBancados"));
 const Rodeo = lazyPage(() => import("./pages/Rodeo"));
+const FichasSuprema = lazyPage(() => import("./pages/FichasSuprema"));
 const SuperAgencias = lazyPage(() => import("./pages/SuperAgencias"));
 const ResumenAgentes = lazyPage(() => import("./pages/ResumenAgentes"));
 const Wallet = lazyPage(() => import("./pages/Wallet"));
@@ -98,6 +99,7 @@ export default function App() {
           <Route path="resumen-club" element={<ResumenClub />} />
           <Route path="jugadores-bancados" element={<JugadoresBancados />} />
           <Route path="rodeo" element={<Rodeo />} />
+          <Route path="fichas-suprema" element={<FichasSuprema />} />
           <Route path="super-agencias" element={<SuperAgencias />} />
           <Route path="resumen-agentes" element={<ResumenAgentes />} />
           <Route path="usuarios" element={<Usuarios />} />

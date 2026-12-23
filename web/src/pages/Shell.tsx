@@ -226,6 +226,7 @@ const NAV_ITEMS: { key: string; to: string; end?: boolean; icon: keyof typeof ic
   // por los accesos de Resumen ("Por cobrar") y Cierres ("Ir a Adelantos").
   { key: "cierres", to: "/dashboard/cierres", icon: "cierres", label: "Cierres semanales", group: "operacion" },
   { key: "jugadoresBancados", to: "/dashboard/jugadores-bancados", icon: "jugadoresBancados", label: "Jugadores bancados", group: "operacion" },
+  { key: "fichasSuprema", to: "/dashboard/fichas-suprema", icon: "movimientos", label: "Fichas Suprema", group: "operacion" },
   { key: "usuarios", to: "/dashboard/usuarios", icon: "usuarios", label: "Usuarios y permisos", group: "operacion" },
   { key: "wallet", to: "/dashboard/wallet", icon: "wallet", label: "Wallet", group: "finanzas" },
   { key: "garantias", to: "/dashboard/garantias", icon: "garantias", label: "Garantías", group: "finanzas" },
@@ -250,7 +251,7 @@ const DEFAULT_NAV_ORDER = NAV_ITEMS.map((i) => i.key);
 const NOMBRE_CORTO: Record<string, string> = {
   resumen: "Resumen", agentes: "Admin.", cierres: "Cierres", jugadoresBancados: "Bancados", usuarios: "Usuarios",
   wallet: "Wallet", garantias: "Garantías", proveedores: "Proveed.", supervisores: "Superv.", cuentasAgentes: "Agentes",
-  cuentasSocios: "Socios", comisionesReferidos: "Referidos", resumenClub: "Por club", rodeo: "Rodeo", superAgencias: "Super ag.", resumenFinanciero: "Financiero",
+  cuentasSocios: "Socios", comisionesReferidos: "Referidos", resumenClub: "Por club", rodeo: "Rodeo", superAgencias: "Super ag.", fichasSuprema: "Fichas S.", resumenFinanciero: "Financiero",
 };
 // Favoritos de fábrica del dock de escritorio (30/11/2026, pedido de Leo: "hasta 9, lo más usado es en PC"). Cada uno los cambia
 // desde "Más" con la estrella; el resto de las secciones queda en "Más" y en "Ir a…" (Ctrl+K). Ver components/DockFavoritos.tsx.
