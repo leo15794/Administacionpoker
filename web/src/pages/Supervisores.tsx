@@ -997,7 +997,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                           </button>
                         </>
                       ) : (
-                        <span className="pill">Todavía no aplicada</span>
+                        <span className="pill et-ate">Todavía no aplicada</span>
                       )}
                       <span className="flex-1" />
                       {cierreSemana?.lineas?.length > 0 && (
@@ -1240,9 +1240,9 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                         </thead>
                         <tbody>
                           {movsVisibles.map((m) => (
-                            <tr key={m.id} style={m.status === "REVERTIDO" ? { opacity: 0.55 } : undefined}>
+                            <tr key={m.id} className={m.status === "REVERTIDO" ? "fila-rev" : undefined}>
                               <td className="muted">{dateShort(m.occurred_at)}</td>
-                              <td><span className={`pill ${esSalidaSup(m) ? "a" : m.type === "CARGA" || m.type === "COBRO" ? "g" : ""}`}>{TIPO_LABEL[m.type] ?? m.type}</span><ComisionMov m={m} /></td>
+                              <td><span className={`pill et-tipo ${esSalidaSup(m) ? "a" : m.type === "CARGA" || m.type === "COBRO" ? "g" : ""}`}>{TIPO_LABEL[m.type] ?? m.type}</span><ComisionMov m={m} /></td>
                               <td>
                                 <div className="saldo-name fw-semibold">{m.club_name}</div>
                                 <div className="saldo-sub">{m.agent_name ?? "sin agente"}{m.usdt_real ? " · USDT real" : ""}</div>
@@ -1253,7 +1253,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                                 {m.edited_at && <span className="em-ed" title={`Editado${m.edited_by ? ` por ${m.edited_by}` : ""}${m.edited_at ? ` el ${dateShort(m.edited_at)}` : ""}${m.reemplaza_a ? " · corrige un movimiento revertido" : ""}`}>{m.reemplaza_a ? "corregido" : "editado"}</span>}
                               </td>
                               <td>
-                                {m.status === "REVERTIDO" ? <span className="pill r">Revertido</span> : <span className="pill g">Aplicado</span>}
+                                {m.status === "REVERTIDO" ? <span className="pill r et-anu">Revertido</span> : <span className="pill g">Aplicado</span>}
                                 {m.payment_link && <> <a className="link-pago" href={m.payment_link} target="_blank" rel="noreferrer">Ver pago ↗</a></>}
                               </td>
                               <td className="text-right" style={{ width: 60 }}>
@@ -1266,7 +1266,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                     </div>
                     <div className="ag-cards">
                       {movsVisibles.map((m) => (
-                        <div key={m.id} className={`saldo-card ${esSalidaSup(m) || Number(m.amount) < 0 ? "is-neg" : "is-pos"}`} style={m.status === "REVERTIDO" ? { opacity: 0.55 } : undefined}>
+                        <div key={m.id} className={`saldo-card ${esSalidaSup(m) || Number(m.amount) < 0 ? "is-neg" : "is-pos"}${m.status === "REVERTIDO" ? " fila-rev" : ""}`}>
                           <div className="saldo-card-body">
                             <div className="saldo-card-top">
                               <div className="saldo-name">{TIPO_LABEL[m.type] ?? m.type}<ComisionMov m={m} /></div>
@@ -1274,7 +1274,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
                             </div>
                             <div className="saldo-card-mid">
                               <div className="saldo-sub flex gap-2 items-center flex-wrap">
-                                {m.status === "REVERTIDO" ? <span className="pill r">Revertido</span> : <span className="pill g">Aplicado</span>}
+                                {m.status === "REVERTIDO" ? <span className="pill r et-anu">Revertido</span> : <span className="pill g">Aplicado</span>}
                                 {dateShort(m.occurred_at)} · {m.club_name}{m.agent_name ? ` · ${m.agent_name}` : ""}
                                 {m.edited_at && <span className="em-ed" title={`Editado${m.edited_by ? ` por ${m.edited_by}` : ""}${m.edited_at ? ` el ${dateShort(m.edited_at)}` : ""}${m.reemplaza_a ? " · corrige un movimiento revertido" : ""}`}>{m.reemplaza_a ? "corregido" : "editado"}</span>}
                               </div>
@@ -2563,7 +2563,7 @@ function SolicitudRetiroRow({
   return (
     <tr className="fila-pendiente">
       <td className="fw-semibold">{solicitud.supervisor_name}</td>
-      <td><span className="badge neutral">{usd(Number(solicitud.amount))}</span></td>
+      <td><span className="badge neutral et-monto">{usd(Number(solicitud.amount))}</span></td>
       <td className="muted text-sm">{solicitud.nota || "—"}</td>
       <td className="muted">{dateShort(solicitud.requested_at)}</td>
       <td style={{ minWidth: 380 }}>

@@ -197,7 +197,7 @@ export default function SuperAgencias() {
                         {s.filas.length === 0 && <span className="pill">Sin cierres esa semana</span>}
                         {s.filas.length > 0 && (s.cerrado
                           ? <span className="pill g">Cerrada al {pcts(s.filas)}</span>
-                          : <span className="pill">Sin cerrar · estimado{pcts(s.filas) ? ` al ${pcts(s.filas)}` : ""}</span>)}
+                          : <span className="pill et-ate">Sin cerrar · estimado{pcts(s.filas) ? ` al ${pcts(s.filas)}` : ""}</span>)}
                       </div>
                       <div className="saldo-sub m-0 mt-1">
                         {sa.agentes.length === 0 ? "Sin agentes asignados" : sa.agentes.map(nombreAg).join(" · ")}

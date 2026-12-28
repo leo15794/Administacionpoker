@@ -431,7 +431,7 @@ export default function CargarMovimiento({
       ) : (
         <>
           <div className="flex justify-between gap-2 m-0 mt-2 mb-3" style={{ alignItems: "baseline" }}>
-            <span className={`pill ${tipoDef?.cls === "r" ? "a" : tipoDef?.cls === "g" ? "g" : "gold"}`}>{tipoDef?.label}</span>
+            <span className={`pill et-tipo ${tipoDef?.cls === "r" ? "a" : tipoDef?.cls === "g" ? "g" : "gold"}`}>{tipoDef?.label}</span>
             <span className="text-3xl" style={{ fontWeight: 800, letterSpacing: "-0.02em", color: colorTitular, fontVariantNumeric: "tabular-nums" }}>
               {importeResuelto ? `${signoTitular}${usdCents(Math.abs(montoNum))}` : "—"}
             </span>

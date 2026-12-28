@@ -94,7 +94,7 @@ export default function Garantias() {
                   <td>{g.agent_name}</td>
                   <td className="num money">{usd(g.amount)}</td>
                   <td className="num money">{usd(g.consumed)}</td>
-                  <td className="num"><span className="badge neutral">{usd(Number(g.amount) - Number(g.consumed))}</span></td>
+                  <td className="num"><span className="badge neutral et-monto">{usd(Number(g.amount) - Number(g.consumed))}</span></td>
                   <td className="muted text-xs" title={g.notes || undefined}>{g.notes || "—"}</td>
                   <td className="muted">{dateShort(g.updated_at)}</td>
                   <td>

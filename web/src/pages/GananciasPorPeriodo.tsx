@@ -637,7 +637,7 @@ function RevisionCierre({ id, onCerrado }: { id: string; onCerrado: () => void }
 // abierto es solo una vista previa; al cerrarlo queda guardado como PENDIENTE y se paga desde acá
 // (Juan lo paga en pesos: le baja la deuda, no mueve Wallet Manos). Ver repo/sueldoManos.ts.
 const ESTADOS_SUELDO: Record<string, { texto: string; clase: string }> = {
-  PENDIENTE: { texto: "Pendiente", clase: "neutral" },
+  PENDIENTE: { texto: "Pendiente", clase: "neutral et-ate" },
   PAGADO: { texto: "Pagado", clase: "pos" },
   REVISAR_DIFERENCIA: { texto: "Revisar diferencia", clase: "neg" },
   REQUIERE_REVISION: { texto: "Requiere revisión", clase: "neg" },

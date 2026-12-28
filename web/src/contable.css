@@ -77,15 +77,11 @@
 :root[data-ui="contable"] #root :is(.av, .wm-av).n { background: var(--red-soft) !important; color: var(--red) !important; }
 [data-ui="contable"] :is(.sp-fila .av, .ag-fila .av, .wm-av, .ma-av)::before { display: none; }
 
-/* etiquetas y montos con los mismos dos colores en todos lados */
-[data-ui="contable"] :is(.badge, .wm-pill) { border-radius: 3px; padding: 2px 7px; font-weight: 600; }
-[data-ui="contable"] .badge::before { display: none; }
+/* montos con los mismos dos colores en todos lados */
 :root[data-ui="contable"] :is(.wm .in, .wm-big.pos, .ag-fila .sl.p, .sp-fila .p, .cz-fila .p, .cz-barra .p, .cs-fila .t.p) { color: var(--green); }
 :root[data-ui="contable"] :is(.wm .out, .wm-big.neg, .ag-fila .sl.n, .sp-fila .r, .cz-fila .r, .cz-barra .r, .cs-fila .t.r) { color: var(--red); }
 :root[data-ui="contable"] .wm-b.in { background: var(--accent); color: var(--accent-ink) !important; }
 :root[data-ui="contable"] .wm-b.out { border-color: var(--red); color: var(--red) !important; }
-:root[data-ui="contable"] .wm-pill.in { background: var(--green-soft); border-color: transparent; color: var(--green); }
-:root[data-ui="contable"] .wm-pill.out { background: var(--red-soft); border-color: transparent; color: var(--red); }
 
 /* cifra protagonista: más chica, sin palo */
 [data-ui="contable"] .wm-lbl { letter-spacing: 0; font-weight: 600; font-size: var(--fs-xs); }
@@ -143,7 +139,7 @@
 .libro .lb-a { width: 44px; text-align: right; }
 .libro .lb-a .actions-menu-trigger { padding: 0 8px; height: 22px; line-height: 1; border-color: transparent; background: none; }
 .libro .lb-a .actions-menu-trigger:hover { background: var(--panel-hover); }
-.libro .lb-rev td:not(.lb-a) { opacity: 0.55; }
+.libro .lb-rev td:not(.lb-a, .lb-x) { opacity: 0.55; }
 .lb-moneda { align-self: center; font-size: var(--fs-xs); color: var(--text-dim); margin-right: 4px; }
 /* total siempre a la vista al bajar; con algo tildado manda la barra de selección */
 [data-ui="contable"] .pg-cierres .wm-card:not(.cz-con-sel) .libro tfoot td { position: sticky; bottom: 0; background: var(--panel); z-index: 2; }
@@ -261,3 +257,27 @@
 [data-ui="contable"]:not([data-theme="light"]) .libro .lb-grupo td { background: rgba(var(--k), 0.26); }
 .lb-club > tr > td:first-child { box-shadow: inset 4px 0 0 rgb(var(--k)); }
 [data-ui="contable"] .pg-cierres .wm-card:not(.cz-con-sel) .libro tfoot td { background: var(--cab); }
+
+/* =====================================================================================================================
+   ETIQUETAS (28/12/2026, elegido por Leo: "Resaltar solo lo importante"). Lo normal (Aplicado, Activo, Ingreso...) es texto gris;
+   lleva recuadro solo lo que hay que mirar. Los tonos ya existentes alcanzan casi siempre; donde no, la etiqueta suma una de estas clases:
+     et-monto  importe: solo color, sin recuadro      et-anu    revertido, desactivado, dado de baja: contorno gris
+     et-ate    pendiente o sin configurar: ámbar      et-tipo   tipo de movimiento: gris, el color ya lo lleva el importe
+     et-ficha  elemento de una lista o que se toca: recuadro neutro
+   En la interfaz clásica estas clases no hacen nada.
+   ===================================================================================================================== */
+:root[data-ui="contable"] :is(.badge, .pill, .wm-pill):not(.et-monto) { background: none; border: 0; border-radius: 4px; padding: 0; font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0; color: var(--text-dim); }
+[data-ui="contable"] :is(.badge, .pill)::before { display: none; }
+:root[data-ui="contable"] :is(.badge, .pill, .wm-pill):is(.a, .warn, .r, .neg, .et-ate):not(.et-monto, .et-tipo, .et-anu) { padding: 2px 8px; font-weight: 600; }
+:root[data-ui="contable"] :is(.badge, .pill, .wm-pill):is(.r, .neg):not(.et-monto, .et-tipo, .et-anu, .et-ate) { background: var(--red-soft); color: var(--red); }
+:root[data-ui="contable"] :is(.badge, .pill, .wm-pill):is(.a, .warn, .et-ate):not(.et-monto, .et-tipo, .et-anu) { background: var(--amber-soft); color: var(--amber); }
+:root[data-ui="contable"] :is(.badge, .pill, .wm-pill).et-anu:not(.et-monto) { padding: 1px 7px; border: 1px solid var(--border-strong); font-weight: 600; }
+:root[data-ui="contable"] :is(.badge, .pill, .wm-pill).et-ficha:not(.et-monto) { padding: 2px 8px; background: var(--panel-2); color: var(--text); }
+[data-ui="contable"] .badge.et-monto { background: none; padding: 0; font-size: inherit; font-weight: 650; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+[data-ui="contable"] .badge.et-monto.neutral { color: var(--text); }
+:root[data-ui="contable"] .wm .wm-pill:is(.in, .out) { color: var(--text-dim); }
+/* filas revertidas: se apaga el contenido, no la etiqueta que lo explica */
+[data-ui="contable"] :is(tr, .cz-fila).fila-rev, [data-ui="contable"] .wm-fila.rev, [data-ui="contable"] .mov-row.revertido, [data-ui="contable"] .saldo-card.fila-rev { opacity: 1; }
+[data-ui="contable"] :is(tr.fila-rev, .cz-fila.fila-rev, .wm-fila.rev, .mov-row.revertido) > :not(:has(.et-anu)), [data-ui="contable"] .saldo-card.fila-rev :is(.saldo-name, .saldo-big) { opacity: 0.55; }
+/* dos etiquetas de texto seguidas se separan con un punto medio */
+:root[data-ui="contable"] :is(.badge, .pill) + :is(.badge, .pill):not(.et-monto, .et-anu, .et-ate, .et-ficha, .a, .warn, .r, .neg)::before { display: inline; content: "·"; width: auto; height: auto; background: none; }

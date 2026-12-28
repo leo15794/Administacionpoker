@@ -426,7 +426,7 @@ export default function Liquidaciones() {
   function BadgeEstadoLiquidacion({ estado }: { estado?: string }) {
     if (estado === "PAGADA") return <span className="badge pos">✓ Pagada</span>;
     if (estado === "CERRADA") return <span className="badge neutral" title="Armada y guardada, pero todavía no se pagó">Cerrada</span>;
-    if (estado === "PENDIENTE") return <span className="badge neg">Pendiente de pago</span>;
+    if (estado === "PENDIENTE") return <span className="badge neg et-ate">Pendiente de pago</span>;
     return <span className="muted text-xs">Sin liquidar</span>;
   }
 
@@ -1853,7 +1853,7 @@ export default function Liquidaciones() {
                       return (
                         <span
                           key={id}
-                          className="pill cursor-pointer"
+                          className="pill et-ficha cursor-pointer"
                          
                           onClick={() => toggleAgente(id)}
                           title="Sacar de la liquidación"
@@ -2142,7 +2142,7 @@ export default function Liquidaciones() {
                       {/* kind (29/09/2026): distingue un adelanto de rakeback de un "Adelanto de
                           fichas" pendiente de cobro -- cruzarlo genera un cobro real, no es
                           puramente contable como el de rakeback (ver repo/advances.ts). */}
-                      {a.kind === "FICHAS_PENDIENTE" && <span className="badge neg mr-2">Fichas</span>}
+                      {a.kind === "FICHAS_PENDIENTE" && <span className="badge neg et-ate mr-2">Fichas</span>}
                       {a.agentName}{a.clubOrigenName ? ` (${a.clubOrigenName})` : ""} — pendiente {usd(a.pendiente)}
                       {a.createdAt && <span className="muted"> ({dateShort(a.createdAt)})</span>}
                     </span>

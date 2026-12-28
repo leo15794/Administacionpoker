@@ -254,11 +254,11 @@ export default function SaldoHistorico({ agentes, clubes }: { agentes: any[]; cl
                 </thead>
                 <tbody>
                   {data.movimientos.map((m: any) => (
-                    <tr key={m.id} style={m.status === "REVERTIDO" ? { opacity: 0.55 } : undefined}>
+                    <tr key={m.id} className={m.status === "REVERTIDO" ? "fila-rev" : undefined}>
                       <td className="muted">{dateShort(m.fecha)}</td>
                       <td>
                         <span className="badge neutral">{TIPO_LABEL[m.tipo] ?? m.tipo}</span>
-                        {m.status === "REVERTIDO" && <span className="badge neg ml-2">Revertido</span>}
+                        {m.status === "REVERTIDO" && <span className="badge neg et-anu ml-2">Revertido</span>}
                       </td>
                       <td>{m.agentName}</td>
                       <td>{m.clubName}{m.clubDestinoName ? ` → ${m.clubDestinoName}` : ""}</td>

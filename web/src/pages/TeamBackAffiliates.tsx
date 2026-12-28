@@ -2123,7 +2123,7 @@ function HistorialPagosTab() {
                   {f.pagado ? (
                     <span className={`wm-pill ${f.medio_pago === "COMPENSACION" ? "neutro" : "in"}`}>{etiquetaMedio(f.medio_pago)}</span>
                   ) : (
-                    <span className="wm-pill gris">Por cobrar</span>
+                    <span className="wm-pill gris et-ate">Por cobrar</span>
                   )}
                 </span>
                 <span className="ds">{f.paid_at ? dateShort(f.paid_at) : "—"}</span>
@@ -2233,7 +2233,7 @@ function BloqueLiquidacionCopiable({
                     {r.activo ? (
                       <span className="badge pos">activo</span>
                     ) : (
-                      <span className="badge neg" title="No llegó al umbral de referido activo esta semana.">inactivo</span>
+                      <span className="badge neg et-anu" title="No llegó al umbral de referido activo esta semana.">inactivo</span>
                     )}
                   </div>
                   <div className="tb-ref-id">ID Suprema {r.supremaPlayerId}</div>
@@ -2272,7 +2272,7 @@ function BloqueLiquidacionCopiable({
                         {r.activo ? (
                           <span className="badge pos">activo</span>
                         ) : (
-                          <span className="badge neg" title="No llegó al umbral de referido activo esta semana.">inactivo</span>
+                          <span className="badge neg et-anu" title="No llegó al umbral de referido activo esta semana.">inactivo</span>
                         )}
                       </td>
                       <td className="num">{usd(r.comisionAportada)}</td>
@@ -2364,10 +2364,10 @@ Sale de las listas, del import y del cálculo semanal, y no puede entrar más al
           {j.tiene_config ? (
             <span className="badge pos">Configurado</span>
           ) : (
-            <span className="badge neg" title="Sin % propio cargado -- no se liquida hasta que se configure.">Sin % configurar</span>
+            <span className="badge neg et-ate" title="Sin % propio cargado -- no se liquida hasta que se configure.">Sin % configurar</span>
           )}
         </td>
-        <td>{j.active ? <span className="badge pos">Activo</span> : <span className="badge neg">Inactivo</span>}</td>
+        <td>{j.active ? <span className="badge pos">Activo</span> : <span className="badge neg et-anu">Inactivo</span>}</td>
         <td className="flex gap-2">
           <button className="btn secondary small" onClick={() => setNuevo(j)}>
             Editar
@@ -3151,7 +3151,7 @@ function UsuariosTab() {
               <td className="muted">{u.username}</td>
               <td>{u.role === "ADMIN" ? <span className="badge pos">Admin</span> : <span className="badge">Jugador</span>}</td>
               <td className="muted">{u.player_name ? `${u.player_name} (${u.suprema_player_id})` : "—"}</td>
-              <td>{u.active ? <span className="badge pos">Activo</span> : <span className="badge neg">Inactivo</span>}</td>
+              <td>{u.active ? <span className="badge pos">Activo</span> : <span className="badge neg et-anu">Inactivo</span>}</td>
               <td>
                 <button className="btn secondary small" onClick={() => setEditando(u)}>Editar</button>
               </td>

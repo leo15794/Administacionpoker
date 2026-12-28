@@ -208,7 +208,7 @@ export default function WalletMovimientos({ titulo, saldo, movimientos, totalMov
                 </div>
                 <div className="wm-fh"><b>{fechaTxt(m.occurred_at)}</b><span>{horaTxt(m.occurred_at)}</span></div>
                 <div>
-                  {r ? <span className="wm-pill gris">Revertido</span> : rv ? <span className="wm-pill neutro">Reversión</span> : m.pase_id ? <span className="wm-pill pase">⇄ Pase</span> : <span className={`wm-pill ${ing1 ? "in" : "out"}`}>{ing1 ? "Ingreso" : "Egreso"}</span>}
+                  {r ? <span className="wm-pill gris et-anu">Revertido</span> : rv ? <span className="wm-pill neutro">Reversión</span> : m.pase_id ? <span className="wm-pill pase">⇄ Pase</span> : <span className={`wm-pill ${ing1 ? "in" : "out"}`}>{ing1 ? "Ingreso" : "Egreso"}</span>}
                 </div>
                 <div className={`wm-imp ${ing1 ? "in" : "out"}`}>{ing1 ? "+" : "−"}{nf(m.amount)} <small>{unidad}</small></div>
                 <div>

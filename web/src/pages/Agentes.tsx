@@ -449,7 +449,7 @@ export default function Agentes() {
                         <div>
                           <b>
                             {a.name}
-                            {a.active === false && <span className="pill ml-2">Dado de baja</span>}
+                            {a.active === false && <span className="pill et-anu ml-2">Dado de baja</span>}
                           </b>
                           <span>
                             {subLineaAgente(a, false)}
@@ -483,7 +483,7 @@ export default function Agentes() {
                       <div className="saldo-card-top">
                         <div className="saldo-name">
                           {a.name}
-                          {a.active === false && <span className="pill ml-2">Baja</span>}
+                          {a.active === false && <span className="pill et-anu ml-2">Baja</span>}
                         </div>
                         <div className={`saldo-big ${saldo > 0 ? "pos" : saldo < 0 ? "neg" : "neutral"}`}>{usd(a.saldo_total)}</div>
                       </div>
@@ -1963,7 +1963,7 @@ function NuevoDeal({
             <label>
               % Rakeback{" "}
               {configSource === "deal" && <span className="badge pos text-2xs">Deal propio ya cargado</span>}
-              {configSource === "sin_configurar" && <span className="badge neg text-2xs">Sin configurar — no tiene ningún % cargado todavía</span>}
+              {configSource === "sin_configurar" && <span className="badge neg et-ate text-2xs">Sin configurar — no tiene ningún % cargado todavía</span>}
             </label>
             <input
               value={rakebackPct}
