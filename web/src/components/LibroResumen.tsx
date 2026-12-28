@@ -5,11 +5,11 @@ import { cifra } from "./LibroCierres";
 // Piezas del Resumen de la interfaz contable (22/12/2026): tira de cifras en una línea, barras por semana y cuentas abiertas. Dibujan los
 // mismos datos que ya trae Resumen.tsx; no hay fórmulas nuevas.
 
-export function TiraCifras({ items }: { items: { k: string; valor: string; nota?: ReactNode; title?: string; onClick: () => void }[] }) {
+export function TiraCifras({ items }: { items: { k: string; color: "verde" | "azul" | "violeta" | "ambar" | "rojo"; valor: string; nota?: ReactNode; title?: string; onClick: () => void }[] }) {
   return (
     <div className="lr-tira">
       {items.map((x) => (
-        <button key={x.k} type="button" onClick={x.onClick} title={x.title}>
+        <button key={x.k} type="button" className={`lr-${x.color}`} onClick={x.onClick} title={x.title}>
           <span>{x.k}</span>
           <b>{x.valor}</b>
           {x.nota && <small>{x.nota}</small>}
@@ -73,7 +73,7 @@ export function CuentasAbiertas({ saldos, adelantos, garantias }: { saldos: any[
   const n = Math.max(deben.filas.length, debemos.filas.length, 1);
   return (
     <table className="libro lr-cuentas">
-      <thead><tr><th>Nos deben</th><th className="num">Saldo</th><th className="lr-sep">Les debemos</th><th className="num">Saldo</th></tr></thead>
+      <thead><tr><th className="lr-ambar">Nos deben</th><th className="num lr-ambar">Saldo</th><th className="lr-sep lr-rojo">Les debemos</th><th className="num lr-rojo">Saldo</th></tr></thead>
       <tbody>
         {Array.from({ length: n }, (_, i) => (
           <tr key={i}>

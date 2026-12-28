@@ -495,6 +495,8 @@ export default function Cierres() {
                   acciones={(c) => <ActionsMenu items={itemsCierre(c)} />}
                   desglose={(c) => (expandido.has(c.id) && tieneDesglose(c) ? desgloseCierre(c) : null)}
                   esResaltada={(c) => c.week_start === weekObjetivo && (!clubObjetivo || c.club_id === clubObjetivo)}
+                  // Por la posición en el catálogo de clubes, así cada club conserva su color de una semana a otra.
+                  colorClub={(id) => Math.max(clubes.findIndex((c) => c.id === id), 0) % 8}
                 />
                 {filasVisibles.length === 0 && <div className="muted py-4 px-2">No hay cierres para mostrar con estos filtros.</div>}
               </div>
