@@ -72,8 +72,8 @@
 [data-ui="contable"] :is(.ag-fila .sl, .wm-imp, .cz-fila .t, .sp-fila .t) { font-size: var(--fs-md); font-weight: 650; }
 [data-ui="contable"] .barra-saldo { padding: 0; }
 [data-ui="contable"] .barra-saldo .bs-bg { display: none; }
-/* avatares: iniciales chicas en lugar de fichas de póker */
-[data-ui="contable"] :is(.sp-fila .av, .ag-fila .av, .wm-av, .ma-av, .sp-fila .who .av.n, .ag-fila .who .av.n, .wm-av.n) { width: 26px !important; height: 26px !important; background: var(--accent-soft) !important; color: var(--accent) !important; box-shadow: none !important; border-radius: 4px; }
+/* avatares: iniciales chicas y neutras en lugar de fichas de póker */
+[data-ui="contable"] :is(.sp-fila .av, .ag-fila .av, .wm-av, .ma-av, .sp-fila .who .av.n, .ag-fila .who .av.n, .wm-av.n) { width: 26px !important; height: 26px !important; background: var(--panel-2) !important; color: var(--text-dim) !important; box-shadow: none !important; border-radius: 4px; }
 :root[data-ui="contable"] #root :is(.av, .wm-av).n { background: var(--red-soft) !important; color: var(--red) !important; }
 [data-ui="contable"] :is(.sp-fila .av, .ag-fila .av, .wm-av, .ma-av)::before { display: none; }
 
@@ -126,7 +126,7 @@
   [data-ui="contable"] .app-shell.menu-left .dock-fichas .df-k { padding: 5px 0 4px; gap: 1px; }
   [data-ui="contable"] .app-shell.menu-left .dock-fichas .df-util .df-k { padding: 4px 0; }
 }
-[data-ui="contable"] .dm-link.active { color: var(--accent); }
+[data-ui="contable"] :is(.dm-col h4, .dm-link i, .dm-link.active, .ira-item i) { color: var(--accent); }
 [data-ui="contable"] .dm-col h4 { text-transform: none; letter-spacing: 0; font-size: var(--fs-xs); }
 
 /* ---------- Cierres: tabla con subtotales (components/LibroCierres.tsx) ---------- */
@@ -197,25 +197,3 @@
 
 /* Contador de "Para hacer": el dorado de día es oscuro, va con texto blanco */
 :root[data-theme="light"][data-ui="contable"] .ph-cnt { color: #fff; }
-
-/* =====================================================================================================================
-   COLOR SUAVE (28/12/2026). La primera versión (menú verde oscuro, cifras y clubes con fondo de color) a Leo le desentonaba: el color
-   queda solo en marcas chicas (punto de cada cifra, raya de cada club) y el fondo, el menú y los números siguen neutros.
-   ===================================================================================================================== */
-:root[data-ui="contable"] {
-  --cab: #1c2422; --k-verde: 92, 196, 152; --k-azul: 122, 164, 214; --k-violeta: 164, 148, 210; --k-ambar: 205, 168, 104; --k-rojo: 240, 121, 124;
-}
-:root[data-ui="contable"][data-theme="light"] {
-  --cab: #f3f7f5; --k-verde: 58, 146, 112; --k-azul: 88, 134, 186; --k-violeta: 134, 116, 184; --k-ambar: 190, 146, 70; --k-rojo: 196, 84, 88;
-}
-[data-ui="contable"] :is(th, .wm-card .saldos-table th, .wm-tabla table th, .wm-th, .ag-th, .cz-th, .sp-th, .cs-th) { background: var(--cab); }
-
-/* Resumen: un punto de color por cifra; el número va neutro y en rojo solo si es negativo */
-.lr-verde { --k: var(--k-verde); } .lr-azul { --k: var(--k-azul); } .lr-violeta { --k: var(--k-violeta); } .lr-ambar { --k: var(--k-ambar); } .lr-rojo { --k: var(--k-rojo); }
-.lr-tira button > span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: rgb(var(--k)); }
-.lr-tira button.negativo > b { color: var(--red); }
-
-/* Cierres: una raya fina por club, sin fondos de color */
-.lb-k0 { --k: 88, 134, 186; } .lb-k1 { --k: 196, 146, 84; } .lb-k2 { --k: 140, 120, 186; } .lb-k3 { --k: 78, 152, 150; }
-.lb-k4 { --k: 186, 112, 146; } .lb-k5 { --k: 140, 152, 82; } .lb-k6 { --k: 112, 122, 182; } .lb-k7 { --k: 158, 126, 100; }
-.lb-club > tr > td:first-child { box-shadow: inset 3px 0 0 rgb(var(--k)); }

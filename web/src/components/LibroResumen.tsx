@@ -5,11 +5,11 @@ import { cifra } from "./LibroCierres";
 // Piezas del Resumen de la interfaz contable (22/12/2026): tira de cifras en una línea, barras por semana y cuentas abiertas. Dibujan los
 // mismos datos que ya trae Resumen.tsx; no hay fórmulas nuevas.
 
-export function TiraCifras({ items }: { items: { k: string; color: "verde" | "azul" | "violeta" | "ambar" | "rojo"; negativo?: boolean; valor: string; nota?: ReactNode; title?: string; onClick: () => void }[] }) {
+export function TiraCifras({ items }: { items: { k: string; valor: string; nota?: ReactNode; title?: string; onClick: () => void }[] }) {
   return (
     <div className="lr-tira">
       {items.map((x) => (
-        <button key={x.k} type="button" className={`lr-${x.color}${x.negativo ? " negativo" : ""}`} onClick={x.onClick} title={x.title}>
+        <button key={x.k} type="button" onClick={x.onClick} title={x.title}>
           <span>{x.k}</span>
           <b>{x.valor}</b>
           {x.nota && <small>{x.nota}</small>}
