@@ -126,7 +126,7 @@
   [data-ui="contable"] .app-shell.menu-left .dock-fichas .df-k { padding: 5px 0 4px; gap: 1px; }
   [data-ui="contable"] .app-shell.menu-left .dock-fichas .df-util .df-k { padding: 4px 0; }
 }
-[data-ui="contable"] :is(.dm-col h4, .dm-link i, .dm-link.active, .ira-item i) { color: var(--accent); }
+[data-ui="contable"] .dm-link.active { color: var(--accent); }
 [data-ui="contable"] .dm-col h4 { text-transform: none; letter-spacing: 0; font-size: var(--fs-xs); }
 
 /* ---------- Cierres: tabla con subtotales (components/LibroCierres.tsx) ---------- */
@@ -242,6 +242,7 @@
 
 /* cifra protagonista de cada pantalla */
 [data-ui="contable"] .wm-saldo { background: linear-gradient(100deg, rgba(var(--accent-rgb), 0.13), rgba(var(--accent-rgb), 0.03) 70%), var(--panel); border-left: 4px solid var(--accent); }
+[data-ui="contable"] .wm-saldo:has(> div:first-child .wm-big.neg) { background: linear-gradient(100deg, rgba(var(--k-rojo), 0.12), rgba(var(--k-rojo), 0.03) 70%), var(--panel); border-left-color: var(--red); }
 
 /* Resumen: un color por cifra */
 .lr-verde { --k: var(--k-verde); } .lr-azul { --k: var(--k-azul); } .lr-violeta { --k: var(--k-violeta); } .lr-ambar { --k: var(--k-ambar); } .lr-rojo { --k: var(--k-rojo); }
