@@ -151,7 +151,7 @@ export default function ComisionesReferidos() {
             <div className="topbar mb-2">
               <h3 className="m-0">{s.email}</h3>
               <div className="flex gap-3 items-center">
-                <span className={`badge ${Number(s.saldoTotal) >= 0 ? "pos" : "neg"}`}>Saldo total: {usd(s.saldoTotal)}</span>
+                <span className={`badge et-monto ${Number(s.saldoTotal) >= 0 ? "pos" : "neg"}`}>Saldo total: {usd(s.saldoTotal)}</span>
                 <button
                   className="btn small"
                   disabled={pagando === s.userId || Number(s.saldoTotal) <= 0}

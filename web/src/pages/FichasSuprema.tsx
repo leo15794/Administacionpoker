@@ -266,7 +266,7 @@ export default function FichasSuprema() {
                     {lista.slice(0, visibles).map((m) => (
                       <tr key={m.id}>
                         <td className="money muted">{fechaHora(m.fecha)}</td>
-                        <td><span className={`pill ${m.tipo === "CARGA" ? "r" : "g"}`}>{m.tipo === "CARGA" ? "Carga" : "Descarga"}</span></td>
+                        <td><span className={`pill et-tipo ${m.tipo === "CARGA" ? "r" : "g"}`}>{m.tipo === "CARGA" ? "Carga" : "Descarga"}</span></td>
                         <td className="num"><b>{fichas(m.monto)}</b></td>
                         <td>{m.op_nombre} <span className="muted text-xs">{ROL[m.op_rol]}</span></td>
                         <td>{m.dest_nombre}{m.op_id === m.dest_id && <span className="muted text-xs"> su propia cuenta</span>}</td>

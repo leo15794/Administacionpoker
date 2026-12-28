@@ -425,8 +425,8 @@ export default function Liquidaciones() {
 
   function BadgeEstadoLiquidacion({ estado }: { estado?: string }) {
     if (estado === "PAGADA") return <span className="badge pos">✓ Pagada</span>;
-    if (estado === "CERRADA") return <span className="badge neutral" title="Armada y guardada, pero todavía no se pagó">Cerrada</span>;
-    if (estado === "PENDIENTE") return <span className="badge neg">Pendiente de pago</span>;
+    if (estado === "CERRADA") return <span className="badge neutral et-ate" title="Armada y guardada, pero todavía no se pagó">Cerrada</span>;
+    if (estado === "PENDIENTE") return <span className="badge neg et-ate">Pendiente de pago</span>;
     return <span className="muted text-xs">Sin liquidar</span>;
   }
 
@@ -1619,7 +1619,7 @@ export default function Liquidaciones() {
   });
   function EstadoHist({ estado }: { estado: string }) {
     if (estado === "PENDIENTE") return <span className="pill a" title="Se calculó pero todavía no se registró ningún pago ni cobro para este grupo/semana">Pendiente de pago</span>;
-    if (estado === "CERRADA") return <span className="pill gold" title="Armada y guardada, pero todavía no se mandó ni recibió ningún pago -- elegila para recién ahí pagar">Cerrada</span>;
+    if (estado === "CERRADA") return <span className="pill gold et-ate" title="Armada y guardada, pero todavía no se mandó ni recibió ningún pago -- elegila para recién ahí pagar">Cerrada</span>;
     return <span className="pill g">Pagada</span>;
   }
   async function pdfDesdeHistorial(h: any) {
@@ -1853,7 +1853,7 @@ export default function Liquidaciones() {
                       return (
                         <span
                           key={id}
-                          className="pill cursor-pointer"
+                          className="pill et-ficha cursor-pointer"
                          
                           onClick={() => toggleAgente(id)}
                           title="Sacar de la liquidación"
@@ -1925,7 +1925,7 @@ export default function Liquidaciones() {
               <h3 className="m-0 text-2xl">{nombreGrupo || data.agentes.map((a: any) => a.name).join(" + ")}</h3>
               {soloRevision && (
                 <span
-                  className={revisandoEstado === "PAGADA" ? "pill g" : "pill gold"}
+                  className={revisandoEstado === "PAGADA" ? "pill g" : "pill gold et-ate"}
                   title={
                     revisandoEstado === "PAGADA"
                       ? "Esto ya está Pagada -- se puede mirar/ajustar, pero no se autoguarda nada hasta que apretés Guardar"
@@ -2142,7 +2142,7 @@ export default function Liquidaciones() {
                       {/* kind (29/09/2026): distingue un adelanto de rakeback de un "Adelanto de
                           fichas" pendiente de cobro -- cruzarlo genera un cobro real, no es
                           puramente contable como el de rakeback (ver repo/advances.ts). */}
-                      {a.kind === "FICHAS_PENDIENTE" && <span className="badge neg mr-2">Fichas</span>}
+                      {a.kind === "FICHAS_PENDIENTE" && <span className="badge neg et-ate mr-2">Fichas</span>}
                       {a.agentName}{a.clubOrigenName ? ` (${a.clubOrigenName})` : ""} — pendiente {usd(a.pendiente)}
                       {a.createdAt && <span className="muted"> ({dateShort(a.createdAt)})</span>}
                     </span>

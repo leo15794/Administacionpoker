@@ -416,8 +416,8 @@ export default function JugadoresBancados() {
                     <td>{r.agentName ?? <span className="muted">Sin agente</span>}</td>
                     <td className="num">{r.semanasCerradas}</td>
                     <td className="num money">{usd(r.resultadoMesasTotal)}</td>
-                    <td className="num"><span className={`badge ${Number(r.gananciaJugadorTotal) >= 0 ? "pos" : "neg"}`}>{usd(r.gananciaJugadorTotal)}</span></td>
-                    <td className="num"><span className={`badge ${Number(r.gananciaEmpresaTotal) >= 0 ? "pos" : "neg"}`}>{usd(r.gananciaEmpresaTotal)}</span></td>
+                    <td className="num"><span className={`badge et-monto ${Number(r.gananciaJugadorTotal) >= 0 ? "pos" : "neg"}`}>{usd(r.gananciaJugadorTotal)}</span></td>
+                    <td className="num"><span className={`badge et-monto ${Number(r.gananciaEmpresaTotal) >= 0 ? "pos" : "neg"}`}>{usd(r.gananciaEmpresaTotal)}</span></td>
                     <td className="num muted">{usd(r.rakebackBancaTotal)}</td>
                     <td className="num muted">{usd(r.unionShareTotal)}</td>
                     <td className="num"><strong>{usd(r.capitalActual)}</strong></td>
@@ -465,7 +465,7 @@ export default function JugadoresBancados() {
               </thead>
               <tbody>
                 {pgHistorial.recorte.map((h) => (
-                  <tr key={h.id} style={h.status === "REVERTIDO" ? { opacity: 0.5 } : undefined}>
+                  <tr key={h.id} className={h.status === "REVERTIDO" ? "fila-rev fila-rev-50" : undefined}>
                     <td>{dateShort(h.week_start)}{h.tipo !== "RECARGA_CAPITAL" ? ` - ${dateShort(h.week_end)}` : ""}</td>
                     <td>
                       {h.tipo === "RECARGA_CAPITAL" ? (
@@ -482,7 +482,7 @@ export default function JugadoresBancados() {
                     <td className="num muted">{usd(h.rakeback_excedente_jugador)}</td>
                     <td className="num muted">{usd(h.makeup_anterior)} → {usd(h.makeup_nuevo)}</td>
                     <td className="num muted">{usd(h.pago_jugador_mesas)}</td>
-                    <td className="num"><span className={`badge ${Number(h.pago_jugador_total) >= 0 ? "pos" : "neg"}`}>{usd(h.pago_jugador_total)}</span></td>
+                    <td className="num"><span className={`badge et-monto ${Number(h.pago_jugador_total) >= 0 ? "pos" : "neg"}`}>{usd(h.pago_jugador_total)}</span></td>
                     <td className="num money">{usd(h.ganancia_banca_mesas)}</td>
                     <td className="num">{usd(h.capital_anterior)} → <strong>{usd(h.capital_despues)}</strong></td>
                     <td className="row-actions">
@@ -501,7 +501,7 @@ export default function JugadoresBancados() {
                         )
                       )}
                       {h.status === "REVERTIDO" ? (
-                        <span className="badge neg mr-2">Revertido</span>
+                        <span className="badge neg et-anu mr-2">Revertido</span>
                       ) : (
                         <button
                           className="btn secondary small"
@@ -1053,7 +1053,7 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
                       </thead>
                       <tbody>
                         {historial.map((h: any) => (
-                          <tr key={h.id} style={h.status === "REVERTIDO" ? { opacity: 0.5 } : undefined}>
+                          <tr key={h.id} className={h.status === "REVERTIDO" ? "fila-rev fila-rev-50" : undefined}>
                             <td>{dateShort(h.week_start)}{h.tipo !== "RECARGA_CAPITAL" ? ` - ${dateShort(h.week_end)}` : ""}</td>
                             <td>
                               {h.tipo === "RECARGA_CAPITAL" ? (
@@ -1092,7 +1092,7 @@ function PanelBanca({ jugador, onCierreAplicado }: { jugador: any; onCierreAplic
                               {h.status !== "REVERTIDO" ? (
                                 <button className="btn secondary small" onClick={() => revertir(h)}>Revertir</button>
                               ) : (
-                                <span className="badge neg mr-2">Revertido</span>
+                                <span className="badge neg et-anu mr-2">Revertido</span>
                               )}
                               <button
                                 className="btn secondary small"

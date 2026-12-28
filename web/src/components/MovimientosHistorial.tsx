@@ -211,7 +211,7 @@ export default function MovimientosHistorial({
               >
                 <div className="mov-l1">
                   {TIPO_LABEL[r.type] ?? r.type} · {r.agent_name}
-                  {revertido && <span className="pill a ml-2">Revertido</span>}
+                  {revertido && <span className="pill a et-anu ml-2">Revertido</span>}
                 </div>
                 <div className="mov-l2">
                   {r.club_name}

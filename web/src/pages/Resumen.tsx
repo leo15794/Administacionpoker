@@ -349,7 +349,7 @@ export default function Resumen() {
                     <td>{c.club_name}</td>
                     <td className="num money">{usd(c.rake_total)}</td>
                     <td className="num money">{usd(c.ganancia)}</td>
-                    <td className="num"><span className={`badge ${Number(c.cierre_agentes) >= 0 ? "pos" : "neg"}`}>{usd(c.cierre_agentes)}</span></td>
+                    <td className="num"><span className={`badge et-monto ${Number(c.cierre_agentes) >= 0 ? "pos" : "neg"}`}>{usd(c.cierre_agentes)}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -748,7 +748,7 @@ export default function Resumen() {
                           viene (pagos/cobros/retiros), este número no. */}
                       {!pre && b.ultimo_cierre_monto !== null ? (
                         <span title={`Semana ${dateShort(b.ultimo_cierre_week_start)} - ${dateShort(b.ultimo_cierre_week_end)}`}>
-                          <span className={`badge ${Number(b.ultimo_cierre_monto) > 0 ? "pos" : Number(b.ultimo_cierre_monto) < 0 ? "neg" : "neutral"}`}>
+                          <span className={`badge et-monto ${Number(b.ultimo_cierre_monto) > 0 ? "pos" : Number(b.ultimo_cierre_monto) < 0 ? "neg" : "neutral"}`}>
                             {usd(b.ultimo_cierre_monto)}
                           </span>
                           <span className="muted text-2xs ml-2">{dateShort(b.ultimo_cierre_week_end)}</span>
@@ -933,7 +933,7 @@ function SaldoPorClubPorSistema({
             <td>{c.club}</td>
             <td>{c.agentes}</td>
             <td className="num">
-              <span className={`badge ${Number(c.saldo_neto) > 0 ? "pos" : Number(c.saldo_neto) < 0 ? "neg" : "neutral"}`}>
+              <span className={`badge et-monto ${Number(c.saldo_neto) > 0 ? "pos" : Number(c.saldo_neto) < 0 ? "neg" : "neutral"}`}>
                 {usd(c.saldo_neto)}
               </span>
             </td>
@@ -965,7 +965,7 @@ function ResultadoPorClubPorSistema({ resultadoPorClub, sistema }: { resultadoPo
             <td>{c.club_name}</td>
             <td className="num money">{usd(c[`rake_total_${sistema}`])}</td>
             <td className="num money">{usd(c[`ganancia_${sistema}`])}</td>
-            <td className="num"><span className={`badge ${Number(c[`cierre_agentes_${sistema}`]) >= 0 ? "pos" : "neg"}`}>{usd(c[`cierre_agentes_${sistema}`])}</span></td>
+            <td className="num"><span className={`badge et-monto ${Number(c[`cierre_agentes_${sistema}`]) >= 0 ? "pos" : "neg"}`}>{usd(c[`cierre_agentes_${sistema}`])}</span></td>
           </tr>
         ))}
       </tbody>

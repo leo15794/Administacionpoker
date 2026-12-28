@@ -903,7 +903,7 @@ function ContratoRmf({ contrato, onChanged }: { contrato: any; onChanged: () => 
                 <tr key={a.id}>
                   <td className="muted">{a.tipo}</td>
                   <td className="num"><strong className={a.signo === "POSITIVO" ? "pos" : "neg"}>{usd(a.importe)}</strong></td>
-                  <td><span className={`badge ${a.estado === "PENDIENTE" ? "neutral" : a.estado === "APLICADO" ? "pos" : "neg"}`}>{a.estado}</span></td>
+                  <td><span className={`badge ${a.estado === "PENDIENTE" ? "neutral et-ate" : a.estado === "APLICADO" ? "pos" : "neg"}`}>{a.estado}</span></td>
                   <td className="muted">{a.motivo}</td>
                   <td>
                     {a.estado === "PENDIENTE" && (
@@ -1260,7 +1260,7 @@ function PeriodoPanel({ contrato, periodoId, onPeriodoCambiado }: { contrato: an
                 <tr key={a.id}>
                   <td className="muted">{a.tipo}</td>
                   <td className="num"><strong className={a.signo === "POSITIVO" ? "pos" : "neg"}>{usd(a.importe)}</strong></td>
-                  <td><span className={`badge ${a.estado === "PENDIENTE" ? "neutral" : a.estado === "APLICADO" ? "pos" : "neg"}`}>{a.estado}</span></td>
+                  <td><span className={`badge ${a.estado === "PENDIENTE" ? "neutral et-ate" : a.estado === "APLICADO" ? "pos" : "neg"}`}>{a.estado}</span></td>
                   <td className="muted">{a.motivo}</td>
                   <td>
                     {a.estado === "PENDIENTE" && (

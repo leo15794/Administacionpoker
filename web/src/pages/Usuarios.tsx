@@ -256,9 +256,9 @@ function PanelSupervisor({ usuario, agentes, supervisoresData }: { usuario: any;
         <h3 className="m-0">Configuración de Supervisor — {usuario.email}</h3>
         {supervisor && (
           <div className="flex gap-3 flex-wrap">
-            <span className={`badge ${Number(supervisor.saldo_total) >= 0 ? "pos" : "neg"}`}>Saldo propio: {usd(supervisor.saldo_total)}</span>
-            <span className="badge neutral">Rakeback centralizado: {usd(rakebackCentralizado)}</span>
-            <span className="badge neutral">Comisión por referido: {usd(saldoReferidosTotal)}</span>
+            <span className={`badge et-monto ${Number(supervisor.saldo_total) >= 0 ? "pos" : "neg"}`}>Saldo propio: {usd(supervisor.saldo_total)}</span>
+            <span className="badge neutral et-monto">Rakeback centralizado: {usd(rakebackCentralizado)}</span>
+            <span className="badge neutral et-monto">Comisión por referido: {usd(saldoReferidosTotal)}</span>
           </div>
         )}
       </div>
@@ -315,7 +315,7 @@ function PanelSupervisor({ usuario, agentes, supervisoresData }: { usuario: any;
                   extraCols={
                     <>
                       <td><span className="badge neutral">{ACCOUNT_TYPE_LABELS[a.account_type as keyof typeof ACCOUNT_TYPE_LABELS] ?? a.account_type}</span></td>
-                      <td><span className={`badge ${Number(a.saldo_total) >= 0 ? "pos" : "neg"}`}>{usd(a.saldo_total)}</span></td>
+                      <td><span className={`badge et-monto ${Number(a.saldo_total) >= 0 ? "pos" : "neg"}`}>{usd(a.saldo_total)}</span></td>
                     </>
                   }
                 />
@@ -545,7 +545,7 @@ export default function Usuarios() {
                 <h4 className="m-0">{s.name}</h4>
                 <div className="flex gap-4 items-center">
                   <span className="muted">Rakeback centralizado acreditado: <strong>{usd(s.rakeback_centralizado_acreditado)}</strong></span>
-                  <span className={`badge ${Number(s.saldo_total) >= 0 ? "pos" : "neg"}`}>Saldo propio: {usd(s.saldo_total)}</span>
+                  <span className={`badge et-monto ${Number(s.saldo_total) >= 0 ? "pos" : "neg"}`}>Saldo propio: {usd(s.saldo_total)}</span>
                   <button
                     type="button"
                     className="btn secondary small"
@@ -567,7 +567,7 @@ export default function Usuarios() {
                     extraCols={
                       <>
                         <td><span className="badge neutral">Supervisor</span></td>
-                        <td><span className={`badge ${Number(s.saldo_total) >= 0 ? "pos" : "neg"}`}>{usd(s.saldo_total)}</span></td>
+                        <td><span className={`badge et-monto ${Number(s.saldo_total) >= 0 ? "pos" : "neg"}`}>{usd(s.saldo_total)}</span></td>
                       </>
                     }
                   />
@@ -581,7 +581,7 @@ export default function Usuarios() {
                         extraCols={
                           <>
                             <td><span className="badge neutral">{ACCOUNT_TYPE_LABELS[a.account_type as keyof typeof ACCOUNT_TYPE_LABELS] ?? a.account_type}</span></td>
-                            <td><span className={`badge ${Number(a.saldo_total) >= 0 ? "pos" : "neg"}`}>{usd(a.saldo_total)}</span></td>
+                            <td><span className={`badge et-monto ${Number(a.saldo_total) >= 0 ? "pos" : "neg"}`}>{usd(a.saldo_total)}</span></td>
                           </>
                         }
                       />
@@ -660,7 +660,7 @@ export default function Usuarios() {
                   )}
                 </td>
                 <td style={{ whiteSpace: "nowrap" }}>{u.last_login_at ? dateTime(u.last_login_at) : <span className="muted">Nunca entró</span>}</td>
-                <td><span className={`badge ${u.active ? "pos" : "neg"}`}>{u.active ? "Activo" : "Desactivado"}</span></td>
+                <td><span className={`badge ${u.active ? "pos" : "neg et-anu"}`}>{u.active ? "Activo" : "Desactivado"}</span></td>
                 {/* 17/12/2026: los 4 botones sueltos no entraban y la columna se salía de la tarjeta en PC.
                     Queda "Editar" a la vista y el resto en el menú "⋯". */}
                 <td>

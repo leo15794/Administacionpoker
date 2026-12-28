@@ -221,7 +221,7 @@ export default function EstadoCuentaAgente({ agentId }: { agentId: string }) {
                       {semana.total >= 0 ? "DEBEMOS / saldo a favor del agente" : "NOS DEBE / saldo a favor de DigiPlayers"}
                     </span>
                   </div>
-                  <span className={`badge ${semana.total >= 0 ? "pos" : "neg"} text-lg`}>
+                  <span className={`badge et-monto ${semana.total >= 0 ? "pos" : "neg"} text-lg`}>
                     Cierre semanal: {usd(semana.total)}
                   </span>
                 </div>
@@ -251,7 +251,7 @@ export default function EstadoCuentaAgente({ agentId }: { agentId: string }) {
                           <td className="muted">{pct(c.rebate_pct)}</td>
                           <td>{usd(c.rebate)}</td>
                           <td>{usd(c.adjusted_result)}</td>
-                          <td><span className={`badge ${Number(c.final_closing) >= 0 ? "pos" : "neg"}`}>{usd(c.final_closing)}</span></td>
+                          <td><span className={`badge et-monto ${Number(c.final_closing) >= 0 ? "pos" : "neg"}`}>{usd(c.final_closing)}</span></td>
                         </tr>
                       ))}
                     </tbody>

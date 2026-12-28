@@ -132,7 +132,7 @@ export default function Wallet() {
               {caja.porCustodio.map((c: any) => (
                 <tr key={c.custodio}>
                   <td>{c.custodio}</td>
-                  <td className="num"><span className={`badge ${Number(c.neto) >= 0 ? "pos" : "neg"}`}>{usd(c.neto)}</span></td>
+                  <td className="num"><span className={`badge et-monto ${Number(c.neto) >= 0 ? "pos" : "neg"}`}>{usd(c.neto)}</span></td>
                   <td className="num muted">{c.movimientos}</td>
                 </tr>
               ))}
@@ -143,13 +143,13 @@ export default function Wallet() {
             <thead><tr><th>Fecha y hora</th><th>Dirección</th><th className="num">Monto</th><th>Custodio</th><th>Detalle</th><th></th></tr></thead>
             <tbody>
               {caja.ultimosMovimientos.map((m: any) => (
-                <tr key={m.id} style={estaRevertido(m) ? { opacity: 0.55 } : undefined}>
+                <tr key={m.id} className={estaRevertido(m) ? "fila-rev" : undefined}>
                   <td className="muted" style={{ whiteSpace: "nowrap" }}>{dateTime(m.occurred_at)}</td>
                   <td className="muted">{m.direction === "INGRESO" ? "Ingreso" : "Egreso"}</td>
-                  <td className="num"><span className={`badge ${m.direction === "INGRESO" ? "pos" : "neg"}`}>{usd(m.amount)}</span></td>
+                  <td className="num"><span className={`badge et-monto ${m.direction === "INGRESO" ? "pos" : "neg"}`}>{usd(m.amount)}</span></td>
                   <td>{m.custodian || "—"}</td>
                   <td>
-                    {estaRevertido(m) && <span className="badge neg mr-2">Revertido</span>}
+                    {estaRevertido(m) && <span className="badge neg et-anu mr-2">Revertido</span>}
                     {m.source === "ajuste" ? m.observation : m.agent_name}
                   </td>
                   <td>

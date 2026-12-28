@@ -2733,7 +2733,8 @@ button.nav-link {
 .mov-list { display: flex; flex-direction: column; }
 .mov-row { display: flex; gap: 12px; align-items: center; padding: 11px 4px; border-bottom: 1px solid var(--hairline); }
 .mov-row:last-child { border-bottom: none; }
-.mov-row.revertido { opacity: 0.55; }
+.mov-row.revertido, .fila-rev { opacity: 0.55; }
+.fila-rev-50 { opacity: 0.5; }
 .mov-ic { flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: var(--fs-lg); background: var(--panel-hover); color: var(--text-dim); }
 .mov-ic.g { background: var(--green-soft); color: var(--green); }
 .mov-ic.r { background: var(--red-soft); color: var(--red); }

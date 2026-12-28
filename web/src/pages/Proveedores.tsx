@@ -379,7 +379,7 @@ export default function Proveedores() {
                 {autos.length === 0 ? (
                   <span className="muted text-xs">sin auto-cierre</span>
                 ) : (
-                  autos.map((c) => <span key={c.id} className="pill gold">{c.clubName} · {pct(c.rakebackPct)}</span>)
+                  autos.map((c) => <span key={c.id} className="pill gold et-ficha">{c.clubName} · {pct(c.rakebackPct)}</span>)
                 )}
               </div>
               {saldosDelProv.length > 0 && (
@@ -409,7 +409,7 @@ export default function Proveedores() {
                 {sel.notes ? `${sel.notes} · ` : ""}Auto-cierre:
                 {autoCierreClubesTodos.filter((c) => c.proveedorId === sel.id).length === 0
                   ? " sin auto-cierre"
-                  : autoCierreClubesTodos.filter((c) => c.proveedorId === sel.id).map((c) => <span key={c.id} className="pill gold">{c.clubName} · {pct(c.rakebackPct)}</span>)}
+                  : autoCierreClubesTodos.filter((c) => c.proveedorId === sel.id).map((c) => <span key={c.id} className="pill gold et-ficha">{c.clubName} · {pct(c.rakebackPct)}</span>)}
               </div>
             </div>
             <div className="flex gap-2 items-center flex-wrap">
@@ -548,15 +548,15 @@ export default function Proveedores() {
                     </thead>
                     <tbody>
                       {pgPagos.recorte.map((p) => (
-                        <tr key={p.id} style={p.status === "REVERTIDO" ? { opacity: 0.55 } : undefined}>
+                        <tr key={p.id} className={p.status === "REVERTIDO" ? "fila-rev" : undefined}>
                           <td className="muted">{dateShort(p.occurred_at)}</td>
                           <td>
                             <div className="saldo-name">{p.club_name}</div>
                             <div className="saldo-sub">{p.proveedor_name}</div>
                           </td>
                           <td>
-                            <span className={`pill ${p.direction === "PAGO" ? "a" : "g"}`}>{p.direction === "PAGO" ? "Pago · le dimos" : "Cobro · nos dio"}</span>
-                            {p.status === "REVERTIDO" && <span className="pill r ml-2">Revertido</span>}
+                            <span className={`pill et-tipo ${p.direction === "PAGO" ? "a" : "g"}`}>{p.direction === "PAGO" ? "Pago · le dimos" : "Cobro · nos dio"}</span>
+                            {p.status === "REVERTIDO" && <span className="pill r et-anu ml-2">Revertido</span>}
                             <ComisionPago p={p} />
                           </td>
                           <td className="muted">{medioPagoTxt(p.medio)}</td>
@@ -573,7 +573,7 @@ export default function Proveedores() {
                 </div>
                 <div className="ag-cards">
                   {pgPagos.recorte.map((p) => (
-                    <div key={p.id} className={`saldo-card ${p.direction === "COBRO" ? "is-pos" : "is-neg"}`} style={p.status === "REVERTIDO" ? { opacity: 0.55 } : undefined}>
+                    <div key={p.id} className={`saldo-card ${p.direction === "COBRO" ? "is-pos" : "is-neg"}${p.status === "REVERTIDO" ? " fila-rev" : ""}`}>
                       <div className="saldo-card-body">
                         <div className="saldo-card-top">
                           <div className="saldo-name">{p.club_name}</div>
@@ -581,8 +581,8 @@ export default function Proveedores() {
                         </div>
                         <div className="saldo-card-mid">
                           <div className="saldo-sub flex gap-2 items-center flex-wrap">
-                            <span className={`pill ${p.direction === "PAGO" ? "a" : "g"}`}>{p.direction === "PAGO" ? "Pago · le dimos" : "Cobro · nos dio"}</span>
-                            {p.status === "REVERTIDO" && <span className="pill r">Revertido</span>}
+                            <span className={`pill et-tipo ${p.direction === "PAGO" ? "a" : "g"}`}>{p.direction === "PAGO" ? "Pago · le dimos" : "Cobro · nos dio"}</span>
+                            {p.status === "REVERTIDO" && <span className="pill r et-anu">Revertido</span>}
                             {medioPagoTxt(p.medio)} · {dateShort(p.occurred_at)}
                             <ComisionPago p={p} />
                           </div>
@@ -638,7 +638,7 @@ export default function Proveedores() {
                         <td>{g.proveedor_name}</td>
                         <td>{usd(g.amount)}</td>
                         <td>{usd(g.consumed)}</td>
-                        <td><span className="badge neutral">{usd(Number(g.amount) - Number(g.consumed))}</span></td>
+                        <td><span className="badge neutral et-monto">{usd(Number(g.amount) - Number(g.consumed))}</span></td>
                         <td className="muted text-xs" title={g.notes || undefined}>{g.notes || "—"}</td>
                         <td style={{ whiteSpace: "nowrap" }}>
                           <button className="btn secondary small" onClick={() => setShowGarantiaAjuste({ proveedorId: g.proveedor_id })}>Ajustar</button>{" "}
@@ -829,7 +829,7 @@ function ClubSaldoRow({ saldo }: { saldo: any }) {
               </thead>
               <tbody>
                 {movimientos.map((m) => (
-                  <tr key={m.id} style={m.status === "REVERTIDO" ? { opacity: 0.5 } : undefined}>
+                  <tr key={m.id} className={m.status === "REVERTIDO" ? "fila-rev fila-rev-50" : undefined}>
                     <td className="muted">{dateShort(m.fecha)}</td>
                     <td>{m.label}</td>
                     <td>
@@ -850,7 +850,7 @@ function ClubSaldoRow({ saldo }: { saldo: any }) {
 }
 
 function EstadoCierre({ status }: { status: string }) {
-  return status === "REVERTIDO" ? <span className="pill r">Revertido</span> : <span className="pill g">Aplicado</span>;
+  return status === "REVERTIDO" ? <span className="pill r et-anu">Revertido</span> : <span className="pill g">Aplicado</span>;
 }
 
 function LineasCierre({ lineas }: { lineas: any[] | null }) {
@@ -937,7 +937,7 @@ function CierreRow(props: CierreProps) {
   const monto = Number(cierre.cierre);
   return (
     <>
-      <tr className="cursor-pointer" style={{ ...(cierre.status === "REVERTIDO" ? { opacity: 0.55 } : {}) }} onClick={toggle}>
+      <tr className={`cursor-pointer${cierre.status === "REVERTIDO" ? " fila-rev" : ""}`} onClick={toggle}>
         <td>
           <div className="wm-who">
             <span className={`wm-av ${monto < -0.004 ? "n" : ""}`}>{String(dateShort(cierre.week_start)).slice(0, 2)}</span>
@@ -970,7 +970,7 @@ function CierreCard(props: CierreProps) {
   const { abierto, lineas, toggle } = useLineasCierre(cierre.id);
   const monto = Number(cierre.cierre);
   return (
-    <div className={`saldo-card ${monto > 0 ? "is-pos" : monto < 0 ? "is-neg" : ""}`} style={cierre.status === "REVERTIDO" ? { opacity: 0.55 } : undefined} onClick={toggle}>
+    <div className={`saldo-card ${monto > 0 ? "is-pos" : monto < 0 ? "is-neg" : ""}${cierre.status === "REVERTIDO" ? " fila-rev" : ""}`} onClick={toggle}>
       <div className="saldo-card-body">
         <div className="saldo-card-top">
           <div className="saldo-name">{dateShort(cierre.week_start)} - {dateShort(cierre.week_end)}</div>
@@ -2757,7 +2757,7 @@ function SolicitudRetiroProveedorRow({
   return (
     <tr className="fila-pendiente">
       <td className="fw-semibold">{solicitud.proveedor_name}</td>
-      <td><span className="badge neutral">{usd(Number(solicitud.amount))}</span></td>
+      <td><span className="badge neutral et-monto">{usd(Number(solicitud.amount))}</span></td>
       <td className="muted text-sm">{solicitud.nota || "—"}</td>
       <td className="muted">{dateShort(solicitud.requested_at)}</td>
       <td style={{ minWidth: 360 }}>

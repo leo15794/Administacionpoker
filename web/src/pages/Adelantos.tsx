@@ -143,7 +143,7 @@ export function AdelantosPanel({ clubes }: { clubes: any[] }) {
                         todavía nos las debe) -- mismo medio=FICHAS en los dos casos, por eso
                         hace falta esta columna aparte para no mezclarlos. */}
                     {a.kind === "FICHAS_PENDIENTE" ? (
-                      <span className="badge neg" title="Fichas cargadas de adelanto, pendientes de cobrar -- no es plata que el agente ya ganó.">Fichas pendientes</span>
+                      <span className="badge neg et-ate" title="Fichas cargadas de adelanto, pendientes de cobrar -- no es plata que el agente ya ganó.">Fichas pendientes</span>
                     ) : (
                       <span className="badge neutral">Rakeback</span>
                     )}
@@ -160,7 +160,7 @@ export function AdelantosPanel({ clubes }: { clubes: any[] }) {
                   <td className="muted">{a.club_origen_name || "—"}</td>
                   <td className="num money">{usd(a.amount)}</td>
                   <td className="num money">{usd(a.consumed)}</td>
-                  <td className="num"><span className="badge neutral">{usd(Number(a.amount) - Number(a.consumed))}</span></td>
+                  <td className="num"><span className="badge neutral et-monto">{usd(Number(a.amount) - Number(a.consumed))}</span></td>
                   <td className="muted text-xs" title={a.notes || undefined}>{a.notes || "—"}</td>
                   <td className="muted">{dateShort(a.updated_at)}</td>
                   <td className="row-actions">

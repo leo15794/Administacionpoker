@@ -279,7 +279,7 @@ export default function Cierres() {
   // "Extra" junta revertido, manual, regla, rodeo y jugadores en una sola celda (en blanco si no hay nada).
   const extraCierre = (c: any) => (
     <>
-      {c.status === "REVERTIDO" && <span className="badge neg mr-2">Revertido</span>}
+      {c.status === "REVERTIDO" && <span className="badge neg et-anu mr-2">Revertido</span>}
       {c.is_manual && (
         <span className="badge neutral mr-2" title="Carga manual de rakeback pendiente histórico -- no es un cierre real, no mueve stock ni ledger (ver Rakeback pendiente).">
           Manual
@@ -511,7 +511,7 @@ export default function Cierres() {
                 const resaltada = c.week_start === weekObjetivo && (!clubObjetivo || c.club_id === clubObjetivo);
                 return (
                   <Fragment key={c.id}>
-                    <div className={`cz-fila${resaltada ? " fila-destacada" : ""}${seleccion.has(c.id) ? " sel" : ""}`} style={c.status === "REVERTIDO" ? { opacity: 0.55 } : undefined}>
+                    <div className={`cz-fila${resaltada ? " fila-destacada" : ""}${seleccion.has(c.id) ? " sel" : ""}${c.status === "REVERTIDO" ? " fila-rev" : ""}`}>
                       <span className="cz-chk">
                         <input
                           type="checkbox"
@@ -552,8 +552,7 @@ export default function Cierres() {
                 return (
                   <div
                     key={c.id}
-                    className={`saldo-card ${final > 0 ? "is-pos" : final < 0 ? "is-neg" : ""}${resaltada ? " fila-destacada" : ""}`}
-                    style={c.status === "REVERTIDO" ? { opacity: 0.55 } : undefined}
+                    className={`saldo-card ${final > 0 ? "is-pos" : final < 0 ? "is-neg" : ""}${resaltada ? " fila-destacada" : ""}${c.status === "REVERTIDO" ? " fila-rev" : ""}`}
                   >
                     <div className="saldo-card-body">
                       <div className="saldo-card-top">
@@ -625,7 +624,7 @@ export default function Cierres() {
                   <td>{b.agent_name}</td>
                   <td>{b.club_name}</td>
                   <td className="num">
-                    {Number(b.debt) > 0 ? <span className="badge neg">{usd(b.debt)}</span> : <span className="badge pos">Al día</span>}
+                    {Number(b.debt) > 0 ? <span className="badge neg et-monto">{usd(b.debt)}</span> : <span className="badge pos">Al día</span>}
                   </td>
                   <td className="num money">{usd(b.saldo_agente_club)}</td>
                 </tr>
