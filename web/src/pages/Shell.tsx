@@ -9,7 +9,7 @@ import InstallAppBanner from "../components/InstallAppBanner";
 import PortalNotificacionesBanner from "../components/PortalNotificacionesBanner";
 import BandejaAvisos from "../components/BandejaAvisos";
 import { DockOverlay, useMenuPos } from "../components/MenuDock";
-import { IrA, PanelMas, useAtajoIrA, useFavoritos, type SeccionNav } from "../components/DockFavoritos";
+import { IrA, PanelMas, useAtajoIrA, useFavoritos, useFavoritosVisibles, type SeccionNav } from "../components/DockFavoritos";
 import { iconosPoker } from "../components/IconosPoker";
 import { iconosLibro } from "../components/IconosLibro";
 import { guardarInterfaz, useInterfaz, useMarcarInterfaz } from "../interfaz";
@@ -253,9 +253,10 @@ const NOMBRE_CORTO: Record<string, string> = {
   wallet: "Wallet", garantias: "Garantías", proveedores: "Proveed.", supervisores: "Superv.", cuentasAgentes: "Agentes",
   cuentasSocios: "Socios", comisionesReferidos: "Referidos", resumenClub: "Por club", rodeo: "Rodeo", superAgencias: "Super ag.", fichasSuprema: "Fichas S.", resumenFinanciero: "Financiero",
 };
-// Favoritos de fábrica del dock de escritorio (30/11/2026, pedido de Leo: "hasta 9, lo más usado es en PC"). Cada uno los cambia
+// Favoritos de fábrica del dock de escritorio (30/11/2026, pedido de Leo: "hasta 9, lo más usado es en PC"; desde el 28/12/2026, los
+// que entren en el alto de la pantalla). El orden es la prioridad: si no entran todos, los últimos quedan en "Más". Cada uno los cambia
 // desde "Más" con la estrella; el resto de las secciones queda en "Más" y en "Ir a…" (Ctrl+K). Ver components/DockFavoritos.tsx.
-const FAVORITOS_DE_FABRICA = ["resumen", "agentes", "cierres", "jugadoresBancados", "wallet", "garantias", "proveedores", "supervisores", "cuentasSocios"];
+const FAVORITOS_DE_FABRICA = ["resumen", "agentes", "cierres", "jugadoresBancados", "wallet", "garantias", "proveedores", "supervisores", "cuentasSocios", "superAgencias", "cuentasAgentes", "fichasSuprema", "resumenClub", "resumenFinanciero", "usuarios", "comisionesReferidos", "rodeo"];
 // Las 4 fichas fijas del dock en celular (la quinta es "Más").
 const ACCESOS_CELULAR = ["resumen", "cierres", "supervisores", "wallet"];
 // Secciones que se pueden poner en cada panel de la vista dividida.
@@ -344,6 +345,8 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
   const [groupsOpen, setGroupsOpen] = useState<Record<string, boolean>>(getInitialGroupsOpen);
   const dragKey = useRef<string | null>(null);
   const { favs, alternar: alternarFavorito } = useFavoritos(DEFAULT_NAV_ORDER, FAVORITOS_DE_FABRICA);
+  const dockRef = useRef<HTMLElement>(null);
+  const favsVisibles = useFavoritosVisibles(dockRef, favs, pos, contable);
   const [dmAbierto, setDmAbierto] = useState(false);
   const [iraAbierto, setIraAbierto] = useState(false);
   const abrirIrA = useCallback(() => {
@@ -524,6 +527,7 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
           se mueve arrastrando la marca a un borde. En celular sigue el cajón (ver .dock-fichas en index.css). */}
       {pos !== "top" && (
         <nav
+          ref={dockRef}
           className="dock-fichas df-arrastrable"
           aria-label="Menú"
           title="Arrastrá el fondo del menú a un borde (abajo, izquierda o arriba) para moverlo"
@@ -537,13 +541,16 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
         >
           {role === "ADMIN" ? (
             NAV_GROUPS.map((grupo, gi) => {
-              // Solo los favoritos (máx. 9); un grupo sin favoritos no aparece. El resto está en "Más" / "Ir a…".
+              // Solo los favoritos que entran (los demás se dibujan ocultos para poder medir, ver useFavoritosVisibles); un grupo sin
+              // favoritos no aparece. El resto está en "Más" / "Ir a…".
               const keys = navOrder.filter((key) => favs.includes(key) && NAV_ITEMS.find((i) => i.key === key)?.group === grupo.key);
               if (keys.length === 0) return null;
+              const oculto = (visible: boolean) => (visible ? undefined : { display: "none" });
+              const grupoVisible = keys.some((key) => favsVisibles.includes(key));
               return (
                 <Fragment key={grupo.key}>
-                  {gi > 0 && <span className="df-sep" aria-hidden="true" />}
-                  <div className={`df-g df-g-${grupo.key}`}>
+                  {gi > 0 && <span className="df-sep" aria-hidden="true" data-fav-grupo={grupo.key} style={oculto(grupoVisible)} />}
+                  <div className={`df-g df-g-${grupo.key}`} data-fav-grupo={grupo.key} style={oculto(grupoVisible)}>
                     <span className="df-gl">{grupo.label}</span>
                     {keys.map((key) => {
                       const item = NAV_ITEMS.find((i) => i.key === key);
@@ -554,6 +561,8 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
                           to={item.to}
                           end={item.end}
                           title={item.label}
+                          data-fav={item.key}
+                          style={oculto(favsVisibles.includes(item.key))}
                           className={({ isActive }) => `df-k ${isActive ? "active" : ""} ${dragOverKey === item.key ? "drag-over" : ""}`}
                           draggable
                           onDragStart={() => {
@@ -611,7 +620,7 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
             <div className="df-g df-extra">
               <button
                 type="button"
-                className={`df-k ${dmAbierto || (activeItem && !favs.includes(activeItem.key)) ? "active" : ""}`}
+                className={`df-k ${dmAbierto || (activeItem && !favsVisibles.includes(activeItem.key)) ? "active" : ""}`}
                 onClick={() => setDmAbierto((v) => !v)}
                 title="Todas las secciones"
                 aria-expanded={dmAbierto}
@@ -619,7 +628,7 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
                 <i>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></svg>
                 </i>
-                <span>{!dmAbierto && activeItem && !favs.includes(activeItem.key) ? NOMBRE_CORTO[activeItem.key] : "Más"}</span>
+                <span>{!dmAbierto && activeItem && !favsVisibles.includes(activeItem.key) ? NOMBRE_CORTO[activeItem.key] : "Más"}</span>
               </button>
               <button type="button" className="df-k" onClick={abrirIrA} title="Ir a una sección (Ctrl+K)">
                 <i>
@@ -654,6 +663,7 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
           grupos={NAV_GROUPS}
           secciones={seccionesNav}
           favs={favs}
+          visibles={favsVisibles}
           onAlternar={alternarFavorito}
           onCerrar={cerrarDm}
         />
