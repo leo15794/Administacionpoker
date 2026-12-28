@@ -4235,7 +4235,7 @@ body.dp-dragging-menu .dock-fichas.df-arrastrable { cursor: grabbing; }
   background: var(--panel); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-lift); padding: 18px 18px 14px;
 }
 .dm-panel.dm-bottom { left: 50%; bottom: 118px; transform: translateX(-50%); }
-.dm-panel.dm-left { left: 112px; top: 50%; transform: translateY(-50%); max-height: calc(100vh - 40px); }
+.dm-panel.dm-left { left: 112px; top: 14px; max-height: calc(100vh - 28px); }   /* left y top los ajusta PanelMas */
 .dm-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 16px; }
 .dm-col h4 { margin: 0 0 6px 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(var(--gc, 128, 138, 150)); }
 .dm-row { display: flex; align-items: center; gap: 2px; border-radius: 9px; }
@@ -4250,7 +4250,7 @@ body.dp-dragging-menu .dock-fichas.df-arrastrable { cursor: grabbing; }
 .dm-star.on.sin-lugar { opacity: 0.4; }   /* elegida, pero no entra en el alto de esta pantalla */
 .dm-star:hover:not(:disabled) { background: var(--panel-2); }
 .dm-star:disabled { opacity: 0.35; cursor: not-allowed; }
-.dm-pie { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-faint); line-height: 1.5; }
+.dm-pie { margin-top: 12px; padding: 10px 8px 0; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-faint); line-height: 1.5; }
 .dm-pie kbd, .ira kbd { font: 600 11px Inter, system-ui, sans-serif; border: 1px solid var(--border-strong); border-radius: 5px; padding: 1px 5px; color: var(--text-dim); }
 
 .ira {

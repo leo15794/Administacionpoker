@@ -128,11 +128,39 @@ export function PanelMas({
   }, [onCerrar]);
   // Con alguna favorita sin lugar (o las 9 de abajo ocupadas), sumar otra no la mostraría: primero hay que sacar una.
   const sinLugar = favs.length - visibles.length;
+  // A la izquierda el panel sale del botón "Más" (mismo borde de abajo) y arranca donde arrancan las tarjetas de la página.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [lugar, setLugar] = useState<{ left: number; top: number }>();
+  useLayoutEffect(() => {
+    if (pos !== "left") return;
+    const ubicar = () => {
+      const panel = panelRef.current;
+      const boton = document.querySelector("[data-dock-mas]")?.getBoundingClientRect();
+      const dock = document.querySelector(".dock-fichas")?.getBoundingClientRect();
+      const main = document.querySelector(".main");
+      if (!panel || !boton || !dock || !main) return;
+      const MARGEN = 14;
+      const contenido = main.getBoundingClientRect().left + (parseFloat(getComputedStyle(main).paddingLeft) || 0);
+      const left = Math.max(dock.right + 8, Math.min(contenido, window.innerWidth - panel.offsetWidth - MARGEN));
+      const top = Math.max(MARGEN, Math.min(boton.bottom, window.innerHeight - MARGEN) - panel.offsetHeight);
+      setLugar((prev) => (prev?.left === left && prev.top === top ? prev : { left, top }));
+    };
+    ubicar();
+    window.addEventListener("resize", ubicar);
+    // El botón crece con una transición al quedar activo (interfaz clásica): se acompaña hasta que termina.
+    const obs = new ResizeObserver(ubicar);
+    const boton = document.querySelector("[data-dock-mas]");
+    if (boton) obs.observe(boton);
+    return () => {
+      window.removeEventListener("resize", ubicar);
+      obs.disconnect();
+    };
+  }, [pos, favs, visibles]);
   const lleno = sinLugar > 0 || (pos === "bottom" && favs.length >= MAX_ABAJO);
   return (
     <>
       <div className="dm-velo" onClick={onCerrar} />
-      <div className={`dm-panel dm-${pos}`} role="dialog" aria-label="Todas las secciones">
+      <div ref={panelRef} style={pos === "left" ? lugar : undefined} className={`dm-panel dm-${pos}`} role="dialog" aria-label="Todas las secciones">
         <div className="dm-cols">
           {grupos.map((g) => {
             const items = secciones.filter((s) => s.group === g.key);

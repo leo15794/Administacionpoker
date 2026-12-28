@@ -623,6 +623,7 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
                 className={`df-k ${dmAbierto || (activeItem && !favsVisibles.includes(activeItem.key)) ? "active" : ""}`}
                 onClick={() => setDmAbierto((v) => !v)}
                 title="Todas las secciones"
+                data-dock-mas
                 aria-expanded={dmAbierto}
               >
                 <i>
