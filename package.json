@@ -32,6 +32,7 @@
     "alta:adelanto-prodigio": "tsx src/scripts/altaAdelantoProdigio.ts",
     "import:wallet": "tsx src/scripts/importWalletHistorial.ts",
     "test:cierre": "tsx src/engine/__test__.ts",
+    "test:fichas-suprema": "tsx src/engine/__testFichasSuprema__.ts",
     "test:saldo-financiero": "tsx src/scripts/testSaldoFinanciero.ts",
     "recalcular:stock": "tsx src/scripts/recalcularStockCierres.ts",
     "test:rakeback-flujo": "tsx src/scripts/testRakebackPendienteFlujo.ts",

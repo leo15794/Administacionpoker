@@ -126,7 +126,6 @@
   [data-ui="contable"] .app-shell.menu-left .dock-fichas .df-k { padding: 5px 0 4px; gap: 1px; }
   [data-ui="contable"] .app-shell.menu-left .dock-fichas .df-util .df-k { padding: 4px 0; }
 }
-[data-ui="contable"] .dm-panel.dm-left { left: 98px; }
 [data-ui="contable"] :is(.dm-col h4, .dm-link i, .dm-link.active, .ira-item i) { color: var(--accent); }
 [data-ui="contable"] .dm-col h4 { text-transform: none; letter-spacing: 0; font-size: var(--fs-xs); }
 
