@@ -4,7 +4,7 @@
 (function () {
   var CHANNEL = 'onewinbono';
   var TG = 'https://t.me/' + CHANNEL;
-  var WA = 'https://wa.link/u5hzu6';
+  var WA = 'https://wa.link/uznqgt';
 
   var p = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
   var lang = (p === 'br' || p === 'br-bonus') ? 'pt' : (p === 'en' ? 'en' : 'es');
