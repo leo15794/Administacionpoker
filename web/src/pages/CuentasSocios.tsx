@@ -253,7 +253,7 @@ export default function CuentasSocios() {
                       <span className="f">{dateShort(r.fecha)}</span>
                       <span className={`badge ${r.retiroSocio ? "cs-badge-retiro" : "neutral"}`}>{r.retiroSocio ? "Retiro socio" : "Retiro"}</span>
                       <span className="c">{r.concepto}</span>
-                      {r.wallet && <span className="badge neutral" title={r.walletRevertido ? "La salida de Wallet ya se revirtió" : undefined}>{r.walletRevertido ? "Wallet revertido" : "Wallet"}</span>}
+                      {r.wallet && <span className={`badge neutral${r.walletRevertido ? " et-anu" : ""}`} title={r.walletRevertido ? "La salida de Wallet ya se revirtió" : undefined}>{r.walletRevertido ? "Wallet revertido" : "Wallet"}</span>}
                       {r.compensado > 0 && <span className="badge neutral" title={`Le bajó ${usd(r.compensado)} de la deuda`}>Compensado</span>}
                       <span className="m">{usd(r.monto)}</span>
                       <button type="button" className="btn secondary small" disabled={borrando === r.id} onClick={() => deshacerRetiro(r, g.nombre)}>
