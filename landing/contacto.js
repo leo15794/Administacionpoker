@@ -21,14 +21,14 @@
   var css = document.createElement('style');
   css.textContent =
     '.fab{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;display:flex;flex-direction:column;align-items:center;gap:10px;transition:bottom .2s,opacity .2s}' +
-    '.fab .lb{font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#1a0b4a;background:#fff;padding:6px 9px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.4);white-space:nowrap;position:relative;margin-bottom:-2px}' +
+    '.fab .lb{font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#1a0b4a;background:#fff;padding:6px 9px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.4);white-space:nowrap;position:relative;margin-bottom:-2px}' +
     '.fab .lb:after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:#fff}' +
-    '.fab a{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.25);-webkit-tap-highlight-color:transparent}' +
-    '.fab a:active{transform:scale(.92)}.fab svg{width:28px;height:28px;display:block}' +
+    '.fab a{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.25);-webkit-tap-highlight-color:transparent}' +
+    '.fab a:active{transform:scale(.92)}.fab svg{width:34px;height:34px;display:block}' +
     '.fab .tg{background:#29a9eb}.fab .wa{background:#25d366}' +
     '.won .fab{opacity:0;pointer-events:none}' +
-    '@media (max-width:379px){.fab{gap:8px}.fab .lb{font-size:10px;padding:5px 7px}.fab a{width:44px;height:44px}.fab svg{width:24px;height:24px}}' +
-    '@media (min-width:600px){.fab{right:24px}.fab a{width:56px;height:56px}}';
+    '@media (max-width:379px){.fab{gap:8px}.fab .lb{font-size:11px;padding:5px 8px}.fab a{width:54px;height:54px}.fab svg{width:30px;height:30px}}' +
+    '@media (min-width:600px){.fab{right:24px}.fab a{width:64px;height:64px}}';
   document.head.appendChild(css);
 
   var box = document.createElement('div');
