@@ -637,6 +637,7 @@ export const api = {
   eliminarAutoCierreClub: (configId: string) => request(`/proveedores/auto-cierre-clubes/${configId}`, { method: "DELETE" }),
   ajustarGarantiaProveedor: (data: {
     proveedorId: string;
+    sentido: "A_FAVOR" | "EN_CONTRA";
     type: "ALTA" | "AUMENTO" | "REDUCCION" | "CONSUMO" | "BAJA";
     amount: number;
     notes?: string;

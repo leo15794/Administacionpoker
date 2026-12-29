@@ -1626,8 +1626,28 @@ export async function listPagosProveedor(proveedorId?: string) {
 
 export type ProveedorGuaranteeMovementType = "ALTA" | "AUMENTO" | "REDUCCION" | "CONSUMO" | "BAJA";
 
+// Dos formas (29/12/2026, pedido de Leo): A_FAVOR = plata nuestra en poder del proveedor (nos la
+// debe); EN_CONTRA = plata del proveedor en poder nuestro (se la debemos). Un proveedor puede
+// tener una activa de cada una a la vez.
+export type SentidoGarantia = "A_FAVOR" | "EN_CONTRA";
+
+let schemaGarantias: Promise<void> | null = null;
+function asegurarSchemaGarantias(): Promise<void> {
+  schemaGarantias ??= pool
+    .query(
+      `ALTER TABLE proveedor_garantias ADD COLUMN IF NOT EXISTS sentido TEXT NOT NULL DEFAULT 'A_FAVOR' CHECK (sentido IN ('A_FAVOR','EN_CONTRA'))`
+    )
+    .then(() => undefined)
+    .catch((e) => {
+      schemaGarantias = null;
+      throw e;
+    });
+  return schemaGarantias;
+}
+
 export interface AjusteGarantiaProveedorInput {
   proveedorId: string;
+  sentido: SentidoGarantia;
   type: ProveedorGuaranteeMovementType;
   amount: number;
   notes?: string;
@@ -1635,21 +1655,25 @@ export interface AjusteGarantiaProveedorInput {
 }
 
 export async function listGarantiasProveedores() {
+  await asegurarSchemaGarantias();
   const r = await pool.query(
     `SELECT g.*, p.name as proveedor_name
      FROM proveedor_garantias g JOIN proveedores p ON p.id = g.proveedor_id
      WHERE g.active = true
-     ORDER BY p.name`
+     ORDER BY p.name, g.sentido`
   );
   return r.rows;
 }
 
 export async function listGarantiaProveedorMovements(proveedorId?: string) {
+  await asegurarSchemaGarantias();
   const where = proveedorId ? `WHERE m.proveedor_id = $1` : "";
   const values = proveedorId ? [proveedorId] : [];
   const r = await pool.query(
-    `SELECT m.*, p.name as proveedor_name
-     FROM proveedor_garantia_movements m JOIN proveedores p ON p.id = m.proveedor_id
+    `SELECT m.*, g.sentido, p.name as proveedor_name
+     FROM proveedor_garantia_movements m
+     JOIN proveedor_garantias g ON g.id = m.garantia_id
+     JOIN proveedores p ON p.id = m.proveedor_id
      ${where}
      ORDER BY m.occurred_at DESC
      LIMIT 500`,
@@ -1660,22 +1684,24 @@ export async function listGarantiaProveedorMovements(proveedorId?: string) {
 
 export async function ajustarGarantiaProveedor(input: AjusteGarantiaProveedorInput) {
   if (input.amount < 0) throw new Error("El monto tiene que ser positivo — el tipo de movimiento ya define si suma o resta.");
+  await asegurarSchemaGarantias();
+  const forma = input.sentido === "EN_CONTRA" ? "en contra" : "a favor";
   const client: PoolClient = await pool.connect();
   try {
     await client.query("BEGIN");
 
     const existing = await client.query(
-      `SELECT * FROM proveedor_garantias WHERE proveedor_id = $1 AND active = true ORDER BY updated_at DESC LIMIT 1 FOR UPDATE`,
-      [input.proveedorId]
+      `SELECT * FROM proveedor_garantias WHERE proveedor_id = $1 AND sentido = $2 AND active = true ORDER BY updated_at DESC LIMIT 1 FOR UPDATE`,
+      [input.proveedorId, input.sentido]
     );
     const actual = existing.rows[0] ?? null;
 
     if (input.type === "ALTA") {
-      if (actual) throw new Error("El proveedor ya tiene una garantía activa — usá 'Aumentar' en vez de 'Alta', o dala de baja primero.");
+      if (actual) throw new Error(`El proveedor ya tiene una garantía ${forma} activa — usá 'Aumento' en vez de 'Alta', o dala de baja primero.`);
       const id = newId("pgua");
       const r = await client.query(
-        `INSERT INTO proveedor_garantias (id, proveedor_id, amount, consumed, active, notes) VALUES ($1,$2,$3,0,true,$4) RETURNING *`,
-        [id, input.proveedorId, input.amount, input.notes ?? null]
+        `INSERT INTO proveedor_garantias (id, proveedor_id, sentido, amount, consumed, active, notes) VALUES ($1,$2,$3,$4,0,true,$5) RETURNING *`,
+        [id, input.proveedorId, input.sentido, input.amount, input.notes ?? null]
       );
       const garantia = r.rows[0];
       await registrarMovimientoGarantia(client, garantia, "ALTA", input.amount, input.notes, input.createdBy);
@@ -1683,7 +1709,7 @@ export async function ajustarGarantiaProveedor(input: AjusteGarantiaProveedorInp
       return garantia;
     }
 
-    if (!actual) throw new Error("El proveedor no tiene una garantía activa todavía — usá 'Alta' primero.");
+    if (!actual) throw new Error(`El proveedor no tiene una garantía ${forma} activa todavía — usá 'Alta' primero.`);
 
     let nuevoAmount = Number(actual.amount);
     let nuevoConsumed = Number(actual.consumed);

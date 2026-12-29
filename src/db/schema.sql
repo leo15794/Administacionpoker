@@ -1335,6 +1335,10 @@ CREATE TABLE IF NOT EXISTS proveedor_garantias (
   notes        TEXT,
   updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Dos formas de garantía (29/12/2026, pedido de Leo). A_FAVOR = plata nuestra en poder del
+-- proveedor (nos la debe, era la única que existía). EN_CONTRA = plata del proveedor en poder
+-- nuestro (se la debemos). También se crea sola al arrancar, ver asegurarSchemaGarantias.
+ALTER TABLE proveedor_garantias ADD COLUMN IF NOT EXISTS sentido TEXT NOT NULL DEFAULT 'A_FAVOR' CHECK (sentido IN ('A_FAVOR','EN_CONTRA'));
 
 CREATE TABLE IF NOT EXISTS proveedor_garantia_movements (
   id                  TEXT PRIMARY KEY,
