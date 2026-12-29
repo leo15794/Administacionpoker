@@ -139,8 +139,6 @@ export default function Proveedores() {
     setProvSel(id);
     setTab(id ? "resumen" : "cierres");
   };
-  const totalAFavorProveedor = (saldos ?? []).reduce((s, x) => s + Math.max(Number(x.amount), 0), 0);
-  const totalAFavorNuestro = (saldos ?? []).reduce((s, x) => s + Math.max(-Number(x.amount), 0), 0);
 
   // Deuda total por proveedor (30/09/2026, pedido de Leo: "necesito que en proveedores
   // aparezca la deuda de manzur") -- deuda operativa (todos sus clubes) + garantía a favor − garantía en contra,
@@ -152,6 +150,11 @@ export default function Proveedores() {
       .reduce((s, x) => s + Number(x.amount), 0);
     return deudaOperativa + garantiaPendiente(garantiasTodas, "A_FAVOR", proveedorId) - garantiaPendiente(garantiasTodas, "EN_CONTRA", proveedorId);
   }
+  // Totales de arriba = suma de los netos de las tarjetas (29/12/2026, pedido de Leo): cada proveedor
+  // se netea entre sus clubes y con sus garantías antes de caer en "nos deben" o "les debemos".
+  const netos = proveedores.map((x) => deudaTotalProveedor(x.id));
+  const totalAFavorNuestro = netos.reduce((s, d) => s + Math.max(d, 0), 0);
+  const totalAFavorProveedor = netos.reduce((s, d) => s + Math.max(-d, 0), 0);
   // Lo que explica la diferencia entre el total y los clubes. Vacío si no hay garantías pendientes.
   function textoGarantias(proveedorId: string): string {
     const favor = garantiaPendiente(garantiasTodas, "A_FAVOR", proveedorId);
@@ -345,7 +348,7 @@ export default function Proveedores() {
 
       {!sel && (
       <>
-      <WmSaldoCard etiqueta="NOS DEBEN · PROVEEDORES" monto={usd(totalAFavorNuestro)} color="var(--amber)" sub={`saldos a favor nuestro · ${proveedores.length} proveedor${proveedores.length === 1 ? "" : "es"} activo${proveedores.length === 1 ? "" : "s"}`}>
+      <WmSaldoCard etiqueta="NOS DEBEN · PROVEEDORES" monto={usd(totalAFavorNuestro)} color="var(--amber)" sub={`neto de cada proveedor, con garantías · ${proveedores.length} proveedor${proveedores.length === 1 ? "" : "es"} activo${proveedores.length === 1 ? "" : "s"}`}>
         <WmConteos
           items={[
             { etiqueta: "LES DEBEMOS", valor: usd(totalAFavorProveedor) },
