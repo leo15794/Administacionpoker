@@ -394,6 +394,8 @@ proveedoresRouter.delete("/garantias/:id/definitivo", requireAuth, requireAdmin,
 
 const ajusteGarantiaSchema = z.object({
   proveedorId: z.string(),
+  // Sin sentido = A_FAVOR: era la única forma antes del 29/12/2026 (pestañas abiertas con la versión vieja).
+  sentido: z.enum(["A_FAVOR", "EN_CONTRA"]).default("A_FAVOR"),
   type: z.enum(["ALTA", "AUMENTO", "REDUCCION", "CONSUMO", "BAJA"]),
   amount: z.number(),
   notes: z.string().optional(),
@@ -408,6 +410,7 @@ proveedoresRouter.post("/garantias/ajuste", requireAuth, requireAdmin, async (re
   try {
     const garantia = await ajustarGarantiaProveedor({
       proveedorId: parsed.data.proveedorId,
+      sentido: parsed.data.sentido,
       type: parsed.data.type,
       amount,
       notes: parsed.data.notes,

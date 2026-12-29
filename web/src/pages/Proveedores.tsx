@@ -28,6 +28,15 @@ const GARANTIA_TIPO_LABEL: Record<string, string> = {
   BAJA: "Baja",
 };
 
+// Dos formas de garantía (29/12/2026, pedido de Leo): a favor = plata nuestra en poder del
+// proveedor (nos la debe); en contra = plata del proveedor en poder nuestro (se la debemos).
+type SentidoGarantia = "A_FAVOR" | "EN_CONTRA";
+const SENTIDO_LABEL: Record<SentidoGarantia, string> = { A_FAVOR: "A favor", EN_CONTRA: "En contra" };
+const garantiaPendiente = (garantias: any[] | null, sentido: SentidoGarantia, proveedorId?: string) =>
+  (garantias ?? [])
+    .filter((g) => g.sentido === sentido && (!proveedorId || g.proveedor_id === proveedorId))
+    .reduce((s, g) => s + Number(g.amount) - Number(g.consumed), 0);
+
 type Tab = "resumen" | "saldos" | "cierres" | "pagos" | "garantias" | "config";
 
 export default function Proveedores() {
@@ -64,7 +73,7 @@ export default function Proveedores() {
   // modal de Pago/Cobro porque es un concepto distinto (una corrección suelta, no el cobro de
   // un cierre puntual) aunque use el mismo endpoint por abajo (origen: "AJUSTE").
   const [showAjuste, setShowAjuste] = useState(false);
-  const [showGarantiaAjuste, setShowGarantiaAjuste] = useState<{ proveedorId?: string } | null>(null);
+  const [showGarantiaAjuste, setShowGarantiaAjuste] = useState<{ proveedorId?: string; sentido?: SentidoGarantia } | null>(null);
   const [showLiquidacion, setShowLiquidacion] = useState(false);
 
   function refresh() {
@@ -132,20 +141,22 @@ export default function Proveedores() {
   };
   const totalAFavorProveedor = (saldos ?? []).reduce((s, x) => s + Math.max(Number(x.amount), 0), 0);
   const totalAFavorNuestro = (saldos ?? []).reduce((s, x) => s + Math.max(-Number(x.amount), 0), 0);
-  const totalGarantizado = (garantias ?? []).reduce((s, g) => s + Number(g.amount), 0);
-  const totalGarantiaPendiente = (garantias ?? []).reduce((s, g) => s + (Number(g.amount) - Number(g.consumed)), 0);
 
   // Deuda total por proveedor (30/09/2026, pedido de Leo: "necesito que en proveedores
-  // aparezca la deuda de manzur") -- deuda operativa (todos sus clubes) + garantía vigente,
+  // aparezca la deuda de manzur") -- deuda operativa (todos sus clubes) + garantía a favor − garantía en contra,
   // el mismo TOTAL CONTROLADO que ya calcula el PDF de Liquidación (ver generarLiquidacionPdf
   // más abajo) -- acá se muestra directo en la fila de la tabla, sin tener que armar un PDF.
   function deudaTotalProveedor(proveedorId: string): number {
     const deudaOperativa = -(saldos ?? [])
       .filter((s) => s.proveedor_id === proveedorId)
       .reduce((s, x) => s + Number(x.amount), 0);
-    const garantia = (garantiasTodas ?? []).find((g) => g.proveedor_id === proveedorId);
-    const garantiaVigente = garantia ? Number(garantia.amount) - Number(garantia.consumed) : 0;
-    return deudaOperativa + garantiaVigente;
+    return deudaOperativa + garantiaPendiente(garantiasTodas, "A_FAVOR", proveedorId) - garantiaPendiente(garantiasTodas, "EN_CONTRA", proveedorId);
+  }
+  // Lo que explica la diferencia entre el total y los clubes. Vacío si no hay garantías pendientes.
+  function textoGarantias(proveedorId: string): string {
+    const favor = garantiaPendiente(garantiasTodas, "A_FAVOR", proveedorId);
+    const contra = garantiaPendiente(garantiasTodas, "EN_CONTRA", proveedorId);
+    return [favor > 0.004 && `Garantía a favor ${usd(favor)}`, contra > 0.004 && `Garantía en contra ${usd(contra)}`].filter(Boolean).join(" · ");
   }
 
   async function onRevertirCierre(id: string) {
@@ -360,7 +371,7 @@ export default function Proveedores() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="text-right" title="Deuda operativa (todos sus clubes) + garantía vigente">
+                  <div className="text-right" title="Deuda operativa (todos sus clubes) + garantía a favor − garantía en contra">
                     <div className="saldo-big text-2xl" style={{ color: deuda > 0.004 ? "var(--amber)" : deuda < -0.004 ? "var(--red)" : "var(--text-dim)" }}>
                       {usd(Math.abs(deuda))}
                     </div>
@@ -382,6 +393,7 @@ export default function Proveedores() {
                   autos.map((c) => <span key={c.id} className="pill gold et-ficha">{c.clubName} · {pct(c.rakebackPct)}</span>)
                 )}
               </div>
+              {textoGarantias(p.id) && <div className="saldo-sub m-0 mb-3">{textoGarantias(p.id)}</div>}
               {saldosDelProv.length > 0 && (
                 <div style={{ borderTop: "1px solid var(--border)" }}>
                   {saldosDelProv.map((s) => <ClubSaldoRow key={s.id} saldo={s} />)}
@@ -428,9 +440,10 @@ export default function Proveedores() {
           {(() => {
             const d = deudaTotalProveedor(sel.id);
             return (
-              <div className="mt-4" title="Deuda operativa (todos sus clubes) + garantía vigente">
+              <div className="mt-4" title="Deuda operativa (todos sus clubes) + garantía a favor − garantía en contra">
                 <div className="saldo-sub m-0">Saldo total · {d > 0.004 ? "nos debe" : d < -0.004 ? "le debemos" : "al día"}</div>
                 <div className="saldo-big text-3xl" style={{ color: d > 0.004 ? "var(--amber)" : d < -0.004 ? "var(--red)" : "var(--text-dim)" }}><Cifra texto={usd(Math.abs(d))} /></div>
+                {textoGarantias(sel.id) && <div className="saldo-sub">Incluye: {textoGarantias(sel.id)}</div>}
               </div>
             );
           })()}
@@ -612,12 +625,14 @@ export default function Proveedores() {
           <>
             <div className="stat-row">
               <div className="stat-card">
-                <div className="l">Garantizado</div>
-                <div className="v"><Cifra texto={usd(totalGarantizado)} /></div>
+                <div className="l">Garantía a favor</div>
+                <div className="v"><Cifra texto={usd(garantiaPendiente(garantias, "A_FAVOR"))} /></div>
+                <div className="saldo-sub">plata nuestra que tiene el proveedor · nos la debe</div>
               </div>
               <div className="stat-card">
-                <div className="l">Garantía pendiente</div>
-                <div className="v"><Cifra texto={usd(totalGarantiaPendiente)} /></div>
+                <div className="l">Garantía en contra</div>
+                <div className="v"><Cifra texto={usd(garantiaPendiente(garantias, "EN_CONTRA"))} /></div>
+                <div className="saldo-sub">plata del proveedor que tenemos nosotros · se la debemos</div>
               </div>
             </div>
             <div className="flex justify-between items-center mb-2">
@@ -631,17 +646,18 @@ export default function Proveedores() {
             ) : (
               <div style={{ overflowX: "auto" }}>
                 <table>
-                  <thead><tr><th>Proveedor</th><th>Garantizado</th><th>Consumido</th><th>Pendiente</th><th>Notas</th><th></th></tr></thead>
+                  <thead><tr><th>Proveedor</th><th>Forma</th><th>Garantizado</th><th>Consumido</th><th>Pendiente</th><th>Notas</th><th></th></tr></thead>
                   <tbody>
                     {garantias.map((g) => (
                       <tr key={g.id}>
                         <td>{g.proveedor_name}</td>
+                        <td style={{ whiteSpace: "nowrap" }}>{SENTIDO_LABEL[g.sentido as SentidoGarantia]}</td>
                         <td>{usd(g.amount)}</td>
                         <td>{usd(g.consumed)}</td>
                         <td><span className="badge neutral et-monto">{usd(Number(g.amount) - Number(g.consumed))}</span></td>
                         <td className="muted text-xs" title={g.notes || undefined}>{g.notes || "—"}</td>
                         <td style={{ whiteSpace: "nowrap" }}>
-                          <button className="btn secondary small" onClick={() => setShowGarantiaAjuste({ proveedorId: g.proveedor_id })}>Ajustar</button>{" "}
+                          <button className="btn secondary small" onClick={() => setShowGarantiaAjuste({ proveedorId: g.proveedor_id, sentido: g.sentido })}>Ajustar</button>{" "}
                           <button className="btn danger small" onClick={() => onEliminarGarantia(g.id)}>Eliminar</button>
                         </td>
                       </tr>
@@ -658,12 +674,13 @@ export default function Proveedores() {
             ) : (
               <div style={{ overflowX: "auto" }}>
                 <table>
-                  <thead><tr><th>Fecha</th><th>Proveedor</th><th>Tipo</th><th>Monto</th><th>Resultante</th><th>Consumido</th><th>Notas</th></tr></thead>
+                  <thead><tr><th>Fecha</th><th>Proveedor</th><th>Forma</th><th>Tipo</th><th>Monto</th><th>Resultante</th><th>Consumido</th><th>Notas</th></tr></thead>
                   <tbody>
                     {garantiasHistorial.map((m) => (
                       <tr key={m.id}>
                         <td>{dateShort(m.occurred_at)}</td>
                         <td>{m.proveedor_name}</td>
+                        <td style={{ whiteSpace: "nowrap" }}>{SENTIDO_LABEL[m.sentido as SentidoGarantia]}</td>
                         <td><span className="badge neutral">{GARANTIA_TIPO_LABEL[m.type] ?? m.type}</span></td>
                         <td>{m.type === "BAJA" ? "—" : usd(m.amount)}</td>
                         <td>{usd(m.resulting_amount)}</td>
@@ -759,6 +776,7 @@ export default function Proveedores() {
             proveedores={proveedores}
             garantias={garantiasTodas ?? []}
             preselectProveedorId={showGarantiaAjuste.proveedorId}
+            preselectSentido={showGarantiaAjuste.sentido}
             onDone={() => { setShowGarantiaAjuste(null); refresh(); }}
           />
         </Modal>
@@ -2279,7 +2297,8 @@ async function generarLiquidacionPdf(input: {
   // ya están adentro de saldoActualTotal, esto es solo para mostrarlos desglosados aparte.
   ajustes: any[];
   saldoActualTotal: number; // convención interna: positivo = a favor del proveedor
-  garantiaVigente: number;
+  garantiaAFavor: number;
+  garantiaEnContra: number;
   nota: string;
 }) {
   const { jsPDF, autoTable } = await cargarLibreriasPdf();
@@ -2390,7 +2409,8 @@ async function generarLiquidacionPdf(input: {
   // reporte. Refleja el saldo/garantía de HOY, no una reconstrucción histórica de esa semana.
   const deudaActualReporte = -input.saldoActualTotal;
   const saldoAnteriorReporte = deudaActualReporte - totalImpacto;
-  const totalControlado = deudaActualReporte + input.garantiaVigente;
+  const totalControlado = deudaActualReporte + input.garantiaAFavor - input.garantiaEnContra;
+  const hayEnContra = input.garantiaEnContra > 0.004;
 
   autoTable(doc, {
     startY: y,
@@ -2400,13 +2420,14 @@ async function generarLiquidacionPdf(input: {
       ["Saldo operativo anterior", usd(saldoAnteriorReporte), ""],
       ["Cierre semanal actual", usd(totalImpacto), "Impacto neto de las líneas incluidas en este reporte"],
       ["Deuda operativa actual", usd(deudaActualReporte), deudaActualReporte >= 0 ? `${input.proveedorName} nos debe` : `Le debemos a ${input.proveedorName}`],
-      ["Garantía vigente", usd(input.garantiaVigente), "Separada de la deuda operativa"],
-      ["TOTAL CONTROLADO", usd(totalControlado), "Deuda operativa actual + garantía vigente"],
+      ["Garantía a favor", usd(input.garantiaAFavor), `Plata nuestra en poder de ${input.proveedorName}`],
+      ...(hayEnContra ? [["Garantía en contra", usd(-input.garantiaEnContra), `Plata de ${input.proveedorName} en poder nuestro`]] : []),
+      ["TOTAL CONTROLADO", usd(totalControlado), `Deuda operativa actual + garantía a favor${hayEnContra ? " − garantía en contra" : ""}`],
     ],
     styles: { fontSize: 9 },
     headStyles: { fillColor: [40, 50, 90] },
     didParseCell: (data: any) => {
-      if (data.row.section === "body" && (data.row.index === 2 || data.row.index === 4)) {
+      if (data.row.section === "body" && (data.row.index === 2 || data.row.index === (hayEnContra ? 5 : 4))) {
         data.cell.styles.fontStyle = "bold";
       }
     },
@@ -2513,9 +2534,6 @@ function LiquidacionProveedorForm({
       const saldoActualTotal = saldos
         .filter((s) => s.proveedor_id === proveedorId)
         .reduce((s, x) => s + Number(x.amount), 0);
-      const garantiaVigente = garantias
-        .filter((g) => g.proveedor_id === proveedorId)
-        .reduce((s, g) => s + (Number(g.amount) - Number(g.consumed)), 0);
       // Ajustes manuales de esta semana (30/09/2026, pedido de Leo: "en la liquidacion PDF,
       // todo se deberia sumar y restar de estos ajuste manuales") -- ya están adentro de
       // saldoActualTotal (mismo saldo que ya suma todo), esto es solo para desglosarlos aparte
@@ -2535,7 +2553,8 @@ function LiquidacionProveedorForm({
         lineasSeleccionadas,
         ajustes,
         saldoActualTotal,
-        garantiaVigente,
+        garantiaAFavor: garantiaPendiente(garantias, "A_FAVOR", proveedorId),
+        garantiaEnContra: garantiaPendiente(garantias, "EN_CONTRA", proveedorId),
         nota,
       });
       onDone();
@@ -2623,21 +2642,25 @@ function GarantiaAjusteForm({
   proveedores,
   garantias,
   preselectProveedorId,
+  preselectSentido,
   onDone,
 }: {
   proveedores: any[];
   garantias: any[];
   preselectProveedorId?: string;
+  preselectSentido?: SentidoGarantia;
   onDone: () => void;
 }) {
+  const tieneActiva = (id: string, forma: SentidoGarantia) => garantias.some((g) => g.proveedor_id === id && g.sentido === forma);
   const [proveedorId, setProveedorId] = useState(preselectProveedorId ?? "");
-  const [type, setType] = useState<"ALTA" | "AUMENTO" | "REDUCCION" | "CONSUMO" | "BAJA">(preselectProveedorId ? "AUMENTO" : "ALTA");
+  const [sentido, setSentido] = useState<SentidoGarantia>(preselectSentido ?? "A_FAVOR");
+  const [type, setType] = useState<"ALTA" | "AUMENTO" | "REDUCCION" | "CONSUMO" | "BAJA">(tieneActiva(proveedorId, sentido) ? "AUMENTO" : "ALTA");
   const [amount, setAmount] = useState("");
   const [notes, setNotes] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const tieneGarantiaActiva = garantias.some((g) => g.proveedor_id === proveedorId);
+  const tieneGarantiaActiva = tieneActiva(proveedorId, sentido);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -2647,7 +2670,7 @@ function GarantiaAjusteForm({
     if (type !== "BAJA" && monto <= 0) return setMsg({ ok: false, text: "El monto tiene que ser mayor a 0." });
     setLoading(true);
     try {
-      await api.ajustarGarantiaProveedor({ proveedorId, type, amount: monto, notes: notes.trim() || undefined });
+      await api.ajustarGarantiaProveedor({ proveedorId, sentido, type, amount: monto, notes: notes.trim() || undefined });
       onDone();
     } catch (err: any) {
       setMsg({ ok: false, text: err.message || "No se pudo aplicar el ajuste." });
@@ -2666,8 +2689,7 @@ function GarantiaAjusteForm({
             onChange={(e) => {
               const nextId = e.target.value;
               setProveedorId(nextId);
-              const yaTiene = garantias.some((g) => g.proveedor_id === nextId);
-              setType(yaTiene ? "AUMENTO" : "ALTA");
+              setType(tieneActiva(nextId, sentido) ? "AUMENTO" : "ALTA");
             }}
             disabled={!!preselectProveedorId}
           >
@@ -2676,9 +2698,27 @@ function GarantiaAjusteForm({
           </select>
         </div>
         <div className="field">
+          <label>Forma</label>
+          <select
+            value={sentido}
+            onChange={(e) => {
+              const nueva = e.target.value as SentidoGarantia;
+              setSentido(nueva);
+              setType(tieneActiva(proveedorId, nueva) ? "AUMENTO" : "ALTA");
+            }}
+            disabled={!!preselectSentido}
+          >
+            <option value="A_FAVOR">Garantía a favor</option>
+            <option value="EN_CONTRA">Garantía en contra</option>
+          </select>
+          <div className="saldo-sub">
+            {sentido === "A_FAVOR" ? "Plata nuestra que tiene el proveedor: suma a lo que nos debe." : "Plata del proveedor que tenemos nosotros: suma a lo que le debemos."}
+          </div>
+        </div>
+        <div className="field">
           <label>Tipo de movimiento</label>
           <select value={type} onChange={(e) => setType(e.target.value as any)}>
-            <option value="ALTA" disabled={tieneGarantiaActiva}>Alta (garantía nueva)</option>
+            <option value="ALTA" disabled={tieneGarantiaActiva}>Alta (nueva)</option>
             <option value="AUMENTO" disabled={!tieneGarantiaActiva}>Aumento</option>
             <option value="REDUCCION" disabled={!tieneGarantiaActiva}>Reducción</option>
             <option value="CONSUMO" disabled={!tieneGarantiaActiva}>Consumo</option>
