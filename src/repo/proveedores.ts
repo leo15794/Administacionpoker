@@ -1283,7 +1283,7 @@ export async function getHistorialCierresProveedor(proveedorId: string) {
   ]);
   const n = (v: any) => Number(v ?? 0);
   const CAMPOS = ["resultado", "rake", "rakeback", "rebate", "rodeo", "ajustes", "otros", "total"] as const;
-  type Linea = { agente: string; club: string; rakebackPct: number | null } & Record<(typeof CAMPOS)[number], number>;
+  type Linea = { tipo: TipoLineaCierreProveedor; agente: string; club: string; rakebackPct: number | null } & Record<(typeof CAMPOS)[number], number>;
   const porCierre = new Map<string, Linea[]>();
   for (const l of lin.rows) {
     const total = n(l.monto_aplicado);
@@ -1305,7 +1305,7 @@ export async function getHistorialCierresProveedor(proveedorId: string) {
       : l.tipo === "SUPER_AGENCIA" ? `Super agencia ${l.super_agencia_name ?? ""}`.trim()
       : `Agente ${l.agent_name ?? ""}`.trim();
     const arr = porCierre.get(l.cierre_id) ?? [];
-    arr.push({ agente: concepto, club: l.club_name, rakebackPct: pct === null || pct === undefined ? null : Number(pct), resultado, rake, rakeback, rebate, rodeo, ajustes, otros, total });
+    arr.push({ tipo: l.tipo, agente: concepto, club: l.club_name, rakebackPct: pct === null || pct === undefined ? null : Number(pct), resultado, rake, rakeback, rebate, rodeo, ajustes, otros, total });
     porCierre.set(l.cierre_id, arr);
   }
   const cierres = cab.rows.map((c) => {

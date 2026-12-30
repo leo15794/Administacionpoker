@@ -6,7 +6,9 @@ import { cargarLibreriasPdf } from "./pdfLibs";
 // getHistorialCierresSupervisor) o, para Proveedores (30/12/2026), de GET /proveedores/:id/historial-cierres
 // (repo/proveedores.ts getHistorialCierresProveedor); acá solo se arma el Excel (CSV) y el PDF de las semanas tildadas.
 
+export type TipoLineaHist = "CLUB" | "SUPER_AGENCIA" | "AGENTE" | "AJUSTE";
 export interface LineaCierreHist {
+  tipo?: TipoLineaHist; // solo Proveedores
   agente: string; club: string; resultado: number; rake: number; rakebackPct: number | null;
   rakeback: number; rebate: number; rodeo?: number; ajustes?: number; otros: number; total: number;
 }
@@ -22,17 +24,46 @@ export interface HistorialCierres {
   cierres: CierreHist[];
   // Club elegido en la pantalla (17/12/2026, pedido de Leo: "elegir todos los clubes o uno en particular"); sin club = todos.
   club?: string;
+  // Solo Proveedores: qué líneas se eligieron (club total, super agencias, agentes, ajustes); sin esto = todas.
+  linea?: string;
 }
 
 // Deja solo las líneas de un club y rearma los totales de cada semana con ellas; las semanas sin ese club desaparecen.
 // "Movió en la cuenta" (aFichas/aCuentaCorriente) se calcula por línea igual que al aplicar: en Prepago fichas = resultado
 // y cuenta corriente = rakeback + rebate; en Win/Lose todo a cuenta corriente.
 export function filtrarPorClub(h: HistorialCierres, club: string): HistorialCierres {
-  if (!club) return h;
+  return club ? { ...h, cierres: conLineas(h, (l) => l.club === club), club } : h;
+}
+
+// Proveedores (30/12/2026, pedido de Leo: "poder elegir entre clubes y agentes"): opciones del segundo selector, agrupadas por tipo de
+// línea. "Todos" de un grupo solo aparece si hay más de uno; los ajustes van siempre juntos (cada uno tiene su propia nota).
+export interface OpcionLinea { k: string; t: string; va: (l: LineaCierreHist) => boolean }
+export function opcionesLinea(h: HistorialCierres): { grupo: string; ops: OpcionLinea[] }[] {
+  const lineas = h.cierres.flatMap((c) => c.lineas);
+  const grupo = (tipo: TipoLineaHist, titulo: string, todos: string) => {
+    const nombres = Array.from(new Set(lineas.filter((l) => l.tipo === tipo).map((l) => l.agente))).sort((a, b) => a.localeCompare(b));
+    const deTipo: OpcionLinea = { k: `T:${tipo}`, t: todos, va: (l) => l.tipo === tipo };
+    const ops = nombres.length === 0 ? [] : tipo === "AJUSTE" || tipo === "CLUB" ? [deTipo] : [
+      ...(nombres.length > 1 ? [deTipo] : []),
+      ...nombres.map((n): OpcionLinea => ({ k: `L:${tipo}:${n}`, t: n.replace(/^(Agente|Super agencia) /, ""), va: (l) => l.tipo === tipo && l.agente === n })),
+    ];
+    return { grupo: titulo, ops };
+  };
+  return [
+    grupo("CLUB", "Clubes", "Club total"),
+    grupo("AGENTE", "Agentes", "Todos los agentes"),
+    grupo("SUPER_AGENCIA", "Super agencias", "Todas las super agencias"),
+    grupo("AJUSTE", "Ajustes", "Ajustes"),
+  ].filter((g) => g.ops.length > 0);
+}
+export const filtrarPorLinea = (h: HistorialCierres, o: OpcionLinea | undefined): HistorialCierres =>
+  o ? { ...h, cierres: conLineas(h, o.va), linea: o.t } : h;
+
+function conLineas(h: HistorialCierres, va: (l: LineaCierreHist) => boolean): CierreHist[] {
   const wl = h.sistema === "WIN_LOSE";
   const cierres: CierreHist[] = [];
   for (const c of h.cierres) {
-    const lineas = c.lineas.filter((l) => l.club === club);
+    const lineas = c.lineas.filter(va);
     if (lineas.length === 0) continue;
     const s = (k: keyof LineaCierreHist) => r2(lineas.reduce((a, l) => a + Number(l[k] ?? 0), 0));
     const t = { resultado: s("resultado"), rake: s("rake"), rakeback: s("rakeback"), rebate: s("rebate"), rodeo: s("rodeo"), ajustes: s("ajustes"), otros: s("otros"), total: s("total") };
@@ -43,7 +74,7 @@ export function filtrarPorClub(h: HistorialCierres, club: string): HistorialCier
       aCuentaCorriente: wl ? t.total : r2(t.total - t.resultado),
     });
   }
-  return { ...h, cierres, club };
+  return cierres;
 }
 
 export type TotalesCierres = Pick<CierreHist, "resultado" | "rake" | "rakeback" | "rebate" | "rodeo" | "ajustes" | "otros" | "total" | "aFichas" | "aCuentaCorriente">;
@@ -67,7 +98,10 @@ const m = (n: number) =>
   `${n < -0.004 ? "-" : ""}US$ ${Math.abs(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const pct = (f: number) => `${Math.round(f * 10000) / 100}%`;
 
-const archivo = (h: HistorialCierres, ext: string) => `historial-cierres-${slug(h.nombre)}${h.club ? `-${slug(h.club)}` : ""}-${hoy()}.${ext}`;
+// Lo elegido en los selectores, para el título, el pie y el nombre del archivo ("" = todo).
+const elegido = (h: HistorialCierres) => [h.club, h.linea].filter(Boolean).join(" · ");
+const alcance = (h: HistorialCierres) => `${h.club ? `solo club ${h.club}` : "todos los clubes"}${h.linea ? ` · solo ${h.linea}` : ""}`;
+const archivo = (h: HistorialCierres, ext: string) => `historial-cierres-${slug(h.nombre)}${elegido(h) ? `-${slug(elegido(h))}` : ""}-${hoy()}.${ext}`;
 const ordenados = (cs: CierreHist[]) => [...cs].sort((a, b) => a.weekStart.localeCompare(b.weekStart));
 
 // Columnas entre "Rakeback" y "Cierre total". Supervisores: Rebate siempre y Otros si hay. Proveedores: solo las que tienen algo
@@ -90,7 +124,7 @@ export function descargarHistorialCierresCsv(h: HistorialCierres, seleccion: Cie
   const fila = (c: CierreHist) => [semana(c), prov ? clubesDe(c) : String(c.agentes), nx(c.resultado), nx(c.rake), nx(c.rakeback), ...ex.map((x) => nx(c[x.k] ?? 0)), nx(c.total)];
   const t = sumarCierres(cs);
   const filas: string[][] = [
-    [`${h.nombre} · Historial de cierres · ${h.club ? `club ${h.club}` : "todos los clubes"}`],
+    [`${h.nombre} · Historial de cierres · ${alcance(h)}`],
     head,
     ...cs.map(fila),
     [`Total (${cs.length} semana${cs.length === 1 ? "" : "s"})`, "", nx(t.resultado), nx(t.rake), nx(t.rakeback), ...ex.map((x) => nx(t[x.k] ?? 0)), nx(t.total)],
@@ -124,14 +158,14 @@ export async function descargarHistorialCierresPdf(h: HistorialCierres, seleccio
   let y = 16;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
-  doc.text(`${h.nombre} · Historial de cierres semanales${h.club ? ` · ${h.club}` : ""}`, margen, y);
+  doc.text(`${h.nombre} · Historial de cierres semanales${elegido(h) ? ` · ${elegido(h)}` : ""}`, margen, y);
   y += 6;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(90);
   const desde = cs[0], hasta = cs[cs.length - 1];
   doc.text(
-    `${sistemaTxt(h)} · ${h.club ? `solo club ${h.club}` : "todos los clubes"} · ${cs.length} semana${cs.length === 1 ? "" : "s"}` +
+    `${sistemaTxt(h)} · ${alcance(h)} · ${cs.length} semana${cs.length === 1 ? "" : "s"}` +
       (desde ? ` · del ${dm(desde.weekStart)} al ${dm(hasta.weekEnd)}` : "") +
       ` · generado el ${new Date(h.generado).toLocaleDateString("es-AR")} · no incluye cierres ${prov ? "revertidos" : "desaplicados"}`,
     margen,
@@ -225,7 +259,7 @@ export async function descargarHistorialCierresPdf(h: HistorialCierres, seleccio
     doc.setFontSize(8);
     doc.setTextColor(120);
     doc.setFont("helvetica", "normal");
-    doc.text(`${h.nombre} · Historial de cierres${h.club ? ` · ${h.club}` : ""} · página ${i} de ${paginas}`, margen, doc.internal.pageSize.getHeight() - 6);
+    doc.text(`${h.nombre} · Historial de cierres${elegido(h) ? ` · ${elegido(h)}` : ""} · página ${i} de ${paginas}`, margen, doc.internal.pageSize.getHeight() - 6);
   }
   doc.save(archivo(h, "pdf"));
 }

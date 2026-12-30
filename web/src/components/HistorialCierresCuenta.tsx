@@ -9,6 +9,8 @@ import {
   descargarHistorialCierresPdf,
   sumarCierres,
   filtrarPorClub,
+  filtrarPorLinea,
+  opcionesLinea,
   columnasExtra,
   clubesDe,
   pctLinea,
@@ -35,6 +37,7 @@ export default function HistorialCierresCuenta({ cuentaId, proveedor = false, on
   const [abiertos, setAbiertos] = useState<Set<string>>(new Set());
   const [bajando, setBajando] = useState(false);
   const [club, setClub] = useState("");
+  const [linea, setLinea] = useState("");
   const ultimo = useRef<string | null>(null);
 
   useEffect(() => {
@@ -43,6 +46,7 @@ export default function HistorialCierresCuenta({ cuentaId, proveedor = false, on
     setAbiertos(new Set());
     setError("");
     setClub("");
+    setLinea("");
     (proveedor ? api.historialCierresProveedor(cuentaId) : api.historialCierresSupervisor(cuentaId)).then(setH).catch((e: any) => setError(e.message || "No se pudo cargar el historial."));
   }, [cuentaId, proveedor]);
 
@@ -53,7 +57,12 @@ export default function HistorialCierresCuenta({ cuentaId, proveedor = false, on
   // Selector de club (17/12/2026, pedido de Leo): filtra tabla, suma y exportación; las semanas sin ese club no se muestran.
   const clubes = Array.from(new Set(hTodo.cierres.flatMap((c) => c.lineas.map((l) => l.club)))).sort((a, b) => a.localeCompare(b));
   const clubActivo = clubes.includes(club) ? club : "";
-  const h = filtrarPorClub(hTodo, clubActivo);
+  const hClub = filtrarPorClub(hTodo, clubActivo);
+  // Proveedores: además del club, qué líneas (club total, agentes, super agencias, ajustes). Solo las que existen en el club elegido.
+  const gruposLinea = proveedor ? opcionesLinea(hClub) : [];
+  const opsLinea = gruposLinea.flatMap((g) => g.ops);
+  const lineaActiva = opsLinea.find((o) => o.k === linea);
+  const h = filtrarPorLinea(hClub, lineaActiva);
   const cierres = h.cierres;
   const marcados = cierres.filter((c) => sel.has(c.id));
   const haySel = marcados.length > 0;
@@ -103,9 +112,9 @@ export default function HistorialCierresCuenta({ cuentaId, proveedor = false, on
     <>
       <div className="flex items-center gap-3 mb-3 flex-wrap">
         <h4 className="m-0">
-          Historial de cierres <span className="muted">· {cierres.length} semana{cierres.length === 1 ? "" : "s"}{clubActivo ? ` en ${clubActivo}` : ""}</span>{" "}
+          Historial de cierres <span className="muted">· {cierres.length} semana{cierres.length === 1 ? "" : "s"}{clubActivo ? ` en ${clubActivo}` : ""}{lineaActiva ? ` · ${lineaActiva.t}` : ""}</span>{" "}
           {proveedor ? (
-            <Ayuda>Los cierres aplicados de este proveedor (los revertidos no aparecen). Tildá los que quieras y abajo se suman; Exportar baja solo los tildados (si no tildás ninguno, baja todos). Resultado, rake, rakeback, rebate y rodeo son los números de las mesas; ajustes y cierre total llevan el signo del saldo. En las líneas de club y super agencia el cierre es resultado + rakeback + rebate + rodeo dado vuelta; en las de agente va sin dar vuelta. Con un solo club elegido no se mezclan.</Ayuda>
+            <Ayuda>Los cierres aplicados de este proveedor (los revertidos no aparecen). Tildá los que quieras y abajo se suman; Exportar baja solo los tildados (si no tildás ninguno, baja todos). Resultado, rake, rakeback, rebate y rodeo son los números de las mesas; ajustes y cierre total llevan el signo del saldo. En las líneas de club y super agencia el cierre es resultado + rakeback + rebate + rodeo dado vuelta; en las de agente va sin dar vuelta. Con los selectores elegís un club y también qué ver: club total, un agente, una super agencia o los ajustes; la suma y la descarga respetan lo elegido.</Ayuda>
           ) : <Ayuda>Las semanas que ya se aplicaron a esta cuenta (las desaplicadas no aparecen). Tildá las que quieras y abajo se suman; Exportar baja solo las tildadas (si no tildás ninguna, baja todas). El PDF trae el rake y el rakeback de cada semana y el detalle por agente.</Ayuda>}
         </h4>
         <span className="flex-1" />
@@ -113,6 +122,16 @@ export default function HistorialCierresCuenta({ cuentaId, proveedor = false, on
           <select className="wm-in" value={clubActivo} onChange={(e) => setClub(e.target.value)} aria-label="Club" style={{ width: "auto" }}>
             <option value="">Todos los clubes</option>
             {clubes.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        )}
+        {opsLinea.length > 1 && (
+          <select className="wm-in" value={lineaActiva?.k ?? ""} onChange={(e) => setLinea(e.target.value)} aria-label="Clubes y agentes" style={{ width: "auto" }}>
+            <option value="">Clubes y agentes</option>
+            {gruposLinea.map((g) => (
+              <optgroup key={g.grupo} label={g.grupo}>
+                {g.ops.map((o) => <option key={o.k} value={o.k}>{o.t}</option>)}
+              </optgroup>
+            ))}
           </select>
         )}
         <ActionsMenu
