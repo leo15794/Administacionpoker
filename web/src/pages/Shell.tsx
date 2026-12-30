@@ -1005,8 +1005,8 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
       {/* En la vista dividida lo muestra solo la ventana principal, no cada panel (iframe). */}
       {role === "ADMIN" && window.self === window.top && (
         <CartelRetiros
-          enSupervisores={(vd.visible ? [vd.estado.izq, vd.estado.der] : [location.pathname]).some((r) => r.startsWith("/dashboard/supervisores"))}
-          onRecargar={() => setRefreshKey((k) => k + 1)}
+          rutas={vd.visible ? [vd.estado.izq, vd.estado.der] : [location.pathname]}
+          onIr={(ruta) => (vd.visible ? vd.guardar(vd.foco === "izq" ? { izq: ruta } : { der: ruta }) : nav(ruta))}
         />
       )}
       <IdleGuard />

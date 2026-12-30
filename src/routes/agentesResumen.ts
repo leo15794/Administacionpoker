@@ -29,16 +29,6 @@ agentesResumenRouter.get("/saldos-actuales", requireAuth, requireAdmin, async (r
   res.json(await listSaldosActualesAgentes(fecha));
 });
 
-// Resumen completo de un agente para una semana (estado de cuenta + por club + detalle por
-// jugador + subagentes) -- ver repo/agentesResumen.ts. 404 si ese agente no tiene ningún cierre
-// aplicado esa semana (nada que mostrar).
-agentesResumenRouter.get("/:agentId/:weekStart", requireAuth, requireAdmin, async (req, res) => {
-  const sistema = req.query.sistema === "PREPAGO" ? "PREPAGO" : "WIN_LOSE";
-  const r = await getResumenAgentePDF(req.params.agentId, req.params.weekStart, sistema);
-  if (!r) return res.status(404).json({ error: "Este agente no tiene ningún cierre aplicado en esa semana." });
-  res.json(r);
-});
-
 // Marcar/editar/quitar cuánto de un AJUSTE/COBRO/PAGO sigue "pendiente" (05/10/2026, pedido de
 // Leo, soporta pago parcial) -- edición puntual reversible, ver marcarSaldoPendiente en
 // repo/agentesResumen.ts. No mueve plata ni balances. restante=null lo saca del todo.
@@ -96,6 +86,18 @@ agentesResumenRouter.get("/historial", requireAuth, requireAdmin, async (req, re
 agentesResumenRouter.get("/historial/:id", requireAuth, requireAdmin, async (req, res) => {
   const r = await getResumenHistorialById(req.params.id);
   if (!r) return res.status(404).json({ error: "No se encontró ese resumen guardado." });
+  res.json(r);
+});
+
+// Va DESPUÉS de "/historial/:id" (30/12/2026): declarada antes, Express tomaba "historial" como el id de un agente y abrir un
+// resumen guardado respondía 404.
+// Resumen completo de un agente para una semana (estado de cuenta + por club + detalle por
+// jugador + subagentes) -- ver repo/agentesResumen.ts. 404 si ese agente no tiene ningún cierre
+// aplicado esa semana (nada que mostrar).
+agentesResumenRouter.get("/:agentId/:weekStart", requireAuth, requireAdmin, async (req, res) => {
+  const sistema = req.query.sistema === "PREPAGO" ? "PREPAGO" : "WIN_LOSE";
+  const r = await getResumenAgentePDF(req.params.agentId, req.params.weekStart, sistema);
+  if (!r) return res.status(404).json({ error: "Este agente no tiene ningún cierre aplicado en esa semana." });
   res.json(r);
 });
 

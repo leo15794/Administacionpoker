@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { api } from "../api";
+import { useRetirosNuevos } from "../components/CartelRetiros";
 import { usd, usdCents, dateShort } from "../fmt";
 import Modal from "../components/Modal";
 import Loading from "../components/Loading";
@@ -122,6 +123,7 @@ export default function Supervisores({ modo = "SUPERVISORES" }: { modo?: "SUPERV
     if (agentesModo) return setSolicitudes([]);
     api.solicitudesRetiroPendientes().then(setSolicitudes);
   }
+  useRetirosNuevos(refreshSolicitudes);
 
   useEffect(() => {
     refresh();
