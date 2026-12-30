@@ -4,6 +4,7 @@ import { api } from "../api";
 import Loading from "../components/Loading";
 import GlobalSearch from "../components/GlobalSearch";
 import NotificationBell from "../components/NotificationBell";
+import CartelRetiros from "../components/CartelRetiros";
 import IdleGuard from "../components/IdleGuard";
 import InstallAppBanner from "../components/InstallAppBanner";
 import PortalNotificacionesBanner from "../components/PortalNotificacionesBanner";
@@ -998,6 +999,13 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
             <Notificaciones layout={avisosCompleto ? "completa" : "panel"} />
           </div>
         </aside>
+      )}
+      {/* En la vista dividida lo muestra solo la ventana principal, no cada panel (iframe). */}
+      {role === "ADMIN" && window.self === window.top && (
+        <CartelRetiros
+          enSupervisores={(vd.visible ? [vd.estado.izq, vd.estado.der] : [location.pathname]).some((r) => r.startsWith("/dashboard/supervisores"))}
+          onRecargar={() => setRefreshKey((k) => k + 1)}
+        />
       )}
       <IdleGuard />
     </div>
