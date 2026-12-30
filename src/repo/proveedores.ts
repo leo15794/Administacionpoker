@@ -1247,6 +1247,90 @@ export async function listCierresProveedor(proveedorId?: string) {
   return r.rows;
 }
 
+// Historial de cierres de un proveedor (30/12/2026, pedido de Leo: "el historial de cierres de supervisores, hacerlo en
+// proveedores"). Solo lectura, mismo formato que getHistorialCierresSupervisor (repo/supervisores.ts): una fila por cierre no
+// revertido, con sus líneas tal como quedaron guardadas (no se recalcula). Signos, igual que en la pestaña "Cierres":
+//  - resultado / rakeback / rebate / rodeo: los números de las mesas, sin invertir.
+//  - ajustes / otros / total: con el signo del saldo (positivo = le debemos, negativo = nos debe).
+// Club, super agencia y agente de referencia: total = -(resultado + rakeback + rebate + rodeo). Agente común (ej. M CHOCO):
+// total = + (lo mismo), porque entra sin invertir. "otros" es lo que no salga de esa cuenta (normalmente 0).
+export async function getHistorialCierresProveedor(proveedorId: string) {
+  await asegurarTipoAjuste();
+  await asegurarColumnaRodeo();
+  const prov = await pool.query(`SELECT name FROM proveedores WHERE id = $1`, [proveedorId]);
+  if (!prov.rows[0]) throw new Error("Proveedor no encontrado.");
+  const [cab, lin] = await Promise.all([
+    pool.query(
+      `SELECT id, week_start::text as week_start, week_end::text as week_end, cierre, notes, created_at, created_by
+       FROM proveedor_cierres WHERE proveedor_id = $1 AND status <> 'REVERTIDO' ORDER BY week_start DESC`,
+      [proveedorId]
+    ),
+    pool.query(
+      `SELECT l.cierre_id, l.tipo, l.notes, l.resultado_total, l.rake_total, l.rakeback_pct, l.club_rebate, l.impacto_rodeo, l.monto_aplicado,
+              c.name as club_name, a.name as agent_name, sa.name as super_agencia_name,
+              wc.result as wc_result, wc.rake_total as wc_rake_total, wc.rakeback as wc_rakeback, wc.rakeback_pct as wc_rakeback_pct,
+              wc.rebate as wc_rebate, wc.rodeo as wc_rodeo
+       FROM proveedor_cierre_lineas l
+       JOIN proveedor_cierres pc ON pc.id = l.cierre_id
+       JOIN clubs c ON c.id = l.club_id
+       LEFT JOIN agents a ON a.id = l.agent_id
+       LEFT JOIN super_agencias sa ON sa.id = l.super_agencia_id
+       LEFT JOIN weekly_closings wc ON wc.id = l.weekly_closing_id
+       WHERE pc.proveedor_id = $1 AND pc.status <> 'REVERTIDO'
+       ORDER BY c.name, array_position(ARRAY['CLUB','SUPER_AGENCIA','AGENTE','AJUSTE'], l.tipo), l.created_at, l.id`,
+      [proveedorId]
+    ),
+  ]);
+  const n = (v: any) => Number(v ?? 0);
+  const CAMPOS = ["resultado", "rake", "rakeback", "rebate", "rodeo", "ajustes", "otros", "total"] as const;
+  type Linea = { tipo: TipoLineaCierreProveedor; agente: string; club: string; rakebackPct: number | null } & Record<(typeof CAMPOS)[number], number>;
+  const porCierre = new Map<string, Linea[]>();
+  for (const l of lin.rows) {
+    const total = n(l.monto_aplicado);
+    const esAjuste = l.tipo === "AJUSTE";
+    // Agente común: la línea no guarda el desglose, sale de su cierre semanal. El de referencia (F coco) sí lo guarda.
+    const agenteComun = l.tipo === "AGENTE" && l.resultado_total === null;
+    const resultado = n(agenteComun ? l.wc_result : l.resultado_total);
+    const rake = n(agenteComun ? l.wc_rake_total : l.rake_total);
+    const pct = agenteComun ? l.wc_rakeback_pct : l.rakeback_pct;
+    const rakeback = agenteComun ? n(l.wc_rakeback) : rake * n(pct);
+    const rebate = n(agenteComun ? l.wc_rebate : l.club_rebate);
+    const rodeo = n(agenteComun ? l.wc_rodeo : l.impacto_rodeo);
+    const bruto = resultado + rakeback + rebate + rodeo;
+    const ajustes = esAjuste ? total : 0;
+    const otros = total - ajustes - (agenteComun ? bruto : -bruto);
+    const concepto = esAjuste
+      ? `Ajuste${l.notes ? `: ${l.notes}` : ""}`
+      : l.tipo === "CLUB" ? "Club total"
+      : l.tipo === "SUPER_AGENCIA" ? `Super agencia ${l.super_agencia_name ?? ""}`.trim()
+      : `Agente ${l.agent_name ?? ""}`.trim();
+    const arr = porCierre.get(l.cierre_id) ?? [];
+    arr.push({ tipo: l.tipo, agente: concepto, club: l.club_name, rakebackPct: pct === null || pct === undefined ? null : Number(pct), resultado, rake, rakeback, rebate, rodeo, ajustes, otros, total });
+    porCierre.set(l.cierre_id, arr);
+  }
+  const cierres = cab.rows.map((c) => {
+    const lineas = porCierre.get(c.id) ?? [];
+    // Se suma sin redondear y se redondea al final, para que la semana dé al centavo lo que se aplicó.
+    const totales = Object.fromEntries(CAMPOS.map((k) => [k, round2(lineas.reduce((s, l) => s + l[k], 0))]));
+    return {
+      id: c.id,
+      weekStart: c.week_start,
+      weekEnd: c.week_end,
+      aplicadoEl: c.created_at,
+      aplicadoPor: c.created_by,
+      notas: c.notes,
+      agentes: lineas.length,
+      ...totales,
+      // Cierre del formato viejo, sin líneas: al menos el total.
+      ...(lineas.length === 0 ? { otros: round2(n(c.cierre)), total: round2(n(c.cierre)) } : {}),
+      aFichas: 0,
+      aCuentaCorriente: round2(n(c.cierre)),
+      lineas: lineas.map((l) => ({ ...l, ...Object.fromEntries(CAMPOS.map((k) => [k, round2(l[k])])) })),
+    };
+  });
+  return { nombre: prov.rows[0].name as string, sistema: "PROVEEDOR", generado: new Date().toISOString(), cierres };
+}
+
 export interface PagoProveedorInput {
   proveedorId: string;
   clubId: string;
