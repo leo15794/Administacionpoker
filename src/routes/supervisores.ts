@@ -63,6 +63,12 @@ supervisoresRouter.post("/cuentas-agentes/:agentId/activar", requireAuth, requir
   }
 });
 
+// Retiros pendientes de todos los supervisores. Va ANTES de "/:id" (30/12/2026): declarada después, Express tomaba "solicitudes-retiro"
+// como el id de un supervisor y respondía 404, así que ni el panel de Supervisores ni el cartel recibían la lista.
+supervisoresRouter.get("/solicitudes-retiro", requireAuth, requireAdmin, async (_req, res) => {
+  res.json(await listSolicitudesRetiroPendientesTodas());
+});
+
 supervisoresRouter.get("/:id", requireAuth, requireAdmin, async (req, res) => {
   const s = await getSupervisorConCuenta(req.params.id);
   if (!s) return res.status(404).json({ error: "Supervisor no encontrado" });
@@ -293,10 +299,6 @@ supervisoresRouter.post("/cierre-semanal/:cierreId/revertir", requireAuth, requi
 // de CUALQUIER supervisor, marcar como enviada (dispara la Descarga de siempre con el link de
 // pago) o rechazar. La creación es exclusiva del supervisor, ver routes/portal.ts.
 // ---------------------------------------------------------------------------------------------
-
-supervisoresRouter.get("/solicitudes-retiro", requireAuth, requireAdmin, async (_req, res) => {
-  res.json(await listSolicitudesRetiroPendientesTodas());
-});
 
 const marcarEnviadoSchema = z.object({
   clubId: z.string().nullable().optional(),
