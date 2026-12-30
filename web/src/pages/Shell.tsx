@@ -313,7 +313,9 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
   const nav = useNavigate();
   const location = useLocation();
   // Dos interfaces (22/12/2026, ver interfaz.ts): el botón de arriba (en celular, el de "Más") pasa de una a la otra sin recargar.
-  const contable = useInterfaz() === "contable" && role === "ADMIN";
+  // Los portales (supervisor, agente, proveedor, socio, subagente) van siempre con la nueva (30/12/2026, pedido de Leo); solo el admin elige.
+  const interfaz = useInterfaz();
+  const contable = role !== "ADMIN" || interfaz === "contable";
   useMarcarInterfaz(contable);
   const cambiarInterfaz = () => guardarInterfaz(contable ? "clasica" : "contable");
   const icon = contable ? iconosContables : iconosClasicos;
@@ -521,7 +523,7 @@ export default function Shell({ role }: { role: "ADMIN" | "AGENT" | "SUPERVISOR"
     "Portal de agente";
 
   return (
-    <div className={`app-shell menu-${pos}`}>
+    <div className={`app-shell menu-${pos}${role === "ADMIN" ? "" : " portal"}`}>
       <DockOverlay arrastrando={arrastrando} />
       {/* Dock de fichas (rediseño 05/11/2026, mockups 75–77): en escritorio reemplaza al menú lateral cuando está abajo o a la izquierda.
           Cada sección es una ficha; se reordenan arrastrándolas dentro de su grupo (mismo orden guardado que el menú de siempre) y el dock entero
