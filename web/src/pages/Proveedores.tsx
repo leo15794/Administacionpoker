@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { useRetirosNuevos } from "../components/CartelRetiros";
 import { cargarLibreriasPdf } from "../pdfLibs";
 import { usd, usdCents, pct, dateShort } from "../fmt";
 import Modal from "../components/Modal";
@@ -95,6 +96,7 @@ export default function Proveedores() {
   function refreshSolicitudes() {
     api.solicitudesRetiroPendientesProveedor().then(setSolicitudes);
   }
+  useRetirosNuevos(refreshSolicitudes);
 
   useEffect(() => {
     refresh();
@@ -296,7 +298,7 @@ export default function Proveedores() {
       </div>
 
       {solicitudes && solicitudes.length > 0 && (
-        <div className="panel" style={{ borderColor: "var(--gold)" }}>
+        <div className="panel" id="solicitudes-retiro-proveedor" style={{ borderColor: "var(--gold)" }}>
           <h3>Solicitudes de retiro pendientes <Ayuda>Lo que piden los proveedores desde "Mi proveedor". Al marcarla como enviada se registra
             el Pago de siempre en el club elegido (misma mecánica que "+ Pago / cobro" de arriba)
             con el link de pago asentado, para que puedan ver el trackeo reflejado en su propia
