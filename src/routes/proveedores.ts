@@ -14,6 +14,7 @@ import {
   recalcularCierreProveedor,
   listCierresProveedor,
   listLineasCierreProveedor,
+  getHistorialCierresProveedor,
   obtenerCierreAgentePreview,
   registrarPagoProveedor,
   revertirPagoProveedor,
@@ -327,6 +328,15 @@ proveedoresRouter.post("/solicitudes-retiro/:id/rechazar", requireAuth, requireA
   try {
     const row = await rechazarSolicitudRetiroProveedor(req.params.id, parsed.data.motivo ?? null, req.user?.email);
     res.json(row);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Historial de cierres con sus líneas (30/12/2026, pedido de Leo): mismo formato que el de Supervisores.
+proveedoresRouter.get("/:id/historial-cierres", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    res.json(await getHistorialCierresProveedor(req.params.id));
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }

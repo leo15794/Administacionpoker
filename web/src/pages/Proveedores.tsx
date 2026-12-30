@@ -12,6 +12,7 @@ import { usePaginado, WmPaginacion, WmTabs, WmSaldoCard, WmConteos, type WmTab }
 import Cifra from "../components/Cifra";
 import { PcImporte, PcTotal, PcLista, PcSeg, PcResumen, fmtPc, numPc } from "../components/PagoPiezas";
 import RodeoProveedorDesglose from "../components/RodeoProveedorDesglose";
+import HistorialCierresCuenta from "../components/HistorialCierresCuenta";
 import ComisionEditForm from "../components/ComisionEditForm";
 
 // Sección "Proveedores" (22/09/2026, pedido de Leo) -- entidad separada de Agentes/Clubes,
@@ -37,7 +38,7 @@ const garantiaPendiente = (garantias: any[] | null, sentido: SentidoGarantia, pr
     .filter((g) => g.sentido === sentido && (!proveedorId || g.proveedor_id === proveedorId))
     .reduce((s, g) => s + Number(g.amount) - Number(g.consumed), 0);
 
-type Tab = "resumen" | "saldos" | "cierres" | "pagos" | "garantias" | "config";
+type Tab = "resumen" | "saldos" | "cierres" | "hcierres" | "pagos" | "garantias" | "config";
 
 export default function Proveedores() {
   const [tab, setTab] = useState<Tab>("cierres");
@@ -76,8 +77,12 @@ export default function Proveedores() {
   const [showGarantiaAjuste, setShowGarantiaAjuste] = useState<{ proveedorId?: string; sentido?: SentidoGarantia } | null>(null);
   const [showLiquidacion, setShowLiquidacion] = useState(false);
 
+  // Sube con cada recarga de datos, así el "Historial de cierres" abierto también se actualiza.
+  const [version, setVersion] = useState(0);
+
   function refresh() {
     setError("");
+    setVersion((v) => v + 1);
     api.proveedores().then(setProveedores).catch((e) => setError(e.message));
     api.saldosProveedores().then(setSaldos).catch(() => {});
     api.cierresProveedor().then(setCierres).catch(() => {});
@@ -481,6 +486,7 @@ export default function Proveedores() {
             [
               ...(sel ? [{ k: "resumen", t: "Resumen" }] : []),
               { k: "cierres", t: "Cierres", n: cierres?.length ?? 0 },
+              ...(sel ? [{ k: "hcierres", t: "Historial de cierres" }] : []),
               { k: "pagos", t: "Pagos / cobros", n: pagos?.length ?? 0 },
               { k: "garantias", t: "Garantías", n: garantias?.length ?? 0 },
               ...(sel ? [{ k: "config", t: "Configuración" }] : []),
@@ -548,6 +554,8 @@ export default function Proveedores() {
             )}
           </>
         )}
+
+        {tab === "hcierres" && sel && <HistorialCierresCuenta key={`${sel.id}-${version}`} cuentaId={sel.id} proveedor />}
 
         {tab === "pagos" && (
           <>

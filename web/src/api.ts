@@ -560,6 +560,7 @@ export const api = {
   movimientosSaldoProveedor: (proveedorId: string, clubId: string) =>
     request(`/proveedores/saldos/movimientos?proveedorId=${proveedorId}&clubId=${clubId}`),
   cierresProveedor: (proveedorId?: string) => request(`/proveedores/cierres${proveedorId ? `?proveedorId=${proveedorId}` : ""}`),
+  historialCierresProveedor: (proveedorId: string) => request(`/proveedores/${proveedorId}/historial-cierres`),
   lineasCierreProveedor: (cierreId: string) => request(`/proveedores/cierres/${cierreId}/lineas`),
   cierreAgentePreview: (agentId: string, clubId: string, weekStart: string) =>
     request(`/proveedores/cierre-agente-preview?agentId=${agentId}&clubId=${clubId}&weekStart=${weekStart}`),
